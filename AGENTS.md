@@ -1,8 +1,15 @@
 # Agent instructions for alchemist-llm
 
-This repo documents and improves LLM inference on Intel Arc Alchemist GPUs. It will be public:
+This repo documents and improves LLM inference on Intel Arc Alchemist GPUs. It is public
+(github.com/connor981332/alchemist-llm):
 never commit hostnames, usernames, home paths (use `$HOME` or `/home/YOU`), IP addresses, API keys,
 or model weights.
+
+- **Before every commit**, check the staged changes for those items, e.g.
+  `git diff --cached | grep -nE '/home/[a-z]|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|[0-9a-f]{32,}|BEGIN .*PRIVATE KEY'`
+  and review every hit (version numbers and hashes in llama.cpp output can be fine; addresses and keys are not).
+- **These are fine to include:** the maintainer's name in `LICENSE` and the GitHub username/repo URL
+  (`connor981332/alchemist-llm`). Don't strip them.
 
 ## Ground rules
 - **Measure, don't guess.** Every performance claim needs numbers from `llama-bench` and/or
