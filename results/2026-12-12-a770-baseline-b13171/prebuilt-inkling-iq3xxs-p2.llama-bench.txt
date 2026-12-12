@@ -1,0 +1,12 @@
+# label:     prebuilt-inkling-iq3xxs-p2
+# date:      2026-12-12T11:07Z
+# llama.cpp: 1.1.1-dev (build 13171, commit 88405c1af)  ($HOME/.local/opt/llama.cpp/b13171)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
+# command:   llama-bench -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf -ngl 99 -fa 1 -t 8 -p 512 -n 128 -r 2
+
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   1 |           pp512 |        312.47 ± 1.20 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   1 |           tg128 |         16.47 ± 0.01 |
+
+build: 88405c1af (13171)

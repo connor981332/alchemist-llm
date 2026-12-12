@@ -1,0 +1,10 @@
+# label:     prebuilt-inkling-iq3xxs-server
+# date:      2026-12-12T11:09Z
+# llama.cpp: 1.1.1-dev (build 13171, commit 88405c1af)  ($HOME/.local/opt/llama.cpp/b13171)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
+# command:   llama-server -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf --host 127.0.0.1 --port 8090 -ngl 99 -fa on -c 16384 -t 8
+# corpus:    llama.cpp src/*.{cpp,h} at 88405c1af, sorted, concatenated (sha256 658d714809602422)
+# effort:    none
+== short
+prompt 11139 tok @ 209.6 t/s | gen 500 tok @ 14.6 t/s | wall 87.4s | finish length
+answer: 
