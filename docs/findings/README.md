@@ -11,3 +11,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 04 | [Decode is dispatch-overhead bound](04-decode-dispatch-overhead.md) | open research |
 | 05 | [SYCL vs Vulkan](05-sycl-vs-vulkan.md) | concluded (Vulkan) |
 | 06 | [Platform notes: FP4, drivers, Omarchy, agent output limits](06-platform-notes.md) | reference |
+| 07 | [Self-built llama.cpp matches the official prebuilt](07-self-built-baseline.md) | concluded (use the fork as baseline) |

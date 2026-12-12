@@ -7,7 +7,7 @@ enabled, with a 13th-gen Core i9 (8 P-cores) and 64 GB DDR5.
 |---|---|---|
 | VRAM | 16 GB GDDR6, ~560 GB/s rated | Fits a ~15 GB model, or attention + part of a bigger MoE |
 | Usable VRAM | ~14.3 GiB free with a desktop running | The desktop compositor uses ~1.5 GiB on the same card |
-| XMX matrix units | FP16/BF16/INT8/INT4, exposed via `VK_KHR_cooperative_matrix` | **Unused** by llama.cpp's Vulkan backend on Alchemist |
+| XMX matrix units | FP16/BF16/INT8/INT4, exposed via `VK_KHR_cooperative_matrix` | Detected by llama.cpp's Vulkan backend (`matrix cores: KHR_coopmat`); how much matmul work uses it is not measured yet |
 | FP4 (NVFP4/MXFP4) | No hardware support (`fp4: 0`) | NVFP4 tensors are emulated (~7% of Inkling decode time) |
 | FP8 | No | |
 | BF16, integer dot product | Yes | |

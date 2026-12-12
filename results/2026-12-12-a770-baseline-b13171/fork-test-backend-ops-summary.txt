@@ -1,0 +1,40 @@
+# test-backend-ops -b Vulkan0, fork build b13171 (88405c1af), native Release, 2026-12-12
+# Summary of a 5 MB log (not committed). Regenerate: scripts/build-llama.sh --test-only
+
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+  Device description: Intel(R) Arc(tm) A770 Graphics (DG2)
+  26350/26350 tests passed
+2/2 backends passed
+
+result lines with OK:            26352
+result lines with FAIL:          0
+cases not supported on Vulkan0:  1287
+
+# not-supported cases by op (these fall back to CPU when used in a graph):
+    305 SET_ROWS
+    279 CPY
+    160 OUT_PROD
+    146 MUL_MAT
+     64 CONV_2D
+     57 ggml_internal_top_k_rows
+     54 FLASH_ATTN_EXT
+     34 ROPE_SET_ROWS
+     30 MUL_MAT_ID_PREC_SRC1_F32
+     30 MUL_MAT_ID_PREC_SRC1_BF16
+     24 LIGHTNING_INDEXER
+     18 ROPE_BACK
+     18 MUL_MAT_PREC_SRC1_BF16
+     14 DSV4_HC_PRE
+     12 MUL_MAT_PREC_SRC1_F32
+      8 MUL_MAT_ID
+      6 MUL_MAT_PREC_SRC1_BF16_SRC0
+      6 ADD
+      5 DSV4_HC_POST
+      3 SSM_SCAN
+      3 SLEEP
+      3 CONV_2D_DW
+      2 SUM
+      2 ggml_internal_saxpy
+      2 GET_ROWS_BACK
+      1 SSM_SCAN_CACHE_FUSION
+      1 SIGMOID_BACK

@@ -37,9 +37,12 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
 5. **Decode is dispatch-overhead bound.** ~5,200 GPU dispatches per Inkling token; 71% of GPU time
    is tiny ops averaging ~11 us. File size barely changes speed.
    [finding 04](docs/findings/04-decode-dispatch-overhead.md)
-6. **The XMX matrix units are unused** by llama.cpp on Alchemist ("matrix cores: none"), which likely
-   caps prompt processing far below the hardware's ability. Top research item.
-   [roadmap](docs/roadmap.md)
+6. **Is prompt processing using the XMX matrix units?** llama.cpp detects them (`matrix cores: KHR_coopmat`;
+   an earlier version of this README wrongly said `none`). Whether and how well the prompt-processing
+   matmuls use XMX is not measured yet; it is the top research item.
+   [roadmap](docs/roadmap.md), [finding 07](docs/findings/07-self-built-baseline.md)
+7. **A self-built llama.cpp matches the official release** (same commit, within noise), so patches can
+   be measured against our fork. [finding 07](docs/findings/07-self-built-baseline.md)
 
 ## Repository layout
 
@@ -51,7 +54,7 @@ docs/
   roadmap.md              where the performance gains probably are, ranked
   findings/               one write-up per finding, with numbers and caveats
 configs/                  systemd user units, server settings, helper script, OpenCode provider
-scripts/                  benchmarking, profiling, GGUF inspection, system info, llama.cpp updater
+scripts/                  benchmark harness, fork build/test, profiling, GGUF inspection, system info, updater
 results/                  raw benchmark output, one folder per session/machine
 ```
 

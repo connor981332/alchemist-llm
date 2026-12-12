@@ -24,6 +24,17 @@ Run `scripts/sysinfo.sh` and keep its output with the results. At minimum: GPU, 
   test, and `test-backend-ops` from llama.cpp for kernel work.
 - When a test crashes or misbehaves, record that as a result too.
 
+## Harness
+`scripts/bench.sh` does both levels in one command and writes `results/<session>/` with `sysinfo.txt`:
+```bash
+scripts/bench.sh -b prebuilt|fork|DIR -m MODEL -l LABEL -a "-ngl 99 -fa 1" \
+    [--server "-ngl 99 -fa on -c 16384" --runs short,deep --effort none] [-s SESSION]
+```
+Reuse `-s SESSION` to put a baseline and a patch side by side, and alternate them (A-B-B-A).
+`scripts/build-llama.sh [--test]` builds a llama.cpp checkout (default `~/Work/llama.cpp`) and runs
+`test-backend-ops -b Vulkan0`. A self-built fork matches the official release (finding 07), but compare
+a patch against the fork built from its parent commit, not against prebuilt numbers.
+
 ## Profiling
 `GGML_VK_PERF_LOGGER=1 llama-bench ... -p 0 -n 16 -r 1 > perf.txt 2>&1`, then
 `scripts/vk_profile_summary.py perf.txt`. The logger inflates absolute times; use proportions and

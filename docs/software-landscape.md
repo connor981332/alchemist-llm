@@ -27,8 +27,9 @@ through Mesa's open-source **ANV** driver.
 - Maintained mostly by two people (GitHub `0cc4m` and `jeffbolznv`, the latter at NVIDIA); tuned
   mainly on NVIDIA/AMD.
 - **Fastest option on the A770 in our tests.**
-- Reports `matrix cores: none` on Alchemist: it does not use the XMX units, although the driver
-  exposes `VK_KHR_cooperative_matrix`. Why is an open question (see roadmap).
+- Reports `matrix cores: KHR_coopmat` on Alchemist (b13171): it detects the driver's
+  `VK_KHR_cooperative_matrix`. How much of the matrix work actually runs on the XMX units, and how
+  fast, is not measured yet (see roadmap item 1).
 
 ## SYCL (llama.cpp's SYCL backend + oneAPI + Level Zero)
 SYCL is a Khronos C++ standard for heterogeneous programming; Intel's implementation (DPC++) is part

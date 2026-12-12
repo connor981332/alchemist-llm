@@ -4,17 +4,20 @@ Ranked by expected gain for agentic coding workloads on an A770. Estimates are b
 the first task in each item is to measure.
 
 ## 0. Foundation (do first)
-- [ ] Reproducible benchmark harness: one command runs llama-bench + server benchmarks for a model
-      and writes a results folder with `sysinfo.sh` output.
-- [ ] A llama.cpp fork + build script (Vulkan, Release) so we can test patches; correctness via
-      llama.cpp's `test-backend-ops -b Vulkan0`.
-- [ ] Baselines for the standard models on the current upstream build.
+- [x] Reproducible benchmark harness: one command runs llama-bench + server benchmarks for a model
+      and writes a results folder with `sysinfo.sh` output (`scripts/bench.sh`).
+- [x] A llama.cpp fork + build script (Vulkan, Release) so we can test patches; correctness via
+      llama.cpp's `test-backend-ops -b Vulkan0` (fork: connor981332/llama.cpp; `scripts/build-llama.sh`).
+- [x] Baselines for the standard models on the current upstream build (b13171; the fork build matches
+      the prebuilt, finding 07).
 
-## 1. XMX (cooperative matrix) for prompt processing — potentially 3-10x prompt speed
-llama.cpp's Vulkan backend reports `matrix cores: none` on Alchemist although Mesa exposes
-`VK_KHR_cooperative_matrix`. Prompt processing (~250-300 tok/s today) dominates agent turns.
-- [ ] Find where/why coopmat is disabled for Intel pre-Xe2 in ggml-vulkan.
-- [ ] Force-enable and benchmark pp; check correctness.
+## 1. XMX (cooperative matrix) for prompt processing — potential gain unknown until measured
+llama.cpp's Vulkan backend detects cooperative matrix on Alchemist (`matrix cores: KHR_coopmat` at
+b13171; earlier docs wrongly said `none`, see finding 07). Prompt processing (~250-310 tok/s today)
+dominates agent turns, and the XMX units' peak is far above what that implies, so the question is
+whether the matmuls actually run on XMX and how efficiently.
+- [ ] Find which matmul pipelines use coopmat on DG2 in ggml-vulkan (and which quant types fall back).
+- [ ] Measure pp with and without coopmat (`GGML_VK_DISABLE_COOPMAT=1`) on the standard models.
 - [ ] If slow or broken: is it Mesa ANV's coopmat on DG2, or shader tiling choices? Fix where it lives.
 
 ## 2. Op fusion for decode — plausibly 1.5-2.5x for Inkling-style models
