@@ -1,0 +1,9 @@
+vulkan  Inkling IQ3_XXS all-GPU         pp512 |        312.36 ± 1.34 |
+vulkan  Inkling IQ3_XXS all-GPU         tg128 |         16.42 ± 0.02 |
+/usr/include/c++/16/bits/stl_vector.h:1253: constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::operator[](size_type) [with _Tp = unsigned int; _Alloc = std::allocator<unsigned int>; reference = unsigned int&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.
+vulkan  Inkling IQ4_XS outer-12-on-CPU  pp512 |        246.90 ± 3.33 |
+vulkan  Inkling IQ4_XS outer-12-on-CPU  tg128 |         14.17 ± 0.01 |
+/usr/include/c++/16/bits/stl_vector.h:1253: constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::operator[](size_type) [with _Tp = unsigned int; _Alloc = std::allocator<unsigned int>; reference = unsigned int&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.
+vulkan  Qwen4 Q4 ncmoe 20               pp512 |       275.92 ± 42.64 |
+vulkan  Qwen4 Q4 ncmoe 20               tg128 |         24.88 ± 0.14 |
+/usr/include/c++/16/bits/stl_vector.h:1253: constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::operator[](size_type) [with _Tp = unsigned int; _Alloc = std::allocator<unsigned int>; reference = unsigned int&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.

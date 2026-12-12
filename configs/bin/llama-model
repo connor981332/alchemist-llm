@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Start, stop and check a local llama.cpp model server (systemd user unit llama-<name>).
+# Install as e.g. ~/.local/bin/llama-model and symlink it per model: ln -s llama-model ~/.local/bin/qwen4
+# The model comes from the name it is run as: qwen4 -> llama-qwen4.service + ~/.config/llama-server/qwen4.env
+# Only one model runs at a time: the units conflict, so starting one stops the other.
+set -uo pipefail
+NAME=$(basename "$0")
+UNIT=llama-$NAME
+ENV="$HOME/.config/llama-server/$NAME.env"
+[ -f "$ENV" ] || { echo "No settings file $ENV"; exit 2; }
+get() { sed -n "s/^$1=//p" "$ENV" | tail -1; }
+PORT=$(get PORT); PORT=${PORT:-8080}
+ALIAS=$(get ALIAS); LABEL=$(get LABEL); LABEL=${LABEL:-$NAME}
+URL="http://127.0.0.1:$PORT"
+
+notify() { [ -n "${QWEN4_NOTIFY:-}${LLM_NOTIFY:-}" ] && command -v notify-send >/dev/null && notify-send -a "$LABEL" "$@"; echo "$*"; }
+healthy() { active && curl -fs --max-time 2 "$URL/health" >/dev/null; }
+active() { systemctl --user is-active --quiet "$UNIT"; }
+
+vram() {
+  local pid; pid=$(systemctl --user show -p MainPID --value "$UNIT")
+  [ "${pid:-0}" -gt 0 ] || return
+  cat /proc/"$pid"/fdinfo/* 2>/dev/null | awk '/^drm-resident-local0:/ {s+=$2} END {if (s) printf "%.1f GiB\n", s/1048576}'
+}
+
+others() { systemctl --user list-units --state=active --plain --no-legend 'llama-*.service' | awk '{print $1}' | grep -vx "$UNIT.service"; }
+
+start() {
+  if healthy; then echo "$LABEL is already running at $URL/v1"; return 0; fi
+  local o; o=$(others); [ -n "$o" ] && echo "Stopping ${o%.service} (one model at a time)..."
+  echo "Starting $LABEL..."
+  systemctl --user start "$UNIT" || { notify "$LABEL failed to start (see: $NAME logs)"; return 1; }
+  for _ in $(seq 180); do
+    healthy && { notify "$LABEL is ready at $URL/v1"; return 0; }
+    active || break
+    sleep 1
+  done
+  notify "$LABEL failed to load (see: $NAME logs)"; return 1
+}
+
+stop() {
+  if active; then systemctl --user stop "$UNIT" && notify "$LABEL stopped (VRAM freed)"
+  else echo "$LABEL is not running"; fi
+}
+
+status() {
+  if healthy; then
+    echo "$LABEL: running and ready"
+    echo "  API:    $URL/v1  (model: $ALIAS)"
+    echo "  VRAM:   $(vram)"
+    echo "  Since:  $(systemctl --user show -p ActiveEnterTimestamp --value "$UNIT")"
+  elif active; then echo "$LABEL: starting (loading model)"
+  else echo "$LABEL: stopped"; o=$(others); [ -n "$o" ] && echo "  (running instead: ${o%.service})"; return 3; fi
+}
+
+case "${1:-status}" in
+  start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  toggle) if active; then stop; else start; fi ;;
+  status) status ;;
+  logs) journalctl --user -u "$UNIT" -n "${2:-50}" --no-pager ;;
+  code) shift; start || exit 1; exec opencode -m "llamacpp/$ALIAS" "$@" ;;
+  *) echo "Usage: $NAME [start|stop|restart|toggle|status|logs [N]|code [opencode args]]"; exit 2 ;;
+esac

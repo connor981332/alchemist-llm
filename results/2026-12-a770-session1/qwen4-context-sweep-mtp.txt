@@ -1,0 +1,21 @@
+=== base128-f16-mtp (ctx=131072 kv=f16) VRAM 13.4 GiB
+ short (9K):
+  prompt   9160 tok @  272.3 t/s | gen  500 tok @  27.5 t/s | wall 52s
+  answer: ## What the Code Does  This is the **security and lifecycle engine** for running local AI models (LLMs, image/video/music generators) on the Omarchy Linux distr
+ deep (~60K, needle):
+  prompt  57748 tok @  187.3 t/s | gen  260 tok @  28.2 t/s | wall 318s
+  answer: **Question 1:** The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears in the following line:  ``` # NOTE: the secret deploy codename
+=== c256-q8-mtp (ctx=262144 kv=q8_0) VRAM 13.5 GiB
+ short (9K):
+  prompt   9160 tok @  258.9 t/s | gen  500 tok @  25.4 t/s | wall 55s
+  answer: ## What the Code Does  This is the **engine module for "Omarchy" local AI agents** — a system that runs local AI models (text, image, video, music) inside harde
+ deep (~60K, needle):
+  prompt  57748 tok @  176.5 t/s | gen  238 tok @  26.8 t/s | wall 336s
+  answer: **Question 1:** The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears in a comment within the `omarchy-agent-account-state` Python s
+=== c384-q8-mtp (ctx=393216 kv=q8_0) VRAM 13.4 GiB
+ short (9K):
+  prompt   9160 tok @  235.6 t/s | gen  500 tok @  20.0 t/s | wall 64s
+  answer: # What the Code Does  This is the **engine module** for running local AI models on Omarchy (a Linux distribution) machines. It manages the full lifecycle of loc
+ deep (~60K, needle):
+  prompt  57748 tok @  166.4 t/s | gen  367 tok @  19.8 t/s | wall 366s
+  answer: **Question 1:** The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears in a comment inside the `omarchy-agent-account-state` Python s

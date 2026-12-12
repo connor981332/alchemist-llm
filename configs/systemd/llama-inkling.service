@@ -1,0 +1,19 @@
+[Unit]
+Description=llama.cpp server - Inkling 2 Mini (Vulkan, looped-layer-aware MoE offload)
+After=network.target
+Conflicts=llama-qwen4.service
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/llama-server/inkling.env
+ExecStart=/bin/sh -c 'exec "$HOME/.local/opt/llama.cpp/current/llama-server" \
+  --model "$MODEL" --alias "$ALIAS" --host "$HOST" --port "$PORT" \
+  --ctx-size "$CTX" --fit off -ngl 99 --override-tensor "$OFFLOAD" --flash-attn on \
+  -ctk "$KV_TYPE" -ctv "$KV_TYPE" --batch-size "$BATCH" --ubatch-size "$UBATCH" --threads "$THREADS" \
+  --parallel 1 --jinja --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 $EXTRA_ARGS'
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

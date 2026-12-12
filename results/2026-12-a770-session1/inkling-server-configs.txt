@@ -1,0 +1,39 @@
+=== ink-iq4-256k (ctx=262144 kv=q8_0 -ngl 99 -ot blk\.(0|1|2|3|4|5|18|19|20|21|22|23)\.ffn_.*_exps\.=CPU -ub 512) VRAM 13.5 GiB
+ short (9K):
+  prompt  11200 tok @  196.0 t/s | gen  500 tok @  12.9 t/s | wall 96s
+  answer: One caveat up front: the code is truncated mid-function ("def pai"), so I can only explain what's visible and note the rest is unseen. Here's what's here.  ## W
+ deep (~60K, needle):
+  prompt  70352 tok @  120.5 t/s | gen  500 tok @  11.1 t/s | wall 629s
+  answer: 
+=== ink-iq4-192k (ctx=196608 kv=q8_0 -ngl 99 -ot blk\.(0|1|2|3|4|5|18|19|20|21|22|23)\.ffn_.*_exps\.=CPU) VRAM 13.2 GiB
+ short (9K):
+  prompt  11200 tok @  258.2 t/s | gen  500 tok @  12.8 t/s | wall 82s
+  answer: 
+ deep (~60K, needle):
+  prompt  70352 tok @  142.2 t/s | gen  500 tok @  11.1 t/s | wall 540s
+  answer: 
+=== ink-iq3xxs-64k (ctx=65536 kv=q8_0 -ub 512) VRAM 12.3 GiB
+ short (9K):
+  prompt  11200 tok @  233.6 t/s | gen  500 tok @  14.8 t/s | wall 82s
+  answer: This code is a local-model engine for Omarchy agents. In short, it profiles the machine, picks the right GPU/runtime, and launches packaged recipes as isolated 
+ deep (~60K, needle):
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/586445786792/scratchpad/bench2.py", line 11, in <module>
+    d=json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",json.dumps(body).encode(),{"Content-Type":"application/json"}),timeout=3000))
+                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request

@@ -1,0 +1,24 @@
+# Model weights and large artifacts never go in git
+*.gguf
+*.gguf_file
+*.safetensors
+*.bin
+models/
+
+# Local builds / checkouts of upstream projects
+build/
+third_party/
+llama.cpp/
+
+# Secrets and machine-local settings
+*.env
+!*.env.example
+api-keys
+keys/
+.claude/settings.local.json
+
+# Scratch
+scratch/
+*.part
+__pycache__/
+*.pyc

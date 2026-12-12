@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "llamacpp": {
+      "name": "llama.cpp (local)",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "{file:~/.config/llama-server/keys/this-machine}"
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B-A3B (local)",
+          "limit": { "context": 262144, "output": 65536 },
+          "tool_call": true,
+          "reasoning": true
+        },
+        "inkling-2-mini": {
+          "name": "Inkling 2 Mini (local)",
+          "limit": { "context": 196608, "output": 65536 },
+          "tool_call": true,
+          "reasoning": true
+        }
+      }
+    }
+  }
+}

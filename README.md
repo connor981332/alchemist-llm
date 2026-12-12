@@ -1,0 +1,76 @@
+# alchemist-llm
+
+Running local LLMs well on **Intel Arc Alchemist** GPUs (A770 / A750 / A580 / A380): measured
+tuning, reusable configs, benchmarking tools, and research into the software stack.
+
+Alchemist cards are cheap and the 16 GB A770 has a lot of VRAM per dollar, but they are now a
+second-class target: Intel's own LLM toolkit (IPEX-LLM) was archived in January 2026, and current
+driver and SYCL work focuses on newer Xe2/Xe3 GPUs. Our measurements say the A770 is held back
+mostly by **software**, not hardware. This project documents what works today and works on
+closing the gap.
+
+> Status: early. One machine (A770 16 GB), two models, one long session of measurements.
+> Results from other Alchemist cards are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
+
+| Model | Setup | Context | Output | Prompt |
+|---|---|---|---|---|
+| Qwen4-35B-A3B (Unsloth UD-Q4_K_XL) | hybrid MoE offload (auto-fit), MTP x3, q8_0 KV | 256K | ~25-27 tok/s | ~180-260 tok/s |
+| Inkling 2 Mini (Unsloth UD-IQ4_XS) | **looped-layer-aware** expert offload, q8_0 KV | 192K | ~11-13 tok/s | ~140-260 tok/s |
+
+Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw numbers are in
+[`docs/findings/`](docs/findings/) and [`results/`](results/).
+
+## Key findings so far
+
+1. **Use llama.cpp's Vulkan backend.** It beat the SYCL backend on every test (Inkling 16.4 vs 6.5 tok/s,
+   Qwen4 24.9 vs 15.7), and SYCL's prebuilt binary crashed on prompt processing on Arch.
+   [finding 05](docs/findings/05-sycl-vs-vulkan.md)
+2. **Hybrid MoE offload works well** for models bigger than VRAM; let llama.cpp's `--fit` place experts.
+   [finding 01](docs/findings/01-qwen4-hybrid-moe-tuning.md)
+3. **Quantize the KV cache to q8_0** to double context almost for free (256K at ~the VRAM of 128K f16).
+   [finding 02](docs/findings/02-context-and-kv-quantization.md)
+4. **Looped models need custom placement.** Inkling's middle layers run 3x per token; keep those on
+   the GPU and offload the single-pass layers' experts: 14.1 vs 10.5 tok/s. `--fit` doesn't know this yet.
+   [finding 03](docs/findings/03-inkling-looped-layer-offload.md)
+5. **Decode is dispatch-overhead bound.** ~5,200 GPU dispatches per Inkling token; 71% of GPU time
+   is tiny ops averaging ~11 us. File size barely changes speed.
+   [finding 04](docs/findings/04-decode-dispatch-overhead.md)
+6. **The XMX matrix units are unused** by llama.cpp on Alchemist ("matrix cores: none"), which likely
+   caps prompt processing far below the hardware's ability. Top research item.
+   [roadmap](docs/roadmap.md)
+
+## Repository layout
+
+```
+docs/
+  software-landscape.md   llama.cpp, Vulkan, SYCL, Level Zero, IPEX-LLM, OpenVINO: what each is
+  hardware.md             Alchemist facts that matter for LLMs
+  methodology.md          how to benchmark so results are comparable
+  roadmap.md              where the performance gains probably are, ranked
+  findings/               one write-up per finding, with numbers and caveats
+configs/                  systemd user units, server settings, helper script, OpenCode provider
+scripts/                  benchmarking, profiling, GGUF inspection, system info, llama.cpp updater
+results/                  raw benchmark output, one folder per session/machine
+```
+
+## Quick start (Linux, systemd)
+
+1. Install llama.cpp's official Vulkan build: `scripts/llama-update` (installs to `~/.local/opt/llama.cpp`,
+   wrappers in `~/.local/bin`).
+2. Download a model (see the findings for which file and why).
+3. Copy a settings file and unit, edit `MODEL=`:
+   ```bash
+   mkdir -p ~/.config/llama-server ~/.config/systemd/user
+   cp configs/llama-server/qwen4.env.example ~/.config/llama-server/qwen4.env
+   cp configs/systemd/llama-qwen4.service ~/.config/systemd/user/
+   install -m755 configs/bin/llama-model ~/.local/bin/llama-model && ln -s llama-model ~/.local/bin/qwen4
+   systemctl --user daemon-reload && qwen4 start
+   ```
+4. Point any OpenAI-compatible client at `http://127.0.0.1:8080/v1` (OpenCode example in `configs/opencode/`;
+   drop its `apiKey` line if you didn't set up keys).
+
+## License
+
+MIT (see [LICENSE](LICENSE)) — the same license as llama.cpp, so code can move upstream freely.

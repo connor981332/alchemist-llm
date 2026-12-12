@@ -1,0 +1,13 @@
+# Findings
+
+Each file is one finding: what we tried, the numbers, what we concluded, and caveats.
+Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
+
+| # | Finding | Status |
+|---|---|---|
+| 01 | [Qwen4-35B-A3B hybrid MoE tuning](01-qwen4-hybrid-moe-tuning.md) | in use |
+| 02 | [Context size and KV-cache quantization](02-context-and-kv-quantization.md) | in use |
+| 03 | [Inkling 2 Mini: looped-layer-aware expert offload](03-inkling-looped-layer-offload.md) | in use; upstream candidate |
+| 04 | [Decode is dispatch-overhead bound](04-decode-dispatch-overhead.md) | open research |
+| 05 | [SYCL vs Vulkan](05-sycl-vs-vulkan.md) | concluded (Vulkan) |
+| 06 | [Platform notes: FP4, drivers, Omarchy, agent output limits](06-platform-notes.md) | reference |

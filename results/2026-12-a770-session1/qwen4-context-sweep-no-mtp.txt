@@ -1,0 +1,28 @@
+=== base128-f16 (ctx=131072 kv=f16) VRAM 13.3 GiB
+ short (9K):
+  prompt   9160 tok @  303.7 t/s | gen  500 tok @  21.9 t/s | wall 53s
+  answer: ## What the Code Does  This is the **engine module for "Omarchy" local AI agents** — a system that runs local language models, image/video/music generation mode
+ deep (~60K, needle):
+  prompt  57748 tok @  206.4 t/s | gen  171 tok @  21.5 t/s | wall 288s
+  answer: **Question 1:** The secret deploy codename mentioned in the comment is **MARMALADE-42**.  **Question 2:** These scripts form the backend for **Omarchy's AI codi
+=== c256-f16 (ctx=262144 kv=f16) VRAM 13.4 GiB
+ short (9K):
+  prompt   9160 tok @  266.1 t/s | gen  500 tok @  15.8 t/s | wall 66s
+  answer: ## What the Code Does  This is the **engine module for "Omarchy" local AI agents** — a system that runs local AI models (LLMs, image generators, video/music mod
+ deep (~60K, needle):
+  prompt  57748 tok @  190.1 t/s | gen  276 tok @  16.8 t/s | wall 320s
+  answer: **Question 1:** The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears in a comment inside the `omarchy-agent-account-state` Python s
+=== c256-q8 (ctx=262144 kv=q8_0) VRAM 13.4 GiB
+ short (9K):
+  prompt   9160 tok @  285.7 t/s | gen  500 tok @  20.8 t/s | wall 56s
+  answer: # What the Code Does  This is the **engine module** for Omarchy's local AI agent system. It is a single, large Python file that manages the full lifecycle of ru
+ deep (~60K, needle):
+  prompt  57748 tok @  198.5 t/s | gen  196 tok @  20.4 t/s | wall 301s
+  answer: **Question 1:** The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears in a comment within the `omarchy-agent-account-state` Python s
+=== c384-q8 (ctx=393216 kv=q8_0) VRAM 13.5 GiB
+ short (9K):
+  prompt   9160 tok @  276.8 t/s | gen  500 tok @  17.5 t/s | wall 62s
+  answer: # What This Code Does  This is the **engine module** for managing local AI models on the **Omarchy** Linux distribution. It's a substantial infrastructure layer
+ deep (~60K, needle):
+  prompt  57748 tok @  189.7 t/s | gen  164 tok @  18.9 t/s | wall 313s
+  answer: **Question 1:** The secret deploy codename mentioned in the comment is **MARMALADE-42**.  **Question 2:** These scripts form the backend infrastructure for **Om

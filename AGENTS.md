@@ -1,0 +1,21 @@
+# Agent instructions for alchemist-llm
+
+This repo documents and improves LLM inference on Intel Arc Alchemist GPUs. It will be public:
+never commit hostnames, usernames, home paths (use `$HOME` or `/home/YOU`), IP addresses, API keys,
+or model weights.
+
+## Ground rules
+- **Measure, don't guess.** Every performance claim needs numbers from `llama-bench` and/or
+  `scripts/bench_server.py`, with a same-session baseline, following `docs/methodology.md`.
+  Say "not measured" when it isn't.
+- Record the environment with `scripts/sysinfo.sh` alongside results.
+- Raw output goes in `results/<session>/`; conclusions go in `docs/findings/NN-*.md` (update the index).
+- Kernel/backend changes: correctness first (`test-backend-ops -b Vulkan0`), then speed.
+- One variable at a time. Stop other GPU users (other `llama-*` services) before benchmarking and
+  restart them afterwards.
+- Keep scripts dependency-free (bash, Python stdlib).
+
+## Useful facts
+- Vulkan backend is the target (finding 05). Profiling: `GGML_VK_PERF_LOGGER=1` + `scripts/vk_profile_summary.py`.
+- Inkling 2 Mini: layers 6-17 loop 3x; reasoning effort `none` (not `off`).
+- Qwen4: reasoning effort `off`; MTP via `--spec-type draft-mtp --spec-draft-n-max 3`.

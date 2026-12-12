@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Install/update the latest official llama.cpp Vulkan (Linux x64) build.
+# Layout: ~/.local/opt/llama.cpp/<tag>/ , 'current' symlink, wrappers in ~/.local/bin.
+set -euo pipefail
+ROOT="$HOME/.local/opt/llama.cpp"; BIN="$HOME/.local/bin"
+json=$(curl -fsSL "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=1")
+read -r tag url digest < <(python3 -c '
+import json,sys
+r=json.loads(sys.argv[1])[0]
+a=[a for a in r["assets"] if a["name"].endswith("bin-ubuntu-vulkan-x64.tar.gz")][0]
+print(r["tag_name"], a["browser_download_url"], (a.get("digest") or "none").removeprefix("sha256:"))' "$json")
+if [ -e "$ROOT/$tag/.complete" ]; then echo "llama.cpp $tag already installed"; else
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  echo "Downloading $tag ..."; curl -fL --progress-bar -o "$tmp/l.tgz" "$url"
+  if [ "$digest" != none ]; then echo "$digest  $tmp/l.tgz" | sha256sum -c -; else echo "WARN: no digest published"; fi
+  mkdir -p "$tmp/x" && tar -xzf "$tmp/l.tgz" -C "$tmp/x"
+  src=$(dirname "$(find "$tmp/x" -name llama-server -type f | head -1)")
+  rm -rf "$ROOT/$tag" && mkdir -p "$ROOT/$tag" && cp -a "$src"/. "$ROOT/$tag/" && touch "$ROOT/$tag/.complete"
+fi
+ln -sfn "$ROOT/$tag" "$ROOT/current"
+mkdir -p "$BIN"
+for f in "$ROOT/current"/llama-*; do
+  n=$(basename "$f"); [ -x "$f" ] || continue
+  printf '#!/bin/sh\nexec "%s/current/%s" "$@"\n' "$ROOT" "$n" > "$BIN/$n"; chmod +x "$BIN/$n"
+done
+ln -sfn "$ROOT/scripts/llama-update" "$BIN/llama-update"
+# keep the 2 newest builds
+ls -1d "$ROOT"/b* 2>/dev/null | sort -V | head -n -2 | xargs -r rm -rf
+echo "Active: $tag"

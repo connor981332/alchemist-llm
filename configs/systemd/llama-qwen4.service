@@ -1,0 +1,20 @@
+[Unit]
+Description=llama.cpp server - Qwen4-35B-A3B (Vulkan, hybrid MoE offload)
+After=network.target
+Conflicts=llama-inkling.service
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/llama-server/qwen4.env
+ExecStart=/bin/sh -c 'exec "$HOME/.local/opt/llama.cpp/current/llama-server" \
+  --model "$MODEL" --alias qwen4-35b-a3b --host "$HOST" --port "$PORT" \
+  --ctx-size "$CTX" --fit on --fit-target "$FIT_TARGET" --flash-attn on \
+  --batch-size "$BATCH" --ubatch-size "$UBATCH" --threads "$THREADS" \
+  --parallel 1 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+  $SPEC_ARGS $EXTRA_ARGS'
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
