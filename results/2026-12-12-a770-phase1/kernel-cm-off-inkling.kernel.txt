@@ -1,0 +1,103 @@
+# label:   kernel-cm-off-inkling
+# date:    2026-12-12T20:55Z
+# build:   88405c1af  ($HOME/Work/llama.cpp/build/bin)
+# model:   n/a  (export: -c 4096 -ub 512)
+# ops:     results/2026-12-12-a770-phase1/kernel-cm-on-inkling.ops.txt
+# env:     GGML_VK_DISABLE_COOPMAT=1 
+# command: test-backend-ops perf -b Vulkan0 --test-file OPS -o MUL_MAT,MUL_MAT_ID,FLASH_ATTN_EXT
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: none
+Backend 1/2: Vulkan0
+  MUL_MAT(name=node_106,type=f32,ne=[1,2304,1,1],op_params=[],sources=f32[2,1,1,1],f32[2,2304,1,1]):                  303104 runs -     3.33 us/run -       27 kB/run -    7.72 GB/s
+  MUL_MAT(name=node_1166,type=f32,ne=[1,2304,1,1],op_params=[],sources=f32[3,1,1,1],f32[3,2304,1,1]):                 311296 runs -     3.27 us/run -       36 kB/run -   10.49 GB/s
+  MUL_MAT(name=node_2226,type=f32,ne=[1,2304,1,1],op_params=[],sources=f32[4,1,1,1],f32[4,2304,1,1]):                 319488 runs -     3.15 us/run -       45 kB/run -   13.63 GB/s
+  MUL_MAT(name=node_9496,type=f32,ne=[1,2304,1,1],op_params=[],sources=f32[5,1,1,1],f32[5,2304,1,1]):                 303104 runs -     3.35 us/run -       54 kB/run -   15.38 GB/s
+  MUL_MAT(name=node_107,type=f32,ne=[1,2304,512,1],op_params=[],sources=f32[2,1,512,1],f32[2,2304,512,1]):              2427 runs -   787.02 us/run -    13828 kB/run -   16.76 GB/s
+  MUL_MAT(name=node_1179,type=f32,ne=[1,2304,512,1],op_params=[],sources=f32[3,1,512,1],f32[3,2304,512,1]):                     1820 runs -   914.59 us/run -    18438 kB/run -   19.23 GB/s
+  MUL_MAT(name=node_2251,type=f32,ne=[1,2304,512,1],op_params=[],sources=f32[4,1,512,1],f32[4,2304,512,1]):                     1456 runs -   912.83 us/run -    23048 kB/run -   24.08 GB/s
+  MUL_MAT(name=node_9605,type=f32,ne=[1,2304,512,1],op_params=[],sources=f32[5,1,512,1],f32[5,2304,512,1]):                     1214 runs -   970.02 us/run -    27658 kB/run -   27.19 GB/s
+  MUL_MAT(name=node_102,type=f32,ne=[2,1,1,1],op_params=[],sources=f32[2304,2,1,1],f32[2304,1,1,1]):                  270336 runs -     3.80 us/run -       27 kB/run -    6.78 GB/s
+  MUL_MAT(name=node_103,type=f32,ne=[2,1,512,1],op_params=[],sources=f32[2304,2,512,1],f32[2304,1,512,1]):             80091 runs -    12.74 us/run -    13828 kB/run - 1035.24 GB/s
+  MUL_MAT(name=node_831,type=f32,ne=[2,3,1,1],op_params=[],sources=f32[2304,2,1,1],f32[2304,3,1,1]):                  172032 runs -     5.94 us/run -       45 kB/run -    7.23 GB/s
+  MUL_MAT(name=node_841,type=f32,ne=[2,3,512,1],op_params=[],sources=f32[2304,2,512,1],f32[2304,3,512,1]):              2912 runs -   617.98 us/run -    23052 kB/run -   35.57 GB/s
+  MUL_MAT(name=node_3206,type=f32,ne=[2,4,1,1],op_params=[],sources=f32[2304,2,1,1],f32[2304,4,1,1]):                 180224 runs -     5.71 us/run -       54 kB/run -    9.03 GB/s
+  MUL_MAT(name=node_3243,type=f32,ne=[2,4,512,1],op_params=[],sources=f32[2304,2,512,1],f32[2304,4,512,1]):                     2426 runs -   622.23 us/run -    27664 kB/run -   42.40 GB/s
+  MUL_MAT(name=node_1162,type=f32,ne=[3,1,1,1],op_params=[],sources=f32[2304,3,1,1],f32[2304,1,1,1]):                 262144 runs -     3.87 us/run -       36 kB/run -    8.87 GB/s
+  MUL_MAT(name=node_1175,type=f32,ne=[3,1,512,1],op_params=[],sources=f32[2304,3,512,1],f32[2304,1,512,1]):                    25480 runs -    41.95 us/run -    18438 kB/run -  419.16 GB/s
+  MUL_MAT(name=node_1891,type=f32,ne=[3,3,1,1],op_params=[],sources=f32[2304,3,1,1],f32[2304,3,1,1]):                 163840 runs -     6.12 us/run -       54 kB/run -    8.42 GB/s
+  MUL_MAT(name=node_1913,type=f32,ne=[3,3,512,1],op_params=[],sources=f32[2304,3,512,1],f32[2304,3,512,1]):                     2426 runs -   636.66 us/run -    27666 kB/run -   41.44 GB/s
+  MUL_MAT(name=node_835,type=f32,ne=[3,2304,1,1],op_params=[],sources=f32[2,3,1,1],f32[2,2304,1,1]):                   81920 runs -    12.70 us/run -       45 kB/run -    3.38 GB/s
+  MUL_MAT(name=node_1895,type=f32,ne=[3,2304,1,1],op_params=[],sources=f32[3,3,1,1],f32[3,2304,1,1]):                  81920 runs -    13.55 us/run -       54 kB/run -    3.80 GB/s
+  MUL_MAT(name=node_2955,type=f32,ne=[3,2304,1,1],op_params=[],sources=f32[4,3,1,1],f32[4,2304,1,1]):                  81920 runs -    12.96 us/run -       63 kB/run -    4.64 GB/s
+  MUL_MAT(name=node_10225,type=f32,ne=[3,2304,1,1],op_params=[],sources=f32[5,3,1,1],f32[5,2304,1,1]):                 73728 runs -    13.71 us/run -       72 kB/run -    5.01 GB/s
+  MUL_MAT(name=node_845,type=f32,ne=[3,2304,512,1],op_params=[],sources=f32[2,3,512,1],f32[2,2304,512,1]):              1456 runs -   875.69 us/run -    23052 kB/run -   25.11 GB/s
+  MUL_MAT(name=node_1917,type=f32,ne=[3,2304,512,1],op_params=[],sources=f32[3,3,512,1],f32[3,2304,512,1]):                     1213 runs -   950.79 us/run -    27666 kB/run -   27.75 GB/s
+  MUL_MAT(name=node_2989,type=f32,ne=[3,2304,512,1],op_params=[],sources=f32[4,3,512,1],f32[4,2304,512,1]):                     2080 runs -   946.49 us/run -    32280 kB/run -   32.53 GB/s
+  MUL_MAT(name=node_10343,type=f32,ne=[3,2304,512,1],op_params=[],sources=f32[5,3,512,1],f32[5,2304,512,1]):                    1820 runs -  1005.89 us/run -    36894 kB/run -   34.98 GB/s
+  MUL_MAT(name=node_2222,type=f32,ne=[4,1,1,1],op_params=[],sources=f32[2304,4,1,1],f32[2304,1,1,1]):                 262144 runs -     3.88 us/run -       45 kB/run -   11.07 GB/s
+  MUL_MAT(name=node_2247,type=f32,ne=[4,1,512,1],op_params=[],sources=f32[2304,4,512,1],f32[2304,1,512,1]):                    17472 runs -    59.65 us/run -    23048 kB/run -  368.49 GB/s
+  MUL_MAT(name=node_2951,type=f32,ne=[4,3,1,1],op_params=[],sources=f32[2304,4,1,1],f32[2304,3,1,1]):                 163840 runs -     6.15 us/run -       63 kB/run -    9.78 GB/s
+  MUL_MAT(name=node_2985,type=f32,ne=[4,3,512,1],op_params=[],sources=f32[2304,4,512,1],f32[2304,3,512,1]):                     2080 runs -   646.06 us/run -    32280 kB/run -   47.65 GB/s
+  MUL_MAT(name=node_3210,type=f32,ne=[4,2304,1,1],op_params=[],sources=f32[2,4,1,1],f32[2,2304,1,1]):                  81920 runs -    12.77 us/run -       54 kB/run -    4.04 GB/s
+  MUL_MAT(name=node_3247,type=f32,ne=[4,2304,512,1],op_params=[],sources=f32[2,4,512,1],f32[2,2304,512,1]):                     1213 runs -   880.90 us/run -    27664 kB/run -   29.95 GB/s
+  MUL_MAT(name=node_9492,type=f32,ne=[5,1,1,1],op_params=[],sources=f32[2304,5,1,1],f32[2304,1,1,1]):                 262144 runs -     3.88 us/run -       54 kB/run -   13.28 GB/s
+  MUL_MAT(name=node_9601,type=f32,ne=[5,1,512,1],op_params=[],sources=f32[2304,5,512,1],f32[2304,1,512,1]):                    14568 runs -    72.37 us/run -    27658 kB/run -  364.47 GB/s
+  MUL_MAT(name=node_10221,type=f32,ne=[5,3,1,1],op_params=[],sources=f32[2304,5,1,1],f32[2304,3,1,1]):                163840 runs -     6.15 us/run -       72 kB/run -   11.18 GB/s
+  MUL_MAT(name=node_10339,type=f32,ne=[5,3,512,1],op_params=[],sources=f32[2304,5,512,1],f32[2304,3,512,1]):                    1820 runs -   668.58 us/run -    36894 kB/run -   52.63 GB/s
+  MUL_MAT(name=node_54,type=f32,ne=[24,1,1,1],op_params=[],sources=bf16[2304,24,1,1],f32[2304,1,1,1]):                196608 runs -     5.29 us/run -      117 kB/run -   21.12 GB/s
+  MUL_MAT(name=node_54,type=f32,ne=[24,512,1,1],op_params=[],sources=bf16[2304,24,1,1],f32[2304,512,1,1]):              7044 runs -   182.69 us/run -     4764 kB/run -   24.87 GB/s
+  MUL_MAT(name=node_841,type=f32,ne=[32,1,1,1],op_params=[],sources=bf16[2304,32,1,1],f32[2304,1,1,1]):               188416 runs -     5.32 us/run -      153 kB/run -   27.42 GB/s
+  MUL_MAT(name=node_851,type=f32,ne=[32,512,1,1],op_params=[],sources=bf16[2304,32,1,1],f32[2304,512,1,1]):                     6968 runs -   182.30 us/run -     4816 kB/run -   25.19 GB/s
+  MUL_MAT(name=node_3218,type=f32,ne=[64,1,1,1],op_params=[],sources=f32[4608,64,1,1],f32[4608,1,1,1]):               196608 runs -     5.19 us/run -     1170 kB/run -  214.90 GB/s
+  MUL_MAT(name=node_3255,type=f32,ne=[64,512,1,1],op_params=[],sources=f32[4608,64,1,1],f32[4608,512,1,1]):                     6394 runs -   240.59 us/run -    10496 kB/run -   41.61 GB/s
+  MUL_MAT(name=ffn_moe_logits-0,type=f32,ne=[128,1,1,1],op_params=[0:10],sources=f32[2304,128,1,1],f32[2304,1,1,1]):                  237568 runs -     4.29 us/run -     1161 kB/run -  258.49 GB/s
+  MUL_MAT(name=ffn_moe_logits-0,type=f32,ne=[128,512,1,1],op_params=[0:10],sources=f32[2304,128,1,1],f32[2304,512,1,1]):                5578 runs -   236.71 us/run -     6016 kB/run -   24.24 GB/s
+  MUL_MAT(name=node_49,type=f32,ne=[384,1,1,1],op_params=[],sources=q8_0[2304,384,1,1],f32[2304,1,1,1]):              106496 runs -     9.48 us/run -      928 kB/run -   93.45 GB/s
+  MUL_MAT(name=node_9930,type=f32,ne=[384,1,1,1],op_params=[],sources=q5_K[2304,384,1,1],f32[2304,1,1,1]):            180224 runs -     5.55 us/run -      604 kB/run -  103.85 GB/s
+  MUL_MAT(name=node_377,type=f32,ne=[384,1,1,1],op_params=[],sources=q6_K[2304,384,1,1],f32[2304,1,1,1]):             139264 runs -     7.55 us/run -      719 kB/run -   90.91 GB/s
+  MUL_MAT(name=node_49,type=f32,ne=[384,512,1,1],op_params=[],sources=q8_0[2304,384,1,1],f32[2304,512,1,1]):                   10664 runs -   162.42 us/run -     6294 kB/run -   36.96 GB/s
+  MUL_MAT(name=node_10044,type=f32,ne=[384,512,1,1],op_params=[],sources=q5_K[2304,384,1,1],f32[2304,512,1,1]):                 5621 runs -   200.75 us/run -     5970 kB/run -   28.36 GB/s
+  MUL_MAT(name=node_381,type=f32,ne=[384,512,1,1],op_params=[],sources=q6_K[2304,384,1,1],f32[2304,512,1,1]):                   5515 runs -   193.27 us/run -     6084 kB/run -   30.02 GB/s
+  MUL_MAT(name=node_26,type=f32,ne=[1024,1,1,1],op_params=[],sources=q8_0[2304,1024,1,1],f32[2304,1,1,1]):            106496 runs -     9.72 us/run -     2461 kB/run -  241.42 GB/s
+  MUL_MAT(name=node_9581,type=f32,ne=[1024,1,1,1],op_params=[],sources=q5_K[2304,1024,1,1],f32[2304,1,1,1]):                  180224 runs -     5.65 us/run -     1597 kB/run -  269.66 GB/s
+  MUL_MAT(name=node_9416,type=f32,ne=[1024,1,1,1],op_params=[],sources=q6_K[2304,1024,1,1],f32[2304,1,1,1]):                  122880 runs -     8.22 us/run -     1903 kB/run -  220.87 GB/s
+  MUL_MAT(name=node_26,type=f32,ne=[1024,512,1,1],op_params=[],sources=q8_0[2304,1024,1,1],f32[2304,512,1,1]):                  3686 runs -   285.49 us/run -     9104 kB/run -   30.41 GB/s
+  MUL_MAT(name=node_9691,type=f32,ne=[1024,512,1,1],op_params=[],sources=q5_K[2304,1024,1,1],f32[2304,512,1,1]):                4073 runs -   305.68 us/run -     8240 kB/run -   25.71 GB/s
+  MUL_MAT(name=node_9524,type=f32,ne=[1024,512,1,1],op_params=[],sources=q6_K[2304,1024,1,1],f32[2304,512,1,1]):                3927 runs -   298.84 us/run -     8546 kB/run -   27.27 GB/s
+  MUL_MAT(name=node_57,type=f32,ne=[1025,24,1,1],op_params=[],sources=f32[16,1025,1,1],f32[16,24,1,1]):                73728 runs -    14.89 us/run -      161 kB/run -   10.36 GB/s
+  MUL_MAT(name=node_57,type=f32,ne=[1025,24,512,1],op_params=[],sources=f32[16,1025,1,1],f32[16,24,512,1]):                     2013 runs -   530.91 us/run -    50032 kB/run -   89.87 GB/s
+  MUL_MAT(name=node_3219,type=f32,ne=[2304,1,1,1],op_params=[],sources=f32[64,2304,1,1],f32[64,1,1,1]):               311296 runs -     3.27 us/run -      585 kB/run -  170.68 GB/s
+  MUL_MAT(name=node_86,type=f32,ne=[2304,1,1,1],op_params=[],sources=q8_0[3072,2304,1,1],f32[3072,1,1,1]):             77452 runs -    13.51 us/run -     7365 kB/run -  520.03 GB/s
+  MUL_MAT(name=node_9640,type=f32,ne=[2304,1,1,1],op_params=[],sources=q6_K[3072,2304,1,1],f32[3072,1,1,1]):                   64867 runs -    15.82 us/run -     5691 kB/run -  343.16 GB/s
+  MUL_MAT(name=node_3256,type=f32,ne=[2304,512,1,1],op_params=[],sources=f32[64,2304,1,1],f32[64,512,1,1]):                    18951 runs -    55.22 us/run -     5312 kB/run -   91.74 GB/s
+  MUL_MAT(name=node_86,type=f32,ne=[2304,512,1,1],op_params=[],sources=q8_0[3072,2304,1,1],f32[3072,512,1,1]):                  1855 runs -   770.19 us/run -    18096 kB/run -   22.41 GB/s
+  MUL_MAT(name=node_9750,type=f32,ne=[2304,512,1,1],op_params=[],sources=q6_K[3072,2304,1,1],f32[3072,512,1,1]):                2044 runs -   917.40 us/run -    16422 kB/run -   17.07 GB/s
+  MUL_MAT(name=node_83,type=f32,ne=[3072,1,1,1],op_params=[],sources=q8_0[2304,3072,1,1],f32[2304,1,1,1]):             86564 runs -    11.94 us/run -     7365 kB/run -  588.11 GB/s
+  MUL_MAT(name=node_9614,type=f32,ne=[3072,1,1,1],op_params=[],sources=q4_K[2304,3072,1,1],f32[2304,1,1,1]):                  131072 runs -     7.93 us/run -     3909 kB/run -  470.20 GB/s
+  MUL_MAT(name=node_9449,type=f32,ne=[3072,1,1,1],op_params=[],sources=q5_K[2304,3072,1,1],f32[2304,1,1,1]):                  112496 runs -     9.14 us/run -     4773 kB/run -  497.99 GB/s
+  MUL_MAT(name=node_59,type=f32,ne=[3072,1,1,1],op_params=[],sources=q6_K[2304,3072,1,1],f32[2304,1,1,1]):             70764 runs -    14.76 us/run -     5691 kB/run -  367.78 GB/s
+  MUL_MAT(name=node_83,type=f32,ne=[3072,512,1,1],op_params=[],sources=q8_0[2304,3072,1,1],f32[2304,512,1,1]):                  1855 runs -   693.54 us/run -    18096 kB/run -   24.88 GB/s
+  MUL_MAT(name=node_9724,type=f32,ne=[3072,512,1,1],op_params=[],sources=q4_K[2304,3072,1,1],f32[2304,512,1,1]):                2292 runs -   506.53 us/run -    14640 kB/run -   27.56 GB/s
+  MUL_MAT(name=node_9557,type=f32,ne=[3072,512,1,1],op_params=[],sources=q5_K[2304,3072,1,1],f32[2304,512,1,1]):                2165 runs -   800.25 us/run -    15504 kB/run -   18.48 GB/s
+  MUL_MAT(name=node_59,type=f32,ne=[3072,512,1,1],op_params=[],sources=q6_K[2304,3072,1,1],f32[2304,512,1,1]):                  2044 runs -   797.35 us/run -    16422 kB/run -   19.64 GB/s
+  MUL_MAT(name=node_10462,type=f32,ne=[201024,1,1,1],op_params=[0:10],sources=q5_K[2304,201024,1,1],f32[2304,1,1,1]):                   1296 runs -   808.12 us/run -   311753 kB/run -  367.90 GB/s
+  MUL_MAT(name=node_10582,type=f32,ne=[201024,512,1,1],op_params=[0:10],sources=q5_K[2304,201024,1,1],f32[2304,512,1,1]):                 47 runs - 51913.13 us/run -   717615 kB/run -   13.18 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-0,type=f32,ne=[2304,8,1,1],op_params=[],sources=iq2_xxs[2304,2304,128,1],f32[2304,1,1,1],i32[8,1,1,1]nb[4,512,512,512],f32[128,1,1,1]):              11820 runs -    85.01 us/run -   171153 kB/run - 1920.00 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-4,type=f32,ne=[2304,8,1,1],op_params=[],sources=iq2_xs[2304,2304,128,1],f32[2304,1,1,1],i32[8,1,1,1]nb[4,512,512,512],f32[128,1,1,1]):                9450 runs -   107.15 us/run -   191889 kB/run - 1707.88 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-20,type=f32,ne=[2304,8,1,1],op_params=[],sources=iq3_xxs[2304,2304,128,1],f32[2304,1,1,1],i32[8,1,1,1]nb[4,512,512,512]):                    12502 runs -    80.08 us/run -   254097 kB/run - 3026.04 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-9,type=f32,ne=[2304,8,1,1],op_params=[],sources=iq3_xxs[2304,2304,128,1],f32[2304,1,1,1],i32[8,1,1,1]nb[4,512,512,512],f32[128,1,1,1]):              12369 runs -    81.07 us/run -   254097 kB/run - 2989.25 GB/s
+  MUL_MAT_ID(name=ffn_moe_down-20,type=f32,ne=[2304,8,1,1],op_params=[],sources=iq4_nl[1152,2304,128,1],f32[1152,8,1,1],i32[8,1,1,1]nb[4,512,512,512]):                17460 runs -    57.65 us/run -   186732 kB/run - 3089.09 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-1,type=f32,ne=[2304,8,1,1],op_params=[],sources=iq2_s[2304,2304,128,1],f32[2304,1,1,1],i32[8,1,1,1]nb[4,512,512,512],f32[128,1,1,1]):                 4898 runs -   204.18 us/run -   212625 kB/run -  993.13 GB/s
+  MUL_MAT_ID(name=ffn_moe_down-0,type=f32,ne=[2304,8,1,1],op_params=[0:15],sources=nvfp4[1152,2304,128,1],f32[1152,8,1,1],i32[8,1,1,1]nb[4,512,512,512],f32[128,1,1,1]):               11160 runs -    90.00 us/run -   186732 kB/run - 1978.79 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-0,type=f32,ne=[2304,8,512,1],op_params=[],sources=iq2_xxs[2304,2304,128,1],f32[2304,1,512,1],i32[8,512,1,1]nb[4,512,262144,262144],f32[128,1,1,1]):                    158 runs - 11220.17 us/run -   212800 kB/run -   18.09 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-4,type=f32,ne=[2304,8,512,1],op_params=[],sources=iq2_xs[2304,2304,128,1],f32[2304,1,512,1],i32[8,512,1,1]nb[4,512,262144,262144],f32[128,1,1,1]):                     144 runs - 10127.44 us/run -   233536 kB/run -   21.99 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-20,type=f32,ne=[2304,8,512,1],op_params=[],sources=iq3_xxs[2304,2304,128,1],f32[2304,1,512,1],i32[8,512,1,1]nb[4,512,262144,262144]):                  114 runs - 11025.46 us/run -   295743 kB/run -   25.58 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-9,type=f32,ne=[2304,8,512,1],op_params=[],sources=iq3_xxs[2304,2304,128,1],f32[2304,1,512,1],i32[8,512,1,1]nb[4,512,262144,262144],f32[128,1,1,1]):                    114 runs - 11232.68 us/run -   295744 kB/run -   25.11 GB/s
+  MUL_MAT_ID(name=ffn_moe_down-20,type=f32,ne=[2304,8,512,1],op_params=[],sources=iq4_nl[1152,2304,128,1],f32[1152,8,512,1],i32[8,512,1,1]nb[4,512,262144,262144]):                      556 runs -  1799.26 us/run -   242175 kB/run -  128.36 GB/s
+  MUL_MAT_ID(name=ffn_moe_gate_up-1,type=f32,ne=[2304,8,512,1],op_params=[],sources=iq2_s[2304,2304,128,1],f32[2304,1,512,1],i32[8,512,1,1]nb[4,512,262144,262144],f32[128,1,1,1]):                      132 runs - 14561.42 us/run -   254272 kB/run -   16.65 GB/s
+  MUL_MAT_ID(name=ffn_moe_down-0,type=f32,ne=[2304,8,512,1],op_params=[0:15],sources=nvfp4[1152,2304,128,1],f32[1152,8,512,1],i32[8,512,1,1]nb[4,512,262144,262144],f32[128,1,1,1]):                     278 runs -  4574.96 us/run -   242176 kB/run -   50.48 GB/s
+  FLASH_ATTN_EXT(name=node_80,type=f32,ne=[128,24,1,1],op_params=[0:1035273459,3:10],sources=f32[128,1,24,1]nb[4,12288,512,12288],f16[128,1536,8,1]nb[2,2048,256,3145728],f16[128,1536,8,1]nb[2,2048,256,3145728],f16[1536,1,1,1],f32[24,1,1,1]):              10876 runs -   108.93 us/run -     6171 kB/run -   54.03 GB/s
+  FLASH_ATTN_EXT(name=node_976,type=f32,ne=[128,24,1,1],op_params=[0:1035273459,3:10],sources=f32[128,1,24,1]nb[4,12288,512,12288],f16[128,4096,8,1]nb[2,2048,256,8388608],f16[128,4096,8,1]nb[2,2048,256,8388608],f16[4096,1,1,1],f32[24,1,1,1]):              6132 runs -   182.25 us/run -    16416 kB/run -   85.90 GB/s
+  FLASH_ATTN_EXT(name=node_80,type=f32,ne=[128,24,512,1],op_params=[0:1035273459,3:10],sources=f32[128,512,24,1]nb[4,12288,512,6291456],f16[128,1536,8,1]nb[2,2048,256,3145728],f16[128,1536,8,1]nb[2,2048,256,3145728],f16[1536,512,1,1],f32[24,1,1,1]):               1681 runs -  8309.36 us/run -    19968 kB/run -    2.29 GB/s
+  FLASH_ATTN_EXT(name=node_986,type=f32,ne=[128,24,512,1],op_params=[0:1035273459,3:10],sources=f32[128,512,24,1]nb[4,12288,512,6291456],f16[128,4096,8,1]nb[2,2048,256,8388608],f16[128,4096,8,1]nb[2,2048,256,8388608],f16[4096,512,1,1],f32[24,1,1,1]):              1024 runs - 21583.37 us/run -    32768 kB/run -    1.45 GB/s
+  Backend Vulkan0: OK
+Backend 2/2: CPU

@@ -1,0 +1,14 @@
+# label:     cm-on-qwen4-p2
+# date:      2026-12-12T20:26Z
+# llama.cpp: 1.1.1-dev (build 13171, commit 88405c1af)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+# command:   llama-bench -m $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 99 -ncmoe 20 -fa 1 -t 8 -p 512 -n 128 -r 5 -p 2048
+# env:       
+
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   1 |           pp512 |       296.46 ± 25.75 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   1 |          pp2048 |       293.05 ± 12.30 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   1 |           tg128 |         24.52 ± 0.17 |
+
+build: 88405c1af (13171)

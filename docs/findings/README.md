@@ -12,3 +12,5 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 05 | [SYCL vs Vulkan](05-sycl-vs-vulkan.md) | concluded (Vulkan) |
 | 06 | [Platform notes: FP4, drivers, Omarchy, agent output limits](06-platform-notes.md) | reference |
 | 07 | [Self-built llama.cpp matches the official prebuilt](07-self-built-baseline.md) | concluded (use the fork as baseline) |
+| 08 | [XMX (cooperative matrix): used for some quant types, at ~3% of peak](08-xmx-coopmat-usage.md) | concluded; leads to roadmap phases 2-3 |
+| 09 | [At agent-sized contexts, attention dominates prompt processing](09-depth-batch-kernel-baseline.md) | concluded; sets phase 3 order |

@@ -1,0 +1,17 @@
+# INTEL_DEBUG=cs MESA_SHADER_CACHE_DISABLE=true llama-bench (fork b13171) -m Inkling-2-Mini-UD-IQ3_XXS.gguf -ngl 99 -fa 1 -t 8 -p 512 -n 0 -r 1
+# Mesa 26.3.1 ANV, A770. One line per compiled compute shader that uses dpas (XMX) or spills; static dpas count in the binary.
+ SIMD32 17012 instructions 795:990 spills:fills dpas=0
+ SIMD8 1581 instructions 0:0 spills:fills dpas=4
+ SIMD8 3319 instructions 56:98 spills:fills dpas=8
+ SIMD32 6601 instructions 43:150 spills:fills dpas=0
+ SIMD8 3319 instructions 56:98 spills:fills dpas=8
+ SIMD32 36035 instructions 1156:2722 spills:fills dpas=0
+ SIMD8 1667 instructions 0:0 spills:fills dpas=8
+ SIMD32 1130 instructions 5:11 spills:fills dpas=0
+ SIMD8 2346 instructions 47:118 spills:fills dpas=8
+ SIMD8 2567 instructions 55:124 spills:fills dpas=8
+ SIMD8 2378 instructions 47:120 spills:fills dpas=8
+ SIMD8 2350 instructions 47:118 spills:fills dpas=8
+ SIMD8 2986 instructions 0:0 spills:fills dpas=8
+ SIMD8 2436 instructions 51:120 spills:fills dpas=8
+# shaders compiled: 56
