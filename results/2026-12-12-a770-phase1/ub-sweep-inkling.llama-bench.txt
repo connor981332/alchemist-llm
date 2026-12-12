@@ -1,0 +1,29 @@
+# label:     ub-sweep-inkling
+# date:      2026-12-12T21:04Z
+# llama.cpp: 1.1.1-dev (build 13171, commit 88405c1af)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
+# command:   llama-bench -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf -ngl 99 -fa 1 -ctk q8_0 -ctv q8_0 -b 4096 -ub 512,1024,2048,4096 -t 8 -p 512 -n 128 -r 2 -p 4096
+# env:       
+
+| model                          |       size |     params | backend    | ngl | n_batch | n_ubatch | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | -----: | -----: | --: | --------------: | -------------------: |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |      512 |   q8_0 |   q8_0 |   1 |           pp512 |        317.51 ± 1.81 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |      512 |   q8_0 |   q8_0 |   1 |          pp4096 |        285.76 ± 0.16 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |      512 |   q8_0 |   q8_0 |   1 |           tg128 |         16.24 ± 0.02 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     1024 |   q8_0 |   q8_0 |   1 |           pp512 |        318.26 ± 1.54 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     1024 |   q8_0 |   q8_0 |   1 |          pp4096 |        328.10 ± 0.59 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     1024 |   q8_0 |   q8_0 |   1 |           tg128 |         16.24 ± 0.02 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     2048 |   q8_0 |   q8_0 |   1 |           pp512 |        316.51 ± 1.98 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     2048 |   q8_0 |   q8_0 |   1 |          pp4096 |        354.63 ± 0.36 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     2048 |   q8_0 |   q8_0 |   1 |           tg128 |         16.28 ± 0.01 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |    4096 |     4096 |   q8_0 |   q8_0 |   1 |           pp512 |        316.11 ± 1.08 |
+
+# llama-bench FAILED (exit 1); stderr tail:
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: Device memory allocation of size 3277750272 failed.
+ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
+ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 8195096676
+graph_reserve: failed to allocate compute buffers
+llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers
+llama_bench: error: failed to create context with model '$HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf'

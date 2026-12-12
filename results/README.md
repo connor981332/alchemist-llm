@@ -21,3 +21,12 @@ Inkling IQ3_XXS (all-GPU) and Qwen4 Q4_K_XL (`-ncmoe 20`). See `NOTES.md` there 
 - `<build>-<model>-p<pass>.llama-bench.txt` — llama-bench pp512/tg128, `-r 2`
 - `<build>-inkling-iq3xxs-server.server.{txt,jsonl}` — one short `bench_server.py` run per build
 - `fork-test-backend-ops-summary.txt` — `test-backend-ops -b Vulkan0` summary (26350/26350 passed)
+
+## 2026-12-12-a770-xmx-b13171
+After the BIOS update. Fork (branch `xmx-investigation`, b13171) vs prebuilt recheck, coopmat on/off
+A-B-B-A on Inkling and Qwen4, perf-logger profiles, Mesa shader assembly stats. See `NOTES.md` there
+and finding 08.
+
+## 2026-12-12-a770-phase1
+Same session and build as above. Depth sweep (0-64K), `-ub` sweep, depth profiles, and the first
+kernel-level benchmark (`scripts/kernel_bench.sh`) with coopmat on/off. See `NOTES.md` there and finding 09.

@@ -35,7 +35,22 @@ Reuse `-s SESSION` to put a baseline and a patch side by side, and alternate the
 `test-backend-ops -b Vulkan0`. A self-built fork matches the official release (finding 07), but compare
 a patch against the fork built from its parent commit, not against prebuilt numbers.
 
+## Kernel level: model-shaped op benchmarks
+For kernel work, `scripts/kernel_bench.sh -m MODEL -l LABEL` exports the exact ops of a model's prompt and
+decode graphs (`test-export-graph-ops`, CPU only) and times them on the GPU (`test-backend-ops perf
+--test-file`); `scripts/kernel_bench_summary.py A.kernel.txt [B.kernel.txt]` prints TFLOPS per op and
+compares two runs. Seconds instead of minutes per iteration. Caveat: MUL_MAT_ID tokens are routed to experts
+uniformly at random, while real routing is skewed, so in-model times can be higher (finding 09). Confirm
+any kernel win with llama-bench.
+
+## Depth
+Agent prompts sit on top of 10-60K tokens of context. `llama-bench -d 16384,32768,65536` measures pp/tg
+after that much context (filled once per test and cached across repetitions). Use the services' KV type
+(`-ctk q8_0 -ctv q8_0`).
+
 ## Profiling
 `GGML_VK_PERF_LOGGER=1 llama-bench ... -p 0 -n 16 -r 1 > perf.txt 2>&1`, then
-`scripts/vk_profile_summary.py perf.txt`. The logger inflates absolute times; use proportions and
-dispatch counts.
+`scripts/vk_profile_summary.py perf.txt` (decode: dispatch overhead). For prompt processing use
+`-p 512 -n 0 [-d N]` and `scripts/vk_profile_classes.py perf.txt [--blocks N]` (time share and TFLOPS per
+op class; N = graph splits per batch when experts are on the CPU). The logger inflates absolute times; use
+proportions and dispatch counts.

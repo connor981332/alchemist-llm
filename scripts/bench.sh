@@ -81,6 +81,7 @@ header() {
   echo "# llama.cpp: $ver  ($bindir)"
   echo "# model:     $model"
   echo "# command:   $*"
+  echo "# env:       $(env | grep -E '^GGML_' | LC_ALL=C sort | tr '\n' ' ')"
 }
 
 if [ "$do_lb" = 1 ]; then

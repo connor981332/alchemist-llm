@@ -11,6 +11,10 @@ or model weights.
 - **These are fine to include:** the maintainer's name in `LICENSE` and the GitHub username/repo URL
   (`connor981332/alchemist-llm`). Don't strip them.
 
+## Where the work leads
+Read `docs/roadmap.md` first: the goal, the current phase, and its **Now** section (what the next
+session should do). End every session as its "Ending a session" list says, including rewriting **Now**.
+
 ## Ground rules
 - **Measure, don't guess.** Every performance claim needs numbers from `llama-bench` and/or
   `scripts/bench_server.py`, with a same-session baseline, following `docs/methodology.md`.

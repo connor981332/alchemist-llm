@@ -14,7 +14,7 @@ import argparse, re
 
 WEIGHT_PREFIXES = ("MUL_MAT_ID", "MUL_MAT_VEC q", "MUL_MAT_VEC iq", "MUL_MAT_VEC nvfp4", "MUL_MAT_VEC mxfp4",
                    "MUL_MAT q", "MUL_MAT iq")
-LINE = re.compile(r"(.+?): (\d+) x ([\d.]+) us = ([\d.]+) us")
+LINE = re.compile(r"(.+?): (\d+) x ([\d.e+]+) us = ([\d.e+]+) us")
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

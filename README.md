@@ -37,12 +37,14 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
 5. **Decode is dispatch-overhead bound.** ~5,200 GPU dispatches per Inkling token; 71% of GPU time
    is tiny ops averaging ~11 us. File size barely changes speed.
    [finding 04](docs/findings/04-decode-dispatch-overhead.md)
-6. **Is prompt processing using the XMX matrix units?** llama.cpp detects them (`matrix cores: KHR_coopmat`;
-   an earlier version of this README wrongly said `none`). Whether and how well the prompt-processing
-   matmuls use XMX is not measured yet; it is the top research item.
-   [roadmap](docs/roadmap.md), [finding 07](docs/findings/07-self-built-baseline.md)
+6. **XMX is used only for some quant types, and slowly.** Coopmat runs IQ1/IQ2/IQ3_XXS, NVFP4, BF16 and F16 matmuls on XMX
+   (+41% Inkling prompt speed) but at 3-5 TFLOPS of a ~138 TFLOPS peak; K-quants and Q8_0 use int8 dot products
+   on the vector units instead, and flash attention never uses XMX. [finding 08](docs/findings/08-xmx-coopmat-usage.md)
 7. **A self-built llama.cpp matches the official release** (same commit, within noise), so patches can
    be measured against our fork. [finding 07](docs/findings/07-self-built-baseline.md)
+8. **At agent-sized contexts, attention dominates.** Prompt speed halves by 32K tokens of context; flash
+   attention is then 57-71% of GPU time. Qwen4 prompts also gain up to +32% from `-ub 2048` (to be checked
+   in the server config). [finding 09](docs/findings/09-depth-batch-kernel-baseline.md)
 
 ## Repository layout
 
@@ -51,10 +53,10 @@ docs/
   software-landscape.md   llama.cpp, Vulkan, SYCL, Level Zero, IPEX-LLM, OpenVINO: what each is
   hardware.md             Alchemist facts that matter for LLMs
   methodology.md          how to benchmark so results are comparable
-  roadmap.md              where the performance gains probably are, ranked
+  roadmap.md              goal, phases, current state and next session; read first
   findings/               one write-up per finding, with numbers and caveats
 configs/                  systemd user units, server settings, helper script, OpenCode provider
-scripts/                  benchmark harness, fork build/test, profiling, GGUF inspection, system info, updater
+scripts/                  benchmark harness, kernel benchmark, fork build/test, profiling, GGUF inspection, system info, updater
 results/                  raw benchmark output, one folder per session/machine
 ```
 
