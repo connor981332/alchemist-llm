@@ -1,0 +1,48 @@
+From e381646f392fb94ebbc6e1d20c85799c1a46d1c7 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sat, 12 Dec 2026 19:13:04 -0700
+Subject: [PATCH 1/8] vulkan: use the scalar f32 matmul on Intel Alchemist with
+ coopmat
+
+On Alchemist (DG2) the coopmat f32 matmul pipelines (small graph-side
+matmuls during decode) slow decode by ~10%, including the dispatches
+around them. Use the scalar shader with the non-coopmat tiles for f32
+x f32 and f32 x f16 on Alchemist.
+
+A770, Mesa ANV, Inkling 2 Mini IQ3_XXS, q8_0 KV: tg128 16.24 -> 17.85
+(+9.9%), pp512 -1.0%. test-backend-ops -b Vulkan0: 26350/26350.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index f916b2085..779b042dd 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3157,8 +3157,19 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         const bool rdna3 = device->architecture == AMD_RDNA3;
+         const bool rdna4 = device->architecture == AMD_RDNA4;
+ 
+-        cm1_create({GGML_TYPE_F32, GGML_TYPE_F32, false, false}, tc_mm, "matmul_f32_f32",     matmul_f32_f32_cm1_len,     matmul_f32_f32_cm1_data,     sizeof(vk_mat_mat_push_constants), 3);
+-        cm1_create({GGML_TYPE_F32, GGML_TYPE_F16, false, false}, tc_mm, "matmul_f32_f16",     matmul_f32_f16_cm1_len,     matmul_f32_f16_cm1_data,     sizeof(vk_mat_mat_push_constants), 3);
++        if (ggml_vk_intel_alchemist(device) && device->fp16) {
++            // On Alchemist the coopmat f32 matmuls (small graph-side matmuls in decode) slow down decode by ~10%,
++            // including the surrounding ops, so use the scalar shader with the non-coopmat tiles for them.
++            const std::vector<vk_tile_config> tc_mm_scalar = {
++                {{ subgroup_size_32, 32, 32, 16, s_warptile_wm_8, 32, 2, 2, 2, 1, subgroup_size_8 }, s_wg_denoms, s_align},
++                {{ 128, 64, 64, 16, mm_warp_8, 32, 2, 4, 2, 1, mm_warp_8 }, m_wg_denoms, m_align},
++            };
++            create_mm_pipelines({GGML_TYPE_F32, GGML_TYPE_F32, false, false}, tc_mm_scalar, "matmul_f32_f32", matmul_f32_f32_len, matmul_f32_f32_data, sizeof(vk_mat_mat_push_constants), 3, cm1_spec);
++            create_mm_pipelines({GGML_TYPE_F32, GGML_TYPE_F16, false, false}, tc_mm_scalar, "matmul_f32_f16", matmul_f32_f16_len, matmul_f32_f16_data, sizeof(vk_mat_mat_push_constants), 3, cm1_spec);
++        } else {
++            cm1_create({GGML_TYPE_F32, GGML_TYPE_F32, false, false}, tc_mm, "matmul_f32_f32", matmul_f32_f32_cm1_len, matmul_f32_f32_cm1_data, sizeof(vk_mat_mat_push_constants), 3);
++            cm1_create({GGML_TYPE_F32, GGML_TYPE_F16, false, false}, tc_mm, "matmul_f32_f16", matmul_f32_f16_cm1_len, matmul_f32_f16_cm1_data, sizeof(vk_mat_mat_push_constants), 3);
++        }
+         if (device->coopmat_acc_f16_support) {
+             cm1_create({GGML_TYPE_F16, GGML_TYPE_F16, false, true},  tc_mm, "matmul_f16_f16acc", matmul_f16_f16acc_cm1_len, matmul_f16_f16acc_cm1_data, sizeof(vk_mat_mat_push_constants), 3);
+             cm1_create({GGML_TYPE_F16, GGML_TYPE_F32, false, true},  tc_mm, "matmul_f16_f32_f16acc", matmul_f16_f32_f16acc_cm1_len, matmul_f16_f32_f16acc_cm1_data, sizeof(vk_mat_mat_push_constants), 3);
+-- 
+2.56.1
+

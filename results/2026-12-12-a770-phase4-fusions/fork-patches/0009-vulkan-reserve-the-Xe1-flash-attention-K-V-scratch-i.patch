@@ -1,0 +1,118 @@
+From 87474f874faa70d09dc8c99d4ec747fc81a352e5 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sun, 13 Dec 2026 00:31:02 -0700
+Subject: [PATCH] vulkan: reserve the Xe1 flash attention K/V scratch in the
+ compute buffer
+
+Discrete Xe1 prompt flash attention with a quantized cache dequantizes K and
+V to an f16 scratch first. The scratch was a backend buffer (prealloc_x)
+that grew at the first long prompt, so --fit and the memory breakdown did
+not count it (~733 MiB for Inkling 2 Mini at 192K context). The buffer type
+now reports the scratch as part of the FLASH_ATTN_EXT output's allocation
+size, so the graph allocator reserves it in the compute buffer at load and
+the op writes the scratch right after its output. Graphs without that space
+fall back to prealloc_x.
+
+Intel Arc A770, Inkling IQ4_XS at 192K with the service placement: VRAM at
+load +833 MiB, no growth during a 186,701-token prompt (206 t/s);
+llama-fit-params moves about one more layer's experts to the CPU.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 59 +++++++++++++++++++++++-----
+ 1 file changed, 50 insertions(+), 9 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 20091ee75..e210880b8 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -9651,6 +9651,32 @@ static bool ggml_vk_flash_attn_cm2_bias_stage_shmem_support(const vk_device& dev
+     return uint64_t(bias_sh) + iq_shmem + device->coopmat2_reserved_shmem <= device->properties.limits.maxComputeSharedMemorySize;
+ }
+ 
++// Discrete Xe1 (Alchemist) prefill with a quantized cache dequantizes K and V to an f16 scratch before the xe flash
++// attention kernel. The buffer type reserves that scratch right after the FLASH_ATTN_EXT output (get_alloc_size), so
++// it is part of the compute buffer that --fit and the memory breakdown count, instead of a backend buffer that grows
++// at the first long prompt. Returns the bytes to reserve after the output (with alignment slack), 0 if none.
++// An upper bound of what ggml_vk_flash_attn uses for this case: it uses the space only when it is large enough.
++static uint64_t ggml_vk_fa_xe1_scratch_reserve(const vk_device & dev, const ggml_tensor * dst) {
++    if (dst->op != GGML_OP_FLASH_ATTN_EXT || dst->view_src != nullptr || !dev->xe_fa_support ||
++        dev->architecture != INTEL_XE1 || dev->uma) {
++        return 0;
++    }
++    const ggml_tensor * q = dst->src[0];
++    const ggml_tensor * k = dst->src[1];
++    const ggml_tensor * v = dst->src[2];
++    if (!q || !k || !v || q->ne[1] < 64) {
++        return 0;
++    }
++    auto is_quant = [](ggml_type t) { return t != GGML_TYPE_F16 && t != GGML_TYPE_BF16 && t != GGML_TYPE_F32; };
++    if (!is_quant(k->type) || !is_quant(v->type) || !dev->pipeline_dequant_transpose[k->type] || !dev->pipeline_dequant_transpose[v->type]) {
++        return 0;
++    }
++    const uint64_t align = dev->properties.limits.minStorageBufferOffsetAlignment;
++    const uint64_t k_sz  = (uint64_t) k->ne[0] * k->ne[2] * k->ne[1] * k->ne[3] * sizeof(ggml_fp16_t);
++    const uint64_t v_sz  = (uint64_t) v->ne[0] * v->ne[2] * v->ne[1] * v->ne[3] * sizeof(ggml_fp16_t);
++    return ROUNDUP_POW2(k_sz, align) + v_sz + align;
++}
++
+ void ggml_vk_flash_attn(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * q, const ggml_tensor * k, const ggml_tensor * v, const ggml_tensor * mask, const ggml_tensor * sinks, ggml_tensor * dst) {
+     VK_LOG_DEBUG("ggml_vk_flash_attn((" << q << ", name=" << q->name << ", type=" << q->type << ", ne0=" << q->ne[0] << ", ne1=" << q->ne[1] << ", ne2=" << q->ne[2] << ", ne3=" << q->ne[3] << ", nb0=" << q->nb[0] << ", nb1=" << q->nb[1] << ", nb2=" << q->nb[2] << ", nb3=" << q->nb[3];
+     std::cerr << "), (" << k << ", name=" << k->name << ", type=" << k->type << ", ne0=" << k->ne[0] << ", ne1=" << k->ne[1] << ", ne2=" << k->ne[2] << ", ne3=" << k->ne[3] << ", nb0=" << k->nb[0] << ", nb1=" << k->nb[1] << ", nb2=" << k->nb[2] << ", nb3=" << k->nb[3];
+@@ -10210,13 +10236,29 @@ void ggml_vk_flash_attn(ggml_backend_vk_context * ctx, vk_context& subctx, const
+         ctx->prealloc_y_last_tensor_used = nullptr;
+     }
+ 
++    // the scratch reserved after dst by the buffer type, when it covers what this path needs (see ggml_vk_fa_xe1_scratch_reserve)
++    const uint64_t scratch_align = ctx->device->properties.limits.minStorageBufferOffsetAlignment;
++    const bool scratch_after_dst = use_dequant_kv && !kv_rows && !kv_raw_strided && !ctx->device->uma && dst->buffer &&
++                                   ggml_backend_buffer_is_vk(dst->buffer) &&
++                                   ggml_vk_fa_xe1_scratch_reserve(ctx->device, dst) >= dequant_kv_sz + scratch_align;
+     if (use_dequant_kv) {
+-        if (ctx->prealloc_size_x < dequant_kv_sz) {
+-            ctx->prealloc_size_x = dequant_kv_sz;
+-            ggml_vk_preallocate_buffers(ctx, subctx);
++        vk_buffer scratch_buf = ctx->prealloc_x;
++        uint64_t  scratch_off = 0;
++        if (scratch_after_dst) {
++            scratch_buf = ((ggml_backend_vk_buffer_context *)dst->buffer->context)->dev_buffer;
++            scratch_off = ROUNDUP_POW2(vk_tensor_offset(dst) + dst->view_offs + ggml_nbytes(dst), scratch_align);
++            GGML_ASSERT(scratch_off + dequant_kv_sz <= scratch_buf->size);
++            // the dependency tracking covers dst only, not the space after it: wait for earlier users of that memory
++            ggml_vk_sync_buffers(ctx, subctx);
++        } else {
++            if (ctx->prealloc_size_x < dequant_kv_sz) {
++                ctx->prealloc_size_x = dequant_kv_sz;
++                ggml_vk_preallocate_buffers(ctx, subctx);
++            }
++            scratch_buf = ctx->prealloc_x;
+         }
+-        vk_subbuffer k_dst = vk_subbuffer{ ctx->prealloc_x, 0,    k_sz };
+-        vk_subbuffer v_dst = vk_subbuffer{ ctx->prealloc_x, v_scratch_offset, v_sz };
++        vk_subbuffer k_dst = vk_subbuffer{ scratch_buf, scratch_off,                    k_sz };
++        vk_subbuffer v_dst = vk_subbuffer{ scratch_buf, scratch_off + v_scratch_offset, v_sz };
+         if (copy_dense_kv) {
+             vk_pipeline cp_k = ggml_vk_get_cpy_pipeline(ctx, k, nullptr, k->type);
+             vk_pipeline cp_v = ggml_vk_get_cpy_pipeline(ctx, v, nullptr, v->type);
+@@ -10422,7 +10464,7 @@ void ggml_vk_flash_attn(ggml_backend_vk_context * ctx, vk_context& subctx, const
+                                     pc, { workgroups_x, workgroups_y, workgroups_z });
+     }
+ 
+-    if (use_dequant_kv) {
++    if (use_dequant_kv && !scratch_after_dst) {
+         ctx->prealloc_x_need_sync = true;
+     }
+     if (use_mask_opt || use_sparse) {
+@@ -15725,9 +15767,8 @@ size_t ggml_backend_vk_buffer_type_get_max_size(ggml_backend_buffer_type_t buft)
+ }
+ 
+ size_t ggml_backend_vk_buffer_type_get_alloc_size(ggml_backend_buffer_type_t buft, const ggml_tensor * tensor) {
+-    return ggml_nbytes(tensor);
+-
+-    UNUSED(buft);
++    const vk_device & dev = ((ggml_backend_vk_buffer_type_context *) buft->context)->device;
++    return ggml_nbytes(tensor) + ggml_vk_fa_xe1_scratch_reserve(dev, tensor);
+ }
+ 
+ ggml_backend_buffer_type_t ggml_backend_vk_buffer_type(size_t dev_num) {
+-- 
+2.56.1
+

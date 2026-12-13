@@ -1,0 +1,341 @@
+From fcd4f1ba7fae500eaa6a424b5262775a33fd3c4d Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sat, 12 Dec 2026 23:28:14 -0700
+Subject: [PATCH 6/8] vulkan: fuse the Inkling 2 situ activation
+
+situ(g, u) = s2*tanh(s1*g) * sigmoid(g) * s4*tanh(s3*u) on the halves of the
+merged gate_up result: ten nodes (nine ops and the up view) in one elementwise
+dispatch, as the CUDA backend does (#33060). The graph optimizer keeps the
+chain together, including its interior nodes and the up view, which the view
+pass would otherwise pull out. Covered by the existing SITU tests.
+
+Intel Arc A770 (Mesa 26.3.1), Inkling IQ3_XXS: 192 fewer barriers per token
+(3372 -> 3180), tg128 18.64 -> 19.00 t/s (+1.9%), pp512 +2.6%.
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |   8 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   6 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 113 +++++++++++++++++-
+ ggml/src/ggml-vulkan/vulkan-shaders/situ.comp |  54 +++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 181 insertions(+), 1 deletion(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/situ.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 8fedcd5b7..c04176ae6 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -752,6 +752,14 @@ struct vk_op_l2_norm_clip_push_constants {
+     float scale;
+ };
+ 
++struct vk_op_situ_push_constants {
++    uint32_t ne0, ne1, ne2;
++    uint32_t g_off, g_s1, g_s2;
++    uint32_t u_off, u_s1, u_s2;
++    uint32_t d_off;
++    float s1, s2, s3, s4;
++};
++
+ struct vk_op_pool1d_push_constants {
+     uint32_t IL;
+     uint32_t OL;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index c69e4f6ed..8dd24ae01 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -592,6 +592,10 @@ static constexpr std::initializer_list<ggml_op> snake_pattern              { GGM
+ static constexpr std::initializer_list<ggml_op> l2_norm_clip_mul_pattern   { GGML_OP_MUL, GGML_OP_L2_NORM, GGML_OP_SCALE };
+ static constexpr std::initializer_list<ggml_op> l2_norm_clip_pattern       { GGML_OP_L2_NORM, GGML_OP_SCALE };
+ 
++// situ(g, u) = s2*tanh(s1*g) * sigmoid(g) * s4*tanh(s3*u)  (Inkling 2 MoE), u is a view placed between the two halves
++static constexpr std::initializer_list<ggml_op> situ_pattern { GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_MUL,
++                                                               GGML_OP_VIEW,  GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_SCALE, GGML_OP_MUL };
++
+ static constexpr std::initializer_list<ggml_op> topk_qsa_pattern { GGML_OP_GET_ROWS, GGML_OP_PERMUTE,
+                                                                    GGML_OP_CONT,     GGML_OP_CPY,
+                                                                    GGML_OP_RESHAPE,  GGML_OP_ADD,
+@@ -1058,6 +1062,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_out_prod_f32;
+     vk_pipeline pipeline_snake_f32;
+     vk_pipeline pipeline_l2_norm_clip_f32;
++    vk_pipeline pipeline_situ_f32;
+     vk_pipeline pipeline_snake_f16;
+     vk_pipeline pipeline_snake_bf16;
+     vk_pipeline pipeline_pool1d_f32;
+@@ -1433,6 +1438,7 @@ struct ggml_backend_vk_context {
+     bool fused_topk_qsa {};
+     bool fused_hc_post_gate {};
+     bool fused_l2_norm_clip {};
++    bool fused_situ {};
+     rms_norm_mode fused_rms_norm_mode {RMS_NORM_COUNT};
+ 
+     // for GGML_VK_PERF_LOGGER
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 709b94934..e521b965e 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4534,6 +4534,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_out_prod_f32, "out_prod_f32", out_prod_f32_len, out_prod_f32_data, "main", 3, sizeof(vk_op_binary_push_constants), {256, 1, 1}, {}, 1);
+ 
+     ggml_vk_create_pipeline(device, device->pipeline_l2_norm_clip_f32, "l2_norm_clip_f32", l2_norm_clip_f32_len, l2_norm_clip_f32_data, "main", 3, sizeof(vk_op_l2_norm_clip_push_constants), {1, 1, 1}, {}, 1);
++    ggml_vk_create_pipeline(device, device->pipeline_situ_f32, "situ_f32", situ_f32_len, situ_f32_data, "main", 3, sizeof(vk_op_situ_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_snake_f32,  "snake_f32",  snake_f32_len,  snake_f32_data,  "main", 4, sizeof(vk_op_snake_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_snake_f16,  "snake_f16",  snake_f16_len,  snake_f16_data,  "main", 4, sizeof(vk_op_snake_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_snake_bf16, "snake_bf16", snake_bf16_len, snake_bf16_data, "main", 4, sizeof(vk_op_snake_push_constants), {256, 1, 1}, {}, 1);
+@@ -14316,6 +14317,39 @@ void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context * ctx, vk_conte
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { a_buf, b_buf, d_buf }, pc, elements);
+ }
+ 
++void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
++    ggml_tensor * const * n = cgraph->nodes + node_idx;
++    const ggml_tensor * g = n[0]->src[0];
++    const ggml_tensor * u = n[6]->src[0];
++    ggml_tensor *       d = n[9];
++
++    vk_pipeline pipeline = ctx->device->pipeline_situ_f32;
++    ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
++
++    vk_subbuffer g_buf = ggml_vk_tensor_subbuffer(ctx, g, true);
++    vk_subbuffer u_buf = ggml_vk_tensor_subbuffer(ctx, u, true);
++    vk_subbuffer d_buf = ggml_vk_tensor_subbuffer(ctx, d, true);
++
++    vk_op_situ_push_constants pc{};
++    pc.ne0 = (uint32_t)d->ne[0];
++    pc.ne1 = (uint32_t)d->ne[1];
++    pc.ne2 = (uint32_t)d->ne[2];
++    pc.g_off = get_misalign_bytes(ctx, g) / sizeof(float);
++    pc.g_s1  = (uint32_t)(g->nb[1] / sizeof(float));
++    pc.g_s2  = (uint32_t)(g->nb[2] / sizeof(float));
++    pc.u_off = get_misalign_bytes(ctx, u) / sizeof(float);
++    pc.u_s1  = (uint32_t)(u->nb[1] / sizeof(float));
++    pc.u_s2  = (uint32_t)(u->nb[2] / sizeof(float));
++    pc.d_off = get_misalign_bytes(ctx, d) / sizeof(float);
++    memcpy(&pc.s1, n[0]->op_params, sizeof(float));
++    memcpy(&pc.s2, n[2]->op_params, sizeof(float));
++    memcpy(&pc.s3, n[6]->op_params, sizeof(float));
++    memcpy(&pc.s4, n[8]->op_params, sizeof(float));
++
++    std::array<uint32_t, 3> elements = { pc.ne0, pc.ne1, pc.ne2 };
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { g_buf, u_buf, d_buf }, pc, elements);
++}
++
+ void ggml_vk_pool_1d(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, ggml_tensor * dst) {
+     uint32_t op = static_cast<uint32_t>(dst->op_params[0]);
+     const int32_t k0 = dst->op_params[1];
+@@ -14851,7 +14885,9 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+ 
+         break;
+     case GGML_OP_SCALE:
+-        if (ctx->fused_hc_post_gate) {
++        if (ctx->fused_situ) {
++            ggml_vk_situ_dispatch_fused(ctx, compute_ctx, cgraph, node_idx);
++        } else if (ctx->fused_hc_post_gate) {
+             ggml_tensor * hc_post = cgraph->nodes[node_idx + ctx->num_additional_fused_ops];
+             ggml_vk_dsv4_hc_post(ctx, compute_ctx, hc_post->src[0], hc_post->src[1], hc_post->src[2], hc_post->src[3], hc_post, node);
+         } else {
+@@ -16621,6 +16657,57 @@ static bool ggml_vk_can_fuse_l2_norm_clip(ggml_backend_vk_context * ctx, const s
+     return true;
+ }
+ 
++static bool ggml_vk_can_fuse_situ(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph, int node_idx) {
++    GGML_UNUSED(ctx);
++    const int n_ops = (int) situ_pattern.size();
++    if (node_idx + n_ops > cgraph->n_nodes) {
++        return false;
++    }
++    ggml_tensor * const * n = cgraph->nodes + node_idx;
++    for (int k = 0; k < n_ops; ++k) {
++        if (n[k]->op != situ_pattern.begin()[k] || (n[k]->flags & GGML_TENSOR_FLAG_COMPUTE) == 0) {
++            return false;
++        }
++        if (n[k]->type != GGML_TYPE_F32 || !ggml_are_same_shape(n[k], n[9])) {
++            return false;
++        }
++    }
++    if (ggml_get_unary_op(n[1]) != GGML_UNARY_OP_TANH || ggml_get_unary_op(n[3]) != GGML_UNARY_OP_SIGMOID ||
++        ggml_get_unary_op(n[7]) != GGML_UNARY_OP_TANH) {
++        return false;
++    }
++    const ggml_tensor * g = n[0]->src[0];
++    const ggml_tensor * u = n[6]->src[0];
++    auto const & is_pair = [](const ggml_tensor * t, const ggml_tensor * x, const ggml_tensor * y) {
++        return (t->src[0] == x && t->src[1] == y) || (t->src[0] == y && t->src[1] == x);
++    };
++    if (n[1]->src[0] != n[0] || n[2]->src[0] != n[1] || n[3]->src[0] != g || !is_pair(n[4], n[2], n[3]) ||
++        u != n[5] || n[7]->src[0] != n[6] || n[8]->src[0] != n[7] || !is_pair(n[9], n[4], n[8])) {
++        return false;
++    }
++    // intermediates are used only inside the pattern
++    for (int k : { 0, 1, 2, 3, 4, 6, 7, 8 }) {
++        if (!ggml_node_has_n_uses(cgraph, node_idx + k, 1)) {
++            return false;
++        }
++    }
++    // pure scales, no bias
++    for (int k : { 0, 2, 6, 8 }) {
++        float bias;
++        memcpy(&bias, (const float *) n[k]->op_params + 1, sizeof(float));
++        if (bias != 0.0f) {
++            return false;
++        }
++    }
++    // contiguous rows in g and u, contiguous output, 3D
++    for (const ggml_tensor * t : { g, u, (const ggml_tensor *) n[9] }) {
++        if (t->type != GGML_TYPE_F32 || t->nb[0] != sizeof(float) || t->ne[3] != 1 || t->ne[1] > 65535 || t->ne[2] > 65535) {
++            return false;
++        }
++    }
++    return ggml_is_contiguous(n[9]);
++}
++
+ bool ggml_vk_can_fuse_snake(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph, int node_idx) {
+     GGML_UNUSED(ctx);
+     if (!ggml_can_fuse(cgraph, node_idx, snake_pattern)) {
+@@ -16977,6 +17064,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_topk_qsa = false;
+         ctx->fused_hc_post_gate = false;
+         ctx->fused_l2_norm_clip = false;
++        ctx->fused_situ = false;
+         ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+         const char *fusion_string {};
+         if (!ctx->device->disable_fusion) {
+@@ -17105,6 +17193,11 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 op_srcs_fused_elementwise[0] = false;
+                 op_srcs_fused_elementwise[1] = false;
+                 op_srcs_fused_elementwise[2] = false;
++            } else if (ggml_vk_can_fuse_situ(ctx, cgraph, i)) {
++                ctx->num_additional_fused_ops = (int) situ_pattern.size() - 1;
++                ctx->fused_situ = true;
++                fusion_string = "SITU";
++                std::fill_n(op_srcs_fused_elementwise, situ_pattern.size(), true);
+             } else if (ggml_vk_can_fuse_l2_norm_clip(ctx, cgraph, i, true)) {
+                 ctx->num_additional_fused_ops = 2;
+                 ctx->fused_l2_norm_clip = true;
+@@ -17240,6 +17333,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_topk_qsa = false;
+                 ctx->fused_hc_post_gate = false;
+                 ctx->fused_l2_norm_clip = false;
++                ctx->fused_situ = false;
+                 ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+                 fusion_string = nullptr;
+             }
+@@ -17423,6 +17517,16 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             return false;
+         };
+ 
++        // the situ chain has independent halves and a view inside, protect all of its nodes from both passes below
++        auto const &in_situ_pattern = [&](int n) -> bool {
++            for (int o = 0; o < (int) situ_pattern.size(); ++o) {
++                if (n - o >= 0 && match_pattern(situ_pattern, n - o)) {
++                    return true;
++                }
++            }
++            return false;
++        };
++
+         auto const &keep_pattern = [&](const std::initializer_list<ggml_op> &pattern) -> bool {
+             if (match_pattern(pattern, first_unused)) {
+                 for (size_t j = 0; j < pattern.size(); ++j) {
+@@ -17493,6 +17597,9 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+         if (keep_pattern(l2_norm_clip_pattern)) {
+             continue;
+         }
++        if (keep_pattern(situ_pattern)) {
++            continue;
++        }
+         if (keep_pattern(topk_qsa_pattern)) {
+             continue;
+         }
+@@ -17558,6 +17665,7 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+                 match_pattern(snake_pattern, j) ||
+                 match_pattern(l2_norm_clip_mul_pattern, j) ||
+                 match_pattern(l2_norm_clip_pattern, j) ||
++                in_situ_pattern(j) ||
+                 in_qsa_pattern(j) ||
+                 match_pattern(rms_norm_mul_add_mul_pattern, j) ||
+                 match_pattern(rms_norm_mul_add_pattern, j) ||
+@@ -17722,6 +17830,9 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+                 if (!is_empty(graph->nodes[j])) {
+                     continue;
+                 }
++                if (in_situ_pattern(j)) {
++                    continue;
++                }
+                 bool ok = true;
+                 for (int c = first_unused; c < j; ++c) {
+                     bool c_in_current_set = std::find(current_set.begin(), current_set.end(), c) != current_set.end();
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/situ.comp b/ggml/src/ggml-vulkan/vulkan-shaders/situ.comp
+new file mode 100644
+index 000000000..e7e16e149
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/situ.comp
+@@ -0,0 +1,54 @@
++#version 450
++
++// Fused SITU activation (Inkling 2 MoE):
++//   d = (s2 * tanh(s1 * g)) * sigmoid(g) * (s4 * tanh(s3 * u))
++// g and u may be strided views (e.g. the halves of a fused gate_up result); rows are contiguous.
++// tanh and sigmoid use the same formulas as unary.comp.
++
++#include "types.glsl"
++
++layout (binding = 0) readonly  buffer G {float data_g[];};
++layout (binding = 1) readonly  buffer U {float data_u[];};
++layout (binding = 2) writeonly buffer D {float data_d[];};
++
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++
++layout (push_constant) uniform parameter {
++    uint ne0;
++    uint ne1;
++    uint ne2;
++    uint g_off;
++    uint g_s1;
++    uint g_s2;
++    uint u_off;
++    uint u_s1;
++    uint u_s2;
++    uint d_off;
++    float s1;
++    float s2;
++    float s3;
++    float s4;
++} p;
++
++float op_tanh(float x) {
++    return 1.0f - 2.0f / (exp(2.0f*x) + 1.0f);
++}
++
++float op_sigmoid(float x) {
++    return 1.0f / (1.0f + exp(-x));
++}
++
++void main() {
++    const uint i0 = gl_GlobalInvocationID.x;
++    const uint i1 = gl_GlobalInvocationID.y;
++    const uint i2 = gl_GlobalInvocationID.z;
++    if (i0 >= p.ne0 || i1 >= p.ne1 || i2 >= p.ne2) return;
++
++    const float g = data_g[p.g_off + i2*p.g_s2 + i1*p.g_s1 + i0];
++    const float u = data_u[p.u_off + i2*p.u_s2 + i1*p.u_s1 + i0];
++
++    const float a = (p.s2 * op_tanh(p.s1 * g)) * op_sigmoid(g);
++    const float b = p.s4 * op_tanh(p.s3 * u);
++
++    data_d[p.d_off + (i2*p.ne1 + i1)*p.ne0 + i0] = a * b;
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 8a6e70b26..d5de894bc 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1160,6 +1160,7 @@ void process_shaders() {
+     string_to_spv("col2im_1d_bf16", "col2im_1d.comp", {{"DATA_A_BF16", "1"}, {"A_TYPE", "uint16_t"},  {"D_TYPE", "uint16_t"}});
+ 
+     string_to_spv("l2_norm_clip_f32", "l2_norm_clip.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
++    string_to_spv("situ_f32", "situ.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("snake_f32",  "snake.comp", {{"DATA_A_F32", "1"},  {"A_TYPE", "float"},     {"D_TYPE", "float"}});
+     string_to_spv("snake_f16",  "snake.comp", {{"DATA_A_F16", "1"},  {"A_TYPE", "float16_t"}, {"D_TYPE", "float16_t"}});
+     string_to_spv("snake_bf16", "snake.comp", {{"DATA_A_BF16", "1"}, {"DATA_D_BF16", "1"}, {"A_TYPE", "uint16_t"},  {"D_TYPE", "uint16_t"}});
+-- 
+2.56.1
+
