@@ -77,6 +77,10 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
    at a time; Qwen4's small q8_0 and q6_K products ran one subgroup per workgroup. Inkling's service now also puts
    layers 6 and 17's experts on the CPU and fits the VRAM budget at 195K tokens. (llama-bench; the table above isn't
    re-measured yet.) [finding 15](docs/findings/15-moe-matvec-occupancy-and-placement.md)
+15. **Inkling decode another +6.8% (+11.7% at 16K context), Qwen4 +3-6%, from flash attention.** The decode
+   attention tile put four query rows in one thread; ANV compiled it with 251 register spills, so a 256-cell call
+   took 92 µs instead of 20. Long-context attention is still ~110 GB/s and compute-bound (18% of an Inkling token at
+   32K). (llama-bench.) [finding 16](docs/findings/16-flash-attention-decode-spills.md)
 
 ## Repository layout
 
