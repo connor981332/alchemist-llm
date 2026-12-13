@@ -62,6 +62,10 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
    fixed subgroup size; ANV picks SIMD8/16/32 per shader. Requiring the size fixes it: Inkling decode +3.2%.
    Small ops still cost ~9 µs each, mostly waiting on the previous dispatch.
    [finding 12](docs/findings/12-decode-add-rms-fusion-and-dispatch-cost.md)
+12. **Inkling decode +15.8% from four fused op chains** (row clip, SITU, depth mix, short conv; Vulkan ports of
+   upstream's CUDA fusions). What they save is pipeline barriers on the critical path: 93% of decode barriers guard
+   real dependencies, ~8 µs each. With every barrier dropped (timing only) decode would be ~1.9x faster.
+   [finding 13](docs/findings/13-inkling-decode-fusions-and-barriers.md)
 
 ## Repository layout
 

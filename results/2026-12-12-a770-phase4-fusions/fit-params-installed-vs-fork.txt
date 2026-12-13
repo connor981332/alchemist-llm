@@ -1,0 +1,6 @@
+== $HOME/.local/opt/llama.cpp/current
+0.02.306.680 I llama_fit_params: printing fitted CLI arguments to stdout...
+-c 196608 -ngl 49 -ot "blk\.4\.ffn_down.*=CPU,blk\.5\.ffn_(up|down|gate_up|gate)_(ch|)exps=CPU,blk\.6\.ffn_(up|down|gate_up|gate)_(ch|)exps=CPU,blk\.7\.ffn_(up|down|gate_up|gate)_(ch|)exps=CPU,blk\.8\.ffn_(up|down|gate_u
+== $HOME/Work/llama.cpp/build/bin
+0.02.405.415 I llama_fit_params: printing fitted CLI arguments to stdout...
+-c 196608 -ngl 49 -ot "blk\.3\.ffn_(gate|gate_up|down).*=CPU,blk\.4\.ffn_(up|down|gate_up|gate)_(ch|)exps=CPU,blk\.5\.ffn_(up|down|gate_up|gate)_(ch|)exps=CPU,blk\.6\.ffn_(up|down|gate_up|gate)_(ch|)exps=CPU,blk\.7\.ffn_

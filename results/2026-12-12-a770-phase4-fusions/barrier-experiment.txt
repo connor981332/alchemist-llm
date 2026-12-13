@@ -1,0 +1,11 @@
+# Barrier experiment, fork at a1f125025 + barrier-experiment.patch (temporary, reverted)
+# Inkling IQ3_XXS, llama-bench -ngl 99 -fa 1 -ctk q8_0 -ctv q8_0 -t 8 -p 512 -n 128 -r 2 -p 0 -n 128; tg128 t/s
+# barriers per token (GGML_VK_SYNC_LOGGER, 2 graphs = warmup + 1 token): normal 4926/2 = 2463; GGML_VK_DBG_SKIP_WAR=1 4684/2 = 2342
+# GGML_VK_DBG_SKIP_WAR: drop barriers that guard only WAR/WAW hazards (no source reads an unsynced write)
+# GGML_VK_DBG_SKIP_ALL_BARRIERS: drop every dependency barrier (results are wrong; timing only)
+normal          21.52 ± 0.01   normal          21.53 ± 0.02   
+GGML_VK_DBG_SKIP_WAR=1          21.46 ± 0.02   GGML_VK_DBG_SKIP_WAR=1          21.44 ± 0.00   
+GGML_VK_DBG_SKIP_ALL_BARRIERS=1          40.68 ± 0.06   GGML_VK_DBG_SKIP_ALL_BARRIERS=1          40.68 ± 0.06   
+normal          21.54 ± 0.02   normal          21.53 ± 0.03   
+GGML_VK_DBG_SKIP_WAR=1          21.46 ± 0.02   GGML_VK_DBG_SKIP_WAR=1          21.47 ± 0.03   
+GGML_VK_DBG_SKIP_ALL_BARRIERS=1          40.67 ± 0.08   GGML_VK_DBG_SKIP_ALL_BARRIERS=1          40.65 ± 0.03   

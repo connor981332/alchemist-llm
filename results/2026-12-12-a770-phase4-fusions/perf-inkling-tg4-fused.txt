@@ -1,0 +1,312 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -----: | -----: | --: | --------------: | -------------------: |
+----------------
+Vulkan Timings:
+ADD: 144 x 7.449 us = 1072.79 us
+CLAMP: 1 x 7.916 us = 7.916 us
+CONCAT: 117 x 5.795 us = 678.118 us
+CONT: 264 x 4.98 us = 1314.94 us
+CPY: 65 x 4.353 us = 282.99 us
+DEPTH_MIX CONCAT: 29 x 26.378 us = 764.985 us
+DEPTH_MIX RMS_NORM(2304,1,1,1): 91 x 27.112 us = 2467.25 us
+FILL: 49 x 3.506 us = 171.794 us
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,256,8,1),  m(256,1,1,1): 48 x 86.764 us = 4164.72 us (36.2558 GFLOPS/s)
+GET_ROWS: 49 x 5.113 us = 250.558 us
+L2_NORM_SCALE L2_NORM: 48 x 4.234 us = 203.26 us
+LOG: 1 x 6.25 us = 6.25 us
+MUL: 366 x 7.024 us = 2571.12 us
+MULTI_ADD ADD: 64 x 7.9 us = 505.655 us
+MUL_L2_NORM_SCALE MUL: 96 x 5.18 us = 497.356 us
+MUL_MAT f32 m=1025 n=24 k=16: 48 x 39.053 us = 1874.57 us (19.5271 GFLOPS/s)
+MUL_MAT f32 m=128 n=24 k=128: 48 x 7.36 us = 353.303 us (106.428 GFLOPS/s)
+MUL_MAT f32 m=64 n=16 k=64: 48 x 4.65 us = 223.219 us (27.9649 GFLOPS/s)
+MUL_MAT f32 m=64 n=48 k=64: 48 x 5.087 us = 244.206 us (76.6849 GFLOPS/s)
+MUL_MAT_ID_MUL MUL_MAT_ID_VEC iq4_nl m=2304 n=8 k=1152 n_expert=128: 4 x 77.864 us = 311.456 us (545.167 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128: 17 x 259.215 us = 4406.66 us (327.59 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xs m=2304 n=8 k=2304 n_expert=128: 1 x 135.468 us = 135.468 us (626.836 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xxs m=2304 n=8 k=2304 n_expert=128: 1 x 108.385 us = 108.385 us (783.468 GFLOPS/s)
+MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128: 29 x 104.124 us = 3019.62 us (815.523 GFLOPS/s)
+MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128: 44 x 111.944 us = 4925.55 us (379.196 GFLOPS/s)
+MUL_MAT_VEC bf16 m=24 n=1 k=2304: 48 x 14.589 us = 700.285 us (7.57872 GFLOPS/s)
+MUL_MAT_VEC bf16 m=32 n=1 k=2304: 16 x 15.562 us = 249.002 us (9.47295 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=1 k=2304: 48 x 9.869 us = 473.731 us (59.75 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=8 k=128: 48 x 6.85 us = 328.837 us (38.1154 GFLOPS/s)
+MUL_MAT_VEC f32 m=2304 n=1 k=64: 192 x 6.277 us = 1205.32 us (46.6107 GFLOPS/s)
+MUL_MAT_VEC f32 m=64 n=1 k=4608: 96 x 12.191 us = 1170.37 us (48.3751 GFLOPS/s)
+MUL_MAT_VEC q4_K m=3072 n=1 k=2304: 3 x 16.701 us = 50.103 us (847.417 GFLOPS/s)
+MUL_MAT_VEC q5_K m=1024 n=1 k=2304: 3 x 19.131 us = 57.395 us (246.584 GFLOPS/s)
+MUL_MAT_VEC q5_K m=201024 n=1 k=2304: 1 x 782.656 us = 782.656 us (1183.3 GFLOPS/s)
+MUL_MAT_VEC q5_K m=3072 n=1 k=2304: 8 x 18.293 us = 146.35 us (773.636 GFLOPS/s)
+MUL_MAT_VEC q5_K m=384 n=1 k=2304: 2 x 10.989 us = 21.979 us (160.98 GFLOPS/s)
+MUL_MAT_VEC q6_K m=1024 n=1 k=2304: 7 x 19.716 us = 138.018 us (239.266 GFLOPS/s)
+MUL_MAT_VEC q6_K m=2304 n=1 k=3072: 5 x 35.458 us = 177.29 us (399.162 GFLOPS/s)
+MUL_MAT_VEC q6_K m=3072 n=1 k=2304: 13 x 28.593 us = 371.713 us (494.966 GFLOPS/s)
+MUL_MAT_VEC q6_K m=384 n=1 k=2304: 13 x 19.222 us = 249.889 us (92.0334 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=1024 n=1 k=2304: 86 x 56.597 us = 4867.41 us (83.3526 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=2304 n=1 k=3072: 43 x 118.431 us = 5092.53 us (119.508 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=3072 n=1 k=2304: 72 x 25.58 us = 1841.79 us (553.264 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=384 n=1 k=2304: 33 x 19.606 us = 647.014 us (90.2297 GFLOPS/s)
+PAD: 48 x 5.485 us = 263.306 us
+RMS_NORM(128,8,1,1): 48 x 11.691 us = 561.183 us
+RMS_NORM(2304,1,1,1): 13 x 23.685 us = 307.912 us
+RMS_NORM(2304,2,1,1): 96 x 22.762 us = 2185.22 us
+RMS_NORM_MUL RMS_NORM(2304,1,1,1): 152 x 32.635 us = 4960.6 us
+SCALE: 21 x 8.069 us = 169.465 us
+SET_ROWS: 96 x 8.063 us = 774.073 us
+SHORT_CONV CONCAT: 176 x 6.543 us = 1151.6 us
+SIGMOID: 48 x 4.508 us = 216.431 us
+SITU SCALE: 48 x 4.188 us = 201.067 us
+SSM_CONV: 16 x 4.175 us = 66.815 us
+SUB: 144 x 6.839 us = 984.946 us
+TANH: 193 x 5.058 us = 976.34 us
+TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 48 x 21.123 us = 1013.94 us
+Total time: 62966.7 us.
+----------------
+Vulkan Timings:
+ADD: 144 x 7.499 us = 1079.92 us
+CLAMP: 1 x 7.916 us = 7.916 us
+CONCAT: 117 x 5.394 us = 631.192 us
+CONT: 264 x 5.051 us = 1333.53 us
+CPY: 65 x 4.385 us = 285.074 us
+DEPTH_MIX CONCAT: 29 x 27.312 us = 792.07 us
+DEPTH_MIX RMS_NORM(2304,1,1,1): 91 x 27.061 us = 2462.61 us
+FILL: 49 x 3.698 us = 181.222 us
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,256,8,1),  m(256,1,1,1): 48 x 76.208 us = 3658 us (41.278 GFLOPS/s)
+GET_ROWS: 49 x 5.185 us = 254.098 us
+L2_NORM_SCALE L2_NORM: 48 x 4.232 us = 203.158 us
+LOG: 1 x 6.25 us = 6.25 us
+MUL: 366 x 6.797 us = 2487.93 us
+MULTI_ADD ADD: 64 x 8.155 us = 521.959 us
+MUL_L2_NORM_SCALE MUL: 96 x 5.09 us = 488.71 us
+MUL_MAT f32 m=1025 n=24 k=16: 48 x 38.949 us = 1869.57 us (19.5793 GFLOPS/s)
+MUL_MAT f32 m=128 n=24 k=128: 48 x 7.3 us = 350.44 us (107.297 GFLOPS/s)
+MUL_MAT f32 m=64 n=16 k=64: 48 x 4.611 us = 221.342 us (28.2021 GFLOPS/s)
+MUL_MAT f32 m=64 n=48 k=64: 48 x 5.032 us = 241.552 us (77.5275 GFLOPS/s)
+MUL_MAT_ID_MUL MUL_MAT_ID_VEC iq4_nl m=2304 n=8 k=1152 n_expert=128: 4 x 78.202 us = 312.811 us (542.806 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128: 17 x 258.768 us = 4399.06 us (328.156 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xs m=2304 n=8 k=2304 n_expert=128: 1 x 135.677 us = 135.677 us (625.87 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xxs m=2304 n=8 k=2304 n_expert=128: 1 x 109.375 us = 109.375 us (776.377 GFLOPS/s)
+MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128: 29 x 104.793 us = 3039 us (810.323 GFLOPS/s)
+MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128: 44 x 112.638 us = 4956.07 us (376.861 GFLOPS/s)
+MUL_MAT_VEC bf16 m=24 n=1 k=2304: 48 x 14.454 us = 693.831 us (7.64922 GFLOPS/s)
+MUL_MAT_VEC bf16 m=32 n=1 k=2304: 16 x 15.403 us = 246.451 us (9.57101 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=1 k=2304: 48 x 9.511 us = 456.541 us (61.9997 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=8 k=128: 48 x 6.835 us = 328.108 us (38.2001 GFLOPS/s)
+MUL_MAT_VEC f32 m=2304 n=1 k=64: 192 x 6.462 us = 1240.79 us (45.2783 GFLOPS/s)
+MUL_MAT_VEC f32 m=64 n=1 k=4608: 96 x 12.178 us = 1169.13 us (48.4266 GFLOPS/s)
+MUL_MAT_VEC q4_K m=3072 n=1 k=2304: 3 x 16.597 us = 49.791 us (852.727 GFLOPS/s)
+MUL_MAT_VEC q5_K m=1024 n=1 k=2304: 3 x 18.766 us = 56.3 us (251.38 GFLOPS/s)
+MUL_MAT_VEC q5_K m=201024 n=1 k=2304: 1 x 782.864 us = 782.864 us (1182.99 GFLOPS/s)
+MUL_MAT_VEC q5_K m=3072 n=1 k=2304: 8 x 18.176 us = 145.413 us (778.621 GFLOPS/s)
+MUL_MAT_VEC q5_K m=384 n=1 k=2304: 2 x 11.328 us = 22.656 us (156.169 GFLOPS/s)
+MUL_MAT_VEC q6_K m=1024 n=1 k=2304: 7 x 19.716 us = 138.017 us (239.267 GFLOPS/s)
+MUL_MAT_VEC q6_K m=2304 n=1 k=3072: 5 x 35.52 us = 177.602 us (398.46 GFLOPS/s)
+MUL_MAT_VEC q6_K m=3072 n=1 k=2304: 13 x 29.378 us = 381.921 us (481.736 GFLOPS/s)
+MUL_MAT_VEC q6_K m=384 n=1 k=2304: 13 x 18.893 us = 245.619 us (93.6334 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=1024 n=1 k=2304: 86 x 21.735 us = 1869.23 us (217.047 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=2304 n=1 k=3072: 43 x 32.268 us = 1387.54 us (438.619 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=3072 n=1 k=2304: 72 x 25.518 us = 1837.36 us (554.596 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=384 n=1 k=2304: 33 x 18.904 us = 623.84 us (93.5815 GFLOPS/s)
+PAD: 48 x 5.409 us = 259.663 us
+RMS_NORM(128,8,1,1): 48 x 11.115 us = 533.524 us
+RMS_NORM(2304,1,1,1): 13 x 22.996 us = 298.953 us
+RMS_NORM(2304,2,1,1): 96 x 22.415 us = 2151.88 us
+RMS_NORM_MUL RMS_NORM(2304,1,1,1): 152 x 32.596 us = 4954.72 us
+SCALE: 21 x 8.022 us = 168.475 us
+SET_ROWS: 96 x 7.947 us = 762.979 us
+SHORT_CONV CONCAT: 176 x 6.547 us = 1152.33 us
+SIGMOID: 48 x 4.263 us = 204.656 us
+SITU SCALE: 48 x 4.69 us = 225.133 us
+SSM_CONV: 16 x 5.455 us = 87.286 us
+SUB: 144 x 6.831 us = 983.741 us
+TANH: 193 x 4.643 us = 896.182 us
+TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 48 x 21.021 us = 1009.04 us
+Total time: 55570.1 us.
+----------------
+Vulkan Timings:
+ADD: 144 x 7.25 us = 1044.14 us
+CLAMP: 1 x 7.864 us = 7.864 us
+CONCAT: 117 x 5.369 us = 628.267 us
+CONT: 264 x 4.944 us = 1305.45 us
+CPY: 17 x 6.687 us = 113.689 us
+DEPTH_MIX CONCAT: 29 x 26.143 us = 758.165 us
+DEPTH_MIX RMS_NORM(2304,1,1,1): 91 x 27.047 us = 2461.31 us
+FILL: 1 x 3.072 us = 3.072 us
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,256,8,1),  m(256,1,1,1): 48 x 76.005 us = 3648.26 us (41.3882 GFLOPS/s)
+GET_ROWS: 1 x 7.395 us = 7.395 us
+L2_NORM_SCALE L2_NORM: 48 x 4.555 us = 218.677 us
+LOG: 1 x 5.781 us = 5.781 us
+MUL: 366 x 6.963 us = 2548.52 us
+MULTI_ADD ADD: 64 x 8.069 us = 516.436 us
+MUL_L2_NORM_SCALE MUL: 96 x 5.105 us = 490.167 us
+MUL_MAT f32 m=1025 n=24 k=16: 48 x 39.752 us = 1908.11 us (19.1838 GFLOPS/s)
+MUL_MAT f32 m=128 n=24 k=128: 48 x 7.253 us = 348.148 us (108.004 GFLOPS/s)
+MUL_MAT f32 m=64 n=16 k=64: 48 x 4.636 us = 222.539 us (28.0504 GFLOPS/s)
+MUL_MAT f32 m=64 n=48 k=64: 48 x 5.036 us = 241.759 us (77.4611 GFLOPS/s)
+MUL_MAT_ID_MUL MUL_MAT_ID_VEC iq4_nl m=2304 n=8 k=1152 n_expert=128: 4 x 77.838 us = 311.352 us (545.349 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128: 17 x 258.961 us = 4402.34 us (327.911 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xs m=2304 n=8 k=2304 n_expert=128: 1 x 135.781 us = 135.781 us (625.391 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xxs m=2304 n=8 k=2304 n_expert=128: 1 x 109.114 us = 109.114 us (778.234 GFLOPS/s)
+MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128: 29 x 104.412 us = 3027.96 us (813.278 GFLOPS/s)
+MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128: 44 x 112.49 us = 4949.57 us (377.357 GFLOPS/s)
+MUL_MAT_VEC bf16 m=24 n=1 k=2304: 48 x 14.637 us = 702.58 us (7.55396 GFLOPS/s)
+MUL_MAT_VEC bf16 m=32 n=1 k=2304: 16 x 15.305 us = 244.887 us (9.63213 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=1 k=2304: 48 x 9.505 us = 456.284 us (62.0346 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=8 k=128: 48 x 7.16 us = 343.681 us (36.4692 GFLOPS/s)
+MUL_MAT_VEC f32 m=2304 n=1 k=64: 192 x 6.207 us = 1191.78 us (47.14 GFLOPS/s)
+MUL_MAT_VEC f32 m=64 n=1 k=4608: 96 x 12.078 us = 1159.49 us (48.8291 GFLOPS/s)
+MUL_MAT_VEC q4_K m=3072 n=1 k=2304: 3 x 16.596 us = 49.79 us (852.744 GFLOPS/s)
+MUL_MAT_VEC q5_K m=1024 n=1 k=2304: 3 x 18.975 us = 56.925 us (248.62 GFLOPS/s)
+MUL_MAT_VEC q5_K m=201024 n=1 k=2304: 1 x 782.812 us = 782.812 us (1183.07 GFLOPS/s)
+MUL_MAT_VEC q5_K m=3072 n=1 k=2304: 8 x 17.128 us = 137.028 us (826.266 GFLOPS/s)
+MUL_MAT_VEC q5_K m=384 n=1 k=2304: 2 x 11.119 us = 22.239 us (159.098 GFLOPS/s)
+MUL_MAT_VEC q6_K m=1024 n=1 k=2304: 7 x 19.582 us = 137.08 us (240.903 GFLOPS/s)
+MUL_MAT_VEC q6_K m=2304 n=1 k=3072: 5 x 35.499 us = 177.497 us (398.696 GFLOPS/s)
+MUL_MAT_VEC q6_K m=3072 n=1 k=2304: 13 x 28.793 us = 374.316 us (491.524 GFLOPS/s)
+MUL_MAT_VEC q6_K m=384 n=1 k=2304: 13 x 18.224 us = 236.922 us (97.0705 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=1024 n=1 k=2304: 86 x 21.508 us = 1849.7 us (219.339 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=2304 n=1 k=3072: 43 x 32.04 us = 1377.74 us (441.736 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=3072 n=1 k=2304: 72 x 26.07 us = 1877.05 us (542.87 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=384 n=1 k=2304: 33 x 19.323 us = 637.691 us (91.5489 GFLOPS/s)
+PAD: 48 x 5.487 us = 263.41 us
+RMS_NORM(128,8,1,1): 48 x 10.963 us = 526.235 us
+RMS_NORM(2304,1,1,1): 13 x 22.311 us = 290.045 us
+RMS_NORM(2304,2,1,1): 96 x 22.596 us = 2169.28 us
+RMS_NORM_MUL RMS_NORM(2304,1,1,1): 152 x 32.625 us = 4959.04 us
+SCALE: 21 x 7.975 us = 167.487 us
+SET_ROWS: 96 x 8.092 us = 776.883 us
+SHORT_CONV CONCAT: 176 x 6.561 us = 1154.87 us
+SIGMOID: 48 x 4.269 us = 204.92 us
+SITU SCALE: 48 x 4.286 us = 205.757 us
+SSM_CONV: 16 x 4.348 us = 69.575 us
+SUB: 144 x 6.738 us = 970.308 us
+TANH: 193 x 4.688 us = 904.938 us
+TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 48 x 20.977 us = 1006.9 us
+Total time: 54899 us.
+----------------
+Vulkan Timings:
+ADD: 144 x 7.256 us = 1044.92 us
+CLAMP: 1 x 7.968 us = 7.968 us
+CONCAT: 117 x 5.428 us = 635.092 us
+CONT: 264 x 4.958 us = 1309.05 us
+CPY: 17 x 6.65 us = 113.06 us
+DEPTH_MIX CONCAT: 29 x 26.1 us = 756.916 us
+DEPTH_MIX RMS_NORM(2304,1,1,1): 91 x 27.039 us = 2460.58 us
+FILL: 1 x 3.125 us = 3.125 us
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,256,8,1),  m(256,1,1,1): 48 x 76.034 us = 3649.67 us (41.3723 GFLOPS/s)
+GET_ROWS: 1 x 7.395 us = 7.395 us
+L2_NORM_SCALE L2_NORM: 48 x 4.54 us = 217.949 us
+LOG: 1 x 5.781 us = 5.781 us
+MUL: 366 x 6.962 us = 2548.15 us
+MULTI_ADD ADD: 64 x 8.048 us = 515.133 us
+MUL_L2_NORM_SCALE MUL: 96 x 5.133 us = 492.771 us
+MUL_MAT f32 m=1025 n=24 k=16: 48 x 39.053 us = 1874.56 us (19.5271 GFLOPS/s)
+MUL_MAT f32 m=128 n=24 k=128: 48 x 7.25 us = 348.044 us (108.036 GFLOPS/s)
+MUL_MAT f32 m=64 n=16 k=64: 48 x 4.628 us = 222.176 us (28.0962 GFLOPS/s)
+MUL_MAT f32 m=64 n=48 k=64: 48 x 5.037 us = 241.811 us (77.4444 GFLOPS/s)
+MUL_MAT_ID_MUL MUL_MAT_ID_VEC iq4_nl m=2304 n=8 k=1152 n_expert=128: 4 x 78.398 us = 313.592 us (541.454 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128: 17 x 259.006 us = 4403.12 us (327.853 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xs m=2304 n=8 k=2304 n_expert=128: 1 x 134.375 us = 134.375 us (631.935 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xxs m=2304 n=8 k=2304 n_expert=128: 1 x 109.531 us = 109.531 us (775.271 GFLOPS/s)
+MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128: 29 x 104.139 us = 3020.04 us (815.41 GFLOPS/s)
+MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128: 44 x 112.58 us = 4953.52 us (377.055 GFLOPS/s)
+MUL_MAT_VEC bf16 m=24 n=1 k=2304: 48 x 14.674 us = 704.355 us (7.53493 GFLOPS/s)
+MUL_MAT_VEC bf16 m=32 n=1 k=2304: 16 x 15.351 us = 245.617 us (9.6035 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=1 k=2304: 48 x 9.506 us = 456.33 us (62.0284 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=8 k=128: 48 x 7.158 us = 343.626 us (36.475 GFLOPS/s)
+MUL_MAT_VEC f32 m=2304 n=1 k=64: 192 x 6.202 us = 1190.79 us (47.1793 GFLOPS/s)
+MUL_MAT_VEC f32 m=64 n=1 k=4608: 96 x 12.089 us = 1160.58 us (48.7834 GFLOPS/s)
+MUL_MAT_VEC q4_K m=3072 n=1 k=2304: 3 x 16.892 us = 50.676 us (837.835 GFLOPS/s)
+MUL_MAT_VEC q5_K m=1024 n=1 k=2304: 3 x 19.27 us = 57.811 us (244.81 GFLOPS/s)
+MUL_MAT_VEC q5_K m=201024 n=1 k=2304: 1 x 782.187 us = 782.187 us (1184.01 GFLOPS/s)
+MUL_MAT_VEC q5_K m=3072 n=1 k=2304: 8 x 17.193 us = 137.549 us (823.137 GFLOPS/s)
+MUL_MAT_VEC q5_K m=384 n=1 k=2304: 2 x 11.145 us = 22.291 us (158.727 GFLOPS/s)
+MUL_MAT_VEC q6_K m=1024 n=1 k=2304: 7 x 19.538 us = 136.768 us (241.453 GFLOPS/s)
+MUL_MAT_VEC q6_K m=2304 n=1 k=3072: 5 x 35.322 us = 176.613 us (400.692 GFLOPS/s)
+MUL_MAT_VEC q6_K m=3072 n=1 k=2304: 13 x 28.885 us = 375.514 us (489.956 GFLOPS/s)
+MUL_MAT_VEC q6_K m=384 n=1 k=2304: 13 x 18.356 us = 238.638 us (96.3725 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=1024 n=1 k=2304: 86 x 21.501 us = 1849.13 us (219.406 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=2304 n=1 k=3072: 43 x 31.965 us = 1374.51 us (442.774 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=3072 n=1 k=2304: 72 x 26.043 us = 1875.12 us (543.428 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=384 n=1 k=2304: 33 x 19.232 us = 634.673 us (91.9842 GFLOPS/s)
+PAD: 48 x 5.478 us = 262.989 us
+RMS_NORM(128,8,1,1): 48 x 10.98 us = 527.068 us
+RMS_NORM(2304,1,1,1): 13 x 22.315 us = 290.097 us
+RMS_NORM(2304,2,1,1): 96 x 22.574 us = 2167.14 us
+RMS_NORM_MUL RMS_NORM(2304,1,1,1): 152 x 32.649 us = 4962.69 us
+SCALE: 21 x 7.94 us = 166.758 us
+SET_ROWS: 96 x 8.389 us = 805.422 us
+SHORT_CONV CONCAT: 176 x 6.53 us = 1149.31 us
+SIGMOID: 48 x 4.274 us = 205.18 us
+SITU SCALE: 48 x 4.271 us = 205.027 us
+SSM_CONV: 16 x 4.335 us = 69.365 us
+SUB: 144 x 6.783 us = 976.822 us
+TANH: 193 x 4.693 us = 905.874 us
+TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 48 x 20.964 us = 1006.28 us
+Total time: 54901.1 us.
+----------------
+Vulkan Timings:
+ADD: 144 x 7.257 us = 1045.13 us
+CLAMP: 1 x 7.968 us = 7.968 us
+CONCAT: 117 x 5.39 us = 630.716 us
+CONT: 264 x 4.967 us = 1311.5 us
+CPY: 17 x 6.638 us = 112.855 us
+DEPTH_MIX CONCAT: 29 x 26.014 us = 754.416 us
+DEPTH_MIX RMS_NORM(2304,1,1,1): 91 x 27.321 us = 2486.21 us
+FILL: 1 x 3.02 us = 3.02 us
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,256,8,1),  m(256,1,1,1): 48 x 76.071 us = 3651.43 us (41.3522 GFLOPS/s)
+GET_ROWS: 1 x 7.552 us = 7.552 us
+L2_NORM_SCALE L2_NORM: 48 x 4.561 us = 218.937 us
+LOG: 1 x 5.833 us = 5.833 us
+MUL: 366 x 6.983 us = 2556.01 us
+MULTI_ADD ADD: 64 x 8.019 us = 513.257 us
+MUL_L2_NORM_SCALE MUL: 96 x 5.119 us = 491.471 us
+MUL_MAT f32 m=1025 n=24 k=16: 48 x 39.218 us = 1882.48 us (19.445 GFLOPS/s)
+MUL_MAT f32 m=128 n=24 k=128: 48 x 7.27 us = 348.98 us (107.746 GFLOPS/s)
+MUL_MAT f32 m=64 n=16 k=64: 48 x 4.634 us = 222.436 us (28.0634 GFLOPS/s)
+MUL_MAT f32 m=64 n=48 k=64: 48 x 5.039 us = 241.917 us (77.4105 GFLOPS/s)
+MUL_MAT_ID_MUL MUL_MAT_ID_VEC iq4_nl m=2304 n=8 k=1152 n_expert=128: 4 x 76.432 us = 305.728 us (555.381 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128: 17 x 258.896 us = 4401.24 us (327.993 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xs m=2304 n=8 k=2304 n_expert=128: 1 x 136.145 us = 136.145 us (623.719 GFLOPS/s)
+MUL_MAT_ID_VEC iq2_xxs m=2304 n=8 k=2304 n_expert=128: 1 x 109.791 us = 109.791 us (773.435 GFLOPS/s)
+MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128: 29 x 104.376 us = 3026.91 us (813.558 GFLOPS/s)
+MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128: 44 x 112.643 us = 4956.33 us (376.842 GFLOPS/s)
+MUL_MAT_VEC bf16 m=24 n=1 k=2304: 48 x 14.67 us = 704.194 us (7.53665 GFLOPS/s)
+MUL_MAT_VEC bf16 m=32 n=1 k=2304: 16 x 15.302 us = 244.835 us (9.63418 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=1 k=2304: 48 x 9.53 us = 457.478 us (61.8727 GFLOPS/s)
+MUL_MAT_VEC f32 m=128 n=8 k=128: 48 x 7.145 us = 342.998 us (36.5418 GFLOPS/s)
+MUL_MAT_VEC f32 m=2304 n=1 k=64: 192 x 6.199 us = 1190.27 us (47.1999 GFLOPS/s)
+MUL_MAT_VEC f32 m=64 n=1 k=4608: 96 x 12.128 us = 1164.33 us (48.6261 GFLOPS/s)
+MUL_MAT_VEC q4_K m=3072 n=1 k=2304: 3 x 16.77 us = 50.311 us (843.913 GFLOPS/s)
+MUL_MAT_VEC q5_K m=1024 n=1 k=2304: 3 x 18.923 us = 56.77 us (249.299 GFLOPS/s)
+MUL_MAT_VEC q5_K m=201024 n=1 k=2304: 1 x 781.666 us = 781.666 us (1184.8 GFLOPS/s)
+MUL_MAT_VEC q5_K m=3072 n=1 k=2304: 8 x 17.161 us = 137.289 us (824.696 GFLOPS/s)
+MUL_MAT_VEC q5_K m=384 n=1 k=2304: 2 x 11.51 us = 23.02 us (153.7 GFLOPS/s)
+MUL_MAT_VEC q6_K m=1024 n=1 k=2304: 7 x 19.508 us = 136.559 us (241.822 GFLOPS/s)
+MUL_MAT_VEC q6_K m=2304 n=1 k=3072: 5 x 35.541 us = 177.706 us (398.227 GFLOPS/s)
+MUL_MAT_VEC q6_K m=3072 n=1 k=2304: 13 x 28.994 us = 376.922 us (488.125 GFLOPS/s)
+MUL_MAT_VEC q6_K m=384 n=1 k=2304: 13 x 18.276 us = 237.599 us (96.7939 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=1024 n=1 k=2304: 86 x 21.585 us = 1856.32 us (218.557 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=2304 n=1 k=3072: 43 x 31.99 us = 1375.61 us (442.422 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=3072 n=1 k=2304: 72 x 26.015 us = 1873.14 us (544.003 GFLOPS/s)
+MUL_MAT_VEC q8_0 m=384 n=1 k=2304: 33 x 19.327 us = 637.795 us (91.534 GFLOPS/s)
+PAD: 48 x 5.473 us = 262.731 us
+RMS_NORM(128,8,1,1): 48 x 10.966 us = 526.39 us
+RMS_NORM(2304,1,1,1): 13 x 22.399 us = 291.191 us
+RMS_NORM(2304,2,1,1): 96 x 22.598 us = 2169.43 us
+RMS_NORM_MUL RMS_NORM(2304,1,1,1): 152 x 32.641 us = 4961.48 us
+SCALE: 21 x 7.945 us = 166.863 us
+SET_ROWS: 96 x 8.376 us = 804.176 us
+SHORT_CONV CONCAT: 176 x 6.592 us = 1160.3 us
+SIGMOID: 48 x 4.258 us = 204.4 us
+SITU SCALE: 48 x 4.273 us = 205.134 us
+SSM_CONV: 16 x 4.319 us = 69.105 us
+SUB: 144 x 6.774 us = 975.567 us
+TANH: 193 x 4.742 us = 915.349 us
+TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID: 48 x 21.002 us = 1008.1 us
+Total time: 54973.3 us.
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |             tg4 |         15.09 ± 0.00 |
+
+build: c8e6d3528 (13242)

@@ -1,0 +1,509 @@
+From c8e6d352864e4e96b47333ba836e6ef748bff656 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sat, 12 Dec 2026 23:47:58 -0700
+Subject: [PATCH 7/8] vulkan: fuse the Inkling 2 depth mix
+
+[RMS_NORM(cur) ->] CONCAT(stack, norm) [-> REPEAT] -> MUL_MAT -> SOFT_MAX,
+TRANSPOSE -> CONT -> MUL_MAT as one dispatch, a port of the CUDA fusion
+(#33060): one workgroup of 1024 threads per (query, token) takes the dot
+products of the stack rows and of cur with the query, the softmax and the
+weighted sum; the norm of cur is folded into its dot product. The graph
+optimizer keeps the chain together. The add+rms_norm partials are not set up
+for a norm that the mix absorbs. Covered by the existing DEPTH_MIX tests.
+
+The reductions use subgroupAdd indexed by gl_SubgroupID. On ANV they gave
+wrong results (36/44 tests failed) until the pipeline required full subgroups
+of one size, as with the add+rms_norm partials shaders.
+
+Intel Arc A770 (Mesa 26.3.1), Inkling IQ3_XXS: 119 mixes and 355 barriers
+fewer per token (3180 -> 2825), tg128 19.00 -> 20.20 t/s (+6.3%),
+pp512 330 -> 380 t/s (+15%).
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  11 ++
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  12 ++
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 168 ++++++++++++++++--
+ .../ggml-vulkan/vulkan-shaders/depth_mix.comp | 130 ++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 312 insertions(+), 10 deletions(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index c04176ae6..9a183c80b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -760,6 +760,17 @@ struct vk_op_situ_push_constants {
+     float s1, s2, s3, s4;
+ };
+ 
++struct vk_op_depth_mix_push_constants {
++    uint32_t n, B, Q;
++    uint32_t s_off, s_s1, s_s2;
++    uint32_t c_off, c_s2;
++    uint32_t q_off, q_s1;
++    uint32_t d_off;
++    uint32_t norm_cur;
++    float eps;
++    float scale;
++};
++
+ struct vk_op_pool1d_push_constants {
+     uint32_t IL;
+     uint32_t OL;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 8dd24ae01..fc07ea069 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -596,6 +596,16 @@ static constexpr std::initializer_list<ggml_op> l2_norm_clip_pattern       { GGM
+ static constexpr std::initializer_list<ggml_op> situ_pattern { GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_MUL,
+                                                                GGML_OP_VIEW,  GGML_OP_SCALE, GGML_OP_UNARY, GGML_OP_SCALE, GGML_OP_MUL };
+ 
++// depth mix (Inkling 2): [RMS_NORM(cur) ->] CONCAT(stack, norm) [-> REPEAT(query)] -> MUL_MAT -> SOFT_MAX, TRANSPOSE -> CONT -> MUL_MAT
++static constexpr std::initializer_list<ggml_op> depth_mix_norm_pattern     { GGML_OP_RMS_NORM, GGML_OP_CONCAT, GGML_OP_MUL_MAT, GGML_OP_SOFT_MAX,
++                                                                             GGML_OP_TRANSPOSE, GGML_OP_CONT, GGML_OP_MUL_MAT };
++static constexpr std::initializer_list<ggml_op> depth_mix_pattern          { GGML_OP_CONCAT, GGML_OP_MUL_MAT, GGML_OP_SOFT_MAX,
++                                                                             GGML_OP_TRANSPOSE, GGML_OP_CONT, GGML_OP_MUL_MAT };
++static constexpr std::initializer_list<ggml_op> depth_mix_norm_rep_pattern { GGML_OP_RMS_NORM, GGML_OP_CONCAT, GGML_OP_REPEAT, GGML_OP_MUL_MAT,
++                                                                             GGML_OP_SOFT_MAX, GGML_OP_TRANSPOSE, GGML_OP_CONT, GGML_OP_MUL_MAT };
++static constexpr std::initializer_list<ggml_op> depth_mix_rep_pattern      { GGML_OP_CONCAT, GGML_OP_REPEAT, GGML_OP_MUL_MAT, GGML_OP_SOFT_MAX,
++                                                                             GGML_OP_TRANSPOSE, GGML_OP_CONT, GGML_OP_MUL_MAT };
++
+ static constexpr std::initializer_list<ggml_op> topk_qsa_pattern { GGML_OP_GET_ROWS, GGML_OP_PERMUTE,
+                                                                    GGML_OP_CONT,     GGML_OP_CPY,
+                                                                    GGML_OP_RESHAPE,  GGML_OP_ADD,
+@@ -1063,6 +1073,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_snake_f32;
+     vk_pipeline pipeline_l2_norm_clip_f32;
+     vk_pipeline pipeline_situ_f32;
++    vk_pipeline pipeline_depth_mix_f32;
+     vk_pipeline pipeline_snake_f16;
+     vk_pipeline pipeline_snake_bf16;
+     vk_pipeline pipeline_pool1d_f32;
+@@ -1439,6 +1450,7 @@ struct ggml_backend_vk_context {
+     bool fused_hc_post_gate {};
+     bool fused_l2_norm_clip {};
+     bool fused_situ {};
++    bool fused_depth_mix {};
+     rms_norm_mode fused_rms_norm_mode {RMS_NORM_COUNT};
+ 
+     // for GGML_VK_PERF_LOGGER
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e521b965e..41fe98db5 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4535,6 +4535,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+ 
+     ggml_vk_create_pipeline(device, device->pipeline_l2_norm_clip_f32, "l2_norm_clip_f32", l2_norm_clip_f32_len, l2_norm_clip_f32_data, "main", 3, sizeof(vk_op_l2_norm_clip_push_constants), {1, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_situ_f32, "situ_f32", situ_f32_len, situ_f32_data, "main", 3, sizeof(vk_op_situ_push_constants), {256, 1, 1}, {}, 1);
++    if (device->subgroup_arithmetic) {
++        // full subgroups of one size where the device lets us require it (ANV otherwise picks SIMD8/16/32 per shader)
++        const bool full_sg = device->subgroup_require_full_support && device->subgroup_size_control;
++        ggml_vk_create_pipeline(device, device->pipeline_depth_mix_f32, "depth_mix_f32", depth_mix_f32_len, depth_mix_f32_data, "main", 4, sizeof(vk_op_depth_mix_push_constants), {1, 1, 1}, {}, 1, false, full_sg, full_sg ? device->subgroup_size : 0);
++    }
+     ggml_vk_create_pipeline(device, device->pipeline_snake_f32,  "snake_f32",  snake_f32_len,  snake_f32_data,  "main", 4, sizeof(vk_op_snake_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_snake_f16,  "snake_f16",  snake_f16_len,  snake_f16_data,  "main", 4, sizeof(vk_op_snake_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_snake_bf16, "snake_bf16", snake_bf16_len, snake_bf16_data, "main", 4, sizeof(vk_op_snake_push_constants), {256, 1, 1}, {}, 1);
+@@ -14350,6 +14355,53 @@ void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subc
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { g_buf, u_buf, d_buf }, pc, elements);
+ }
+ 
++void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
++    const ggml_tensor * node     = cgraph->nodes[node_idx];
++    const bool          has_norm = node->op == GGML_OP_RMS_NORM;
++    const ggml_tensor * cc       = cgraph->nodes[node_idx + (has_norm ? 1 : 0)];
++    const bool          has_rep  = cgraph->nodes[node_idx + (has_norm ? 2 : 1)]->op == GGML_OP_REPEAT;
++    const ggml_tensor * mm1      = cgraph->nodes[node_idx + (has_norm ? 1 : 0) + (has_rep ? 2 : 1)];
++    const ggml_tensor * sm       = cgraph->nodes[node_idx + ctx->num_additional_fused_ops - 3];
++    ggml_tensor *       dst      = cgraph->nodes[node_idx + ctx->num_additional_fused_ops];
++
++    const ggml_tensor * stack = cc->src[0];
++    const ggml_tensor * cur   = has_norm ? node->src[0] : cc->src[1];
++    const ggml_tensor * query = has_rep ? mm1->src[1]->src[0] : mm1->src[1];
++
++    vk_pipeline pipeline = ctx->device->pipeline_depth_mix_f32;
++    ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
++
++    vk_subbuffer s_buf = ggml_vk_tensor_subbuffer(ctx, stack, true);
++    vk_subbuffer c_buf = ggml_vk_tensor_subbuffer(ctx, cur, true);
++    vk_subbuffer q_buf = ggml_vk_tensor_subbuffer(ctx, query, true);
++    vk_subbuffer d_buf = ggml_vk_tensor_subbuffer(ctx, dst, true);
++
++    vk_op_depth_mix_push_constants pc{};
++    pc.n        = (uint32_t)cur->ne[0];
++    pc.B        = (uint32_t)stack->ne[1];
++    pc.Q        = (uint32_t)query->ne[1];
++    pc.s_off    = get_misalign_bytes(ctx, stack) / sizeof(float);
++    pc.s_s1     = (uint32_t)(stack->nb[1] / sizeof(float));
++    pc.s_s2     = (uint32_t)(stack->nb[2] / sizeof(float));
++    pc.c_off    = get_misalign_bytes(ctx, cur) / sizeof(float);
++    pc.c_s2     = (uint32_t)(cur->nb[2] / sizeof(float));
++    pc.q_off    = get_misalign_bytes(ctx, query) / sizeof(float);
++    pc.q_s1     = (uint32_t)(query->nb[1] / sizeof(float));
++    pc.d_off    = get_misalign_bytes(ctx, dst) / sizeof(float);
++    pc.norm_cur = has_norm ? 1 : 0;
++    pc.eps      = has_norm ? ggml_get_op_params_f32(node, 0) : 0.0f;
++    pc.scale    = ggml_get_op_params_f32(sm, 0);
++
++    const uint32_t T = (uint32_t)cur->ne[2];
++    // workgroup counts: one per (query, token)
++    std::array<uint32_t, 3> elements = { pc.Q, T, 1 };
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { s_buf, c_buf, q_buf, d_buf }, pc, elements);
++
++    if (has_norm) {
++        ggml_vk_rms_norm_finish(ctx, cur);
++    }
++}
++
+ void ggml_vk_pool_1d(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, ggml_tensor * dst) {
+     uint32_t op = static_cast<uint32_t>(dst->op_params[0]);
+     const int32_t k0 = dst->op_params[1];
+@@ -14663,6 +14715,8 @@ void ggml_vk_preallocate_buffers(ggml_backend_vk_context * ctx, vk_context subct
+     }
+ }
+ 
++static int ggml_vk_can_fuse_depth_mix(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph, int i);
++
+ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, int node_idx, ggml_tensor *node_begin, int node_idx_begin, bool last_node, bool almost_ready, bool submit){
+     ggml_tensor * node = cgraph->nodes[node_idx];
+     if (ggml_is_empty(node) || ggml_op_is_empty(node->op) || !node->buffer) {
+@@ -14688,7 +14742,8 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+             cgraph->nodes[next_node_idx]->type == GGML_TYPE_F32 &&
+             node->type == GGML_TYPE_F32 &&
+             ggml_nrows(cgraph->nodes[next_node_idx]) == 1 &&
+-            ctx->device->add_rms_fusion && !ctx->device->disable_fusion) {
++            ctx->device->add_rms_fusion && !ctx->device->disable_fusion &&
++            !ggml_vk_can_fuse_depth_mix(ctx, cgraph, next_node_idx)) {
+             uint32_t size = ggml_vk_rms_partials_size(ctx, cgraph->nodes[node_idx]);
+             ctx->do_add_rms_partials_offset_calculation = true;
+             if (ctx->prealloc_size_add_rms_partials_offset + size <= ctx->prealloc_size_add_rms_partials) {
+@@ -14865,7 +14920,11 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+ 
+         break;
+     case GGML_OP_CONCAT:
+-        ggml_vk_concat(ctx, compute_ctx, src0, src1, node);
++        if (ctx->fused_depth_mix) {
++            ggml_vk_depth_mix_dispatch_fused(ctx, compute_ctx, cgraph, node_idx);
++        } else {
++            ggml_vk_concat(ctx, compute_ctx, src0, src1, node);
++        }
+ 
+         break;
+     case GGML_OP_UPSCALE:
+@@ -14962,7 +15021,11 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+ 
+         break;
+     case GGML_OP_RMS_NORM:
+-        ggml_vk_rms_norm(ctx, compute_ctx, cgraph, node_idx, (float *)node->op_params);
++        if (ctx->fused_depth_mix) {
++            ggml_vk_depth_mix_dispatch_fused(ctx, compute_ctx, cgraph, node_idx);
++        } else {
++            ggml_vk_rms_norm(ctx, compute_ctx, cgraph, node_idx, (float *)node->op_params);
++        }
+         break;
+     case GGML_OP_RMS_NORM_BACK:
+         ggml_vk_rms_norm_back(ctx, compute_ctx, src0, src1, node);
+@@ -16708,6 +16771,74 @@ static bool ggml_vk_can_fuse_situ(ggml_backend_vk_context * ctx, const struct gg
+     return ggml_is_contiguous(n[9]);
+ }
+ 
++// returns the number of fused nodes (0 if no match); port of the CUDA matcher (#33060)
++static int ggml_vk_can_fuse_depth_mix(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph, int i) {
++    if (!ctx->device->subgroup_arithmetic) {
++        return 0;
++    }
++    const ggml_tensor * node     = cgraph->nodes[i];
++    const bool          has_norm = node->op == GGML_OP_RMS_NORM;
++    if (!has_norm && node->op != GGML_OP_CONCAT) {
++        return 0;
++    }
++    const int j = i + (has_norm ? 1 : 0);
++    if (j + 1 >= cgraph->n_nodes) {
++        return 0;
++    }
++    const ggml_tensor * cc = cgraph->nodes[j];
++    if (cc->op != GGML_OP_CONCAT || ggml_get_op_params_i32(cc, 0) != 1 || (has_norm && cc->src[1] != node) ||
++        (!has_norm && cc->src[1]->op != GGML_OP_RMS_NORM)) {
++        return 0;
++    }
++    const bool has_rep = cgraph->nodes[j + 1]->op == GGML_OP_REPEAT;
++    const std::initializer_list<ggml_op> & ops = has_norm ? (has_rep ? depth_mix_norm_rep_pattern : depth_mix_norm_pattern)
++                                                          : (has_rep ? depth_mix_rep_pattern : depth_mix_pattern);
++    const int n = (int) ops.size();
++    if (i + n > cgraph->n_nodes) {
++        return 0;
++    }
++    for (int k = 0; k < n; ++k) {
++        if (cgraph->nodes[i + k]->op != ops.begin()[k]) {
++            return 0;
++        }
++    }
++    const ggml_tensor * rep = has_rep ? cgraph->nodes[j + 1] : nullptr;
++    const ggml_tensor * mm1 = cgraph->nodes[i + n - 5];
++    const ggml_tensor * sm  = cgraph->nodes[i + n - 4];
++    const ggml_tensor * tr  = cgraph->nodes[i + n - 3];
++    const ggml_tensor * ct  = cgraph->nodes[i + n - 2];
++    const ggml_tensor * mm2 = cgraph->nodes[i + n - 1];
++
++    const ggml_tensor * stack = cc->src[0];
++    const ggml_tensor * cur   = has_norm ? node->src[0] : cc->src[1];
++    const ggml_tensor * query = has_rep ? rep->src[0] : mm1->src[1];
++
++    if (mm1->src[0] != cc || mm1->src[1] != (has_rep ? rep : query) || sm->src[0] != mm1 || sm->src[1] || sm->src[2] ||
++        ggml_get_op_params_f32(sm, 1) != 0.0f || tr->src[0] != cc || ct->src[0] != tr || mm2->src[0] != sm || mm2->src[1] != ct) {
++        return 0;
++    }
++    const int64_t ne = cur->ne[0];
++    const int64_t T  = cur->ne[2];
++    const int64_t B  = stack->ne[1];
++    const int64_t Q  = query->ne[1];
++    for (const ggml_tensor * t : { stack, cur, query, cc, mm1, sm, mm2 }) {
++        if (t->type != GGML_TYPE_F32) {
++            return 0;
++        }
++    }
++    if (cur->nb[0] != sizeof(float) || cur->ne[1] != 1 || cur->ne[3] != 1 || !ggml_is_contiguous(stack) ||
++        stack->ne[0] != ne || stack->ne[2] != T || stack->ne[3] != 1 || B < 1 || B > 16 ||
++        !ggml_is_contiguous(query) || query->ne[0] != ne || query->ne[2] != 1 || query->ne[3] != 1 || (!has_rep && T != 1) ||
++        mm2->ne[0] != Q || mm2->ne[1] != ne || mm2->ne[2] != T || !ggml_is_contiguous(mm2) || T > 65535 || Q > 65535) {
++        return 0;
++    }
++    const int out = i + n - 1;
++    if (!ggml_can_fuse_subgraph(cgraph, i, n, ops.begin(), &out, 1)) {
++        return 0;
++    }
++    return n;
++}
++
+ bool ggml_vk_can_fuse_snake(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph, int node_idx) {
+     GGML_UNUSED(ctx);
+     if (!ggml_can_fuse(cgraph, node_idx, snake_pattern)) {
+@@ -17065,6 +17196,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_hc_post_gate = false;
+         ctx->fused_l2_norm_clip = false;
+         ctx->fused_situ = false;
++        ctx->fused_depth_mix = false;
+         ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+         const char *fusion_string {};
+         if (!ctx->device->disable_fusion) {
+@@ -17100,6 +17232,12 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 fusion_string = "MUL_MAT_ID_MUL";
+                 op_srcs_fused_elementwise[0] = false;
+                 op_srcs_fused_elementwise[1] = true;
++            } else if (int n_dm = ggml_vk_can_fuse_depth_mix(ctx, cgraph, i)) {
++                ctx->num_additional_fused_ops = n_dm - 1;
++                ctx->fused_depth_mix = true;
++                fusion_string = "DEPTH_MIX";
++                // dst must not overlap any input
++                std::fill_n(op_srcs_fused_elementwise, n_dm, false);
+             } else if (ggml_can_fuse_subgraph(cgraph, i, rms_norm_mul_rope_view_set_rows_pattern, { i + 4 }) &&
+                        ggml_check_edges(cgraph, i, rms_norm_mul_rope_view_set_rows_edges) &&
+                        // A second use would read an RMS_NORM or MUL result that the fused shader never stores.
+@@ -17334,6 +17472,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_hc_post_gate = false;
+                 ctx->fused_l2_norm_clip = false;
+                 ctx->fused_situ = false;
++                ctx->fused_depth_mix = false;
+                 ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+                 fusion_string = nullptr;
+             }
+@@ -17517,11 +17656,16 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+             return false;
+         };
+ 
+-        // the situ chain has independent halves and a view inside, protect all of its nodes from both passes below
+-        auto const &in_situ_pattern = [&](int n) -> bool {
+-            for (int o = 0; o < (int) situ_pattern.size(); ++o) {
+-                if (n - o >= 0 && match_pattern(situ_pattern, n - o)) {
+-                    return true;
++        // fused chains with independent branches or views inside (situ, depth mix): protect all of their nodes from both passes below
++        auto const &in_protected_pattern = [&](int n) -> bool {
++            // the depth mix has parallel branches (MUL_MAT and TRANSPOSE -> CONT) and a view
++            const ggml_op op = graph->nodes[n]->op;
++            for (const auto * pat : { &situ_pattern, &depth_mix_norm_rep_pattern, &depth_mix_norm_pattern, &depth_mix_rep_pattern, &depth_mix_pattern }) {
++                for (int o = 0; o < (int) pat->size(); ++o) {
++                    // cheap check first: node n must be op o of the pattern
++                    if (pat->begin()[o] == op && n - o >= 0 && match_pattern(*pat, n - o)) {
++                        return true;
++                    }
+                 }
+             }
+             return false;
+@@ -17600,6 +17744,10 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+         if (keep_pattern(situ_pattern)) {
+             continue;
+         }
++        if (keep_pattern(depth_mix_norm_rep_pattern) || keep_pattern(depth_mix_norm_pattern) ||
++            keep_pattern(depth_mix_rep_pattern) || keep_pattern(depth_mix_pattern)) {
++            continue;
++        }
+         if (keep_pattern(topk_qsa_pattern)) {
+             continue;
+         }
+@@ -17665,7 +17813,7 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+                 match_pattern(snake_pattern, j) ||
+                 match_pattern(l2_norm_clip_mul_pattern, j) ||
+                 match_pattern(l2_norm_clip_pattern, j) ||
+-                in_situ_pattern(j) ||
++                in_protected_pattern(j) ||
+                 in_qsa_pattern(j) ||
+                 match_pattern(rms_norm_mul_add_mul_pattern, j) ||
+                 match_pattern(rms_norm_mul_add_pattern, j) ||
+@@ -17830,7 +17978,7 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+                 if (!is_empty(graph->nodes[j])) {
+                     continue;
+                 }
+-                if (in_situ_pattern(j)) {
++                if (in_protected_pattern(j)) {
+                     continue;
+                 }
+                 bool ok = true;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp b/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp
+new file mode 100644
+index 000000000..7340dd681
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp
+@@ -0,0 +1,130 @@
++#version 450
++
++// Fused depth mix (Inkling 2 block attention residuals), a port of the CUDA kernel (#33060):
++//   states = [stack; rms_norm(cur)] (B + 1 rows of n), p = softmax(scale * (states . query)), dst = p . states
++// One workgroup per (query q, token t). dst is [Q, n, T]. The norm of cur is folded into its dot product and weight.
++// Reductions use subgroupAdd per subgroup, indexed by gl_SubgroupID, so they hold for any (even varying) subgroup size.
++
++#include "types.glsl"
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_KHR_shader_subgroup_basic : enable
++#extension GL_KHR_shader_subgroup_arithmetic : enable
++
++#define BLOCK_SIZE 1024
++#define MAX_ROWS 16
++#define NACC (MAX_ROWS + 2)
++
++layout(local_size_x = BLOCK_SIZE, local_size_y = 1, local_size_z = 1) in;
++
++layout (binding = 0) readonly  buffer S {float data_s[];};
++layout (binding = 1) readonly  buffer C {float data_c[];};
++layout (binding = 2) readonly  buffer Q {float data_q[];};
++layout (binding = 3) writeonly buffer D {float data_d[];};
++
++layout (push_constant) uniform parameter {
++    uint n;
++    uint B;
++    uint Q;
++    uint s_off;
++    uint s_s1;
++    uint s_s2;
++    uint c_off;
++    uint c_s2;
++    uint q_off;
++    uint q_s1;
++    uint d_off;
++    uint norm_cur;
++    float eps;
++    float scale;
++} p;
++
++#define MAX_SUBGROUPS (BLOCK_SIZE / 4)
++shared float red[NACC][MAX_SUBGROUPS];
++shared float tot[NACC];
++
++void main() {
++    const uint q   = gl_WorkGroupID.x;
++    const uint t   = gl_WorkGroupID.y;
++    const uint tid = gl_LocalInvocationID.x;
++
++    const uint qb = p.q_off + q*p.q_s1;
++    const uint sb = p.s_off + t*p.s_s2;
++    const uint cb = p.c_off + t*p.c_s2;
++
++    // [0, B): stack rows . query, MAX_ROWS: cur . query, MAX_ROWS + 1: cur . cur
++    float acc[NACC];
++    [[unroll]] for (uint r = 0; r < NACC; ++r) {
++        acc[r] = 0.0f;
++    }
++
++    for (uint i = tid; i < p.n; i += BLOCK_SIZE) {
++        const float qi = data_q[qb + i];
++        [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++            if (r < p.B) {
++                acc[r] += data_s[sb + r*p.s_s1 + i] * qi;
++            }
++        }
++        const float xi = data_c[cb + i];
++        acc[MAX_ROWS]     += xi * qi;
++        acc[MAX_ROWS + 1] += xi * xi;
++    }
++
++    // per subgroup, then over the subgroups: subgroup r (< NACC) sums row r
++    [[unroll]] for (uint r = 0; r < NACC; ++r) {
++        if (r < p.B || r >= MAX_ROWS) {
++            const float v = subgroupAdd(acc[r]);
++            if (subgroupElect()) {
++                red[r][gl_SubgroupID] = v;
++            }
++        }
++    }
++    barrier();
++    if (gl_SubgroupID < NACC && (gl_SubgroupID < p.B || gl_SubgroupID >= MAX_ROWS)) {
++        float v = 0.0f;
++        for (uint k = gl_SubgroupInvocationID; k < gl_NumSubgroups; k += gl_SubgroupSize) {
++            v += red[gl_SubgroupID][k];
++        }
++        v = subgroupAdd(v);
++        if (subgroupElect()) {
++            tot[gl_SubgroupID] = v;
++        }
++    }
++    barrier();
++
++    const float sc = p.norm_cur != 0 ? inversesqrt(tot[MAX_ROWS + 1] / float(p.n) + p.eps) : 1.0f;
++
++    float w[MAX_ROWS];
++    float l_cur = p.scale * (sc * tot[MAX_ROWS]);
++    float mx = l_cur;
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        w[r] = 0.0f;
++        if (r < p.B) {
++            w[r] = p.scale * tot[r];
++            mx = max(mx, w[r]);
++        }
++    }
++    float p_cur = exp(l_cur - mx);
++    float sum = p_cur;
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        if (r < p.B) {
++            w[r] = exp(w[r] - mx);
++            sum += w[r];
++        }
++    }
++    const float inv = 1.0f / sum;
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        w[r] *= inv;
++    }
++    p_cur *= inv * sc;
++
++    for (uint i = tid; i < p.n; i += BLOCK_SIZE) {
++        float o = p_cur * data_c[cb + i];
++        [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++            if (r < p.B) {
++                o += w[r] * data_s[sb + r*p.s_s1 + i];
++            }
++        }
++        data_d[p.d_off + (t*p.n + i)*p.Q + q] = o;
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index d5de894bc..ba38f6984 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1161,6 +1161,7 @@ void process_shaders() {
+ 
+     string_to_spv("l2_norm_clip_f32", "l2_norm_clip.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("situ_f32", "situ.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
++    string_to_spv("depth_mix_f32", "depth_mix.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("snake_f32",  "snake.comp", {{"DATA_A_F32", "1"},  {"A_TYPE", "float"},     {"D_TYPE", "float"}});
+     string_to_spv("snake_f16",  "snake.comp", {{"DATA_A_F16", "1"},  {"A_TYPE", "float16_t"}, {"D_TYPE", "float16_t"}});
+     string_to_spv("snake_bf16", "snake.comp", {{"DATA_A_BF16", "1"}, {"DATA_D_BF16", "1"}, {"A_TYPE", "uint16_t"},  {"D_TYPE", "uint16_t"}});
+-- 
+2.56.1
+

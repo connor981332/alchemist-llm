@@ -1,0 +1,6 @@
+# binary:  $HOME/.local/opt/llama.cpp/fork-bf8edb448
+# args:    -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf -c 196608 -ctk q8_0 -ctv q8_0 -b 2048 -ub 2048 -t 8 -ngl 99 -fa on -ot blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU
+after load: 15118976 KiB = 14764 MiB
+# binary:  $HOME/Work/llama.cpp/build/bin
+# args:    -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf -c 196608 -ctk q8_0 -ctv q8_0 -b 2048 -ub 2048 -t 8 -ngl 99 -fa on -ot blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU
+after load: 15971720 KiB = 15597 MiB

@@ -1,0 +1,45 @@
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan.cpp w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 20091ee75..2c3efa7a9 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14808,6 +14808,9 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+         // outside of this logic. When a node uses one of the prealloc buffers for something like
+         // dequantization or split_k, additional synchronization is needed between those passes.
+         bool need_sync = false;
++        bool need_raw = false; // TEMP experiment
++        static const bool dbg_skip_war = getenv("GGML_VK_DBG_SKIP_WAR") != nullptr; // TEMP experiment
++        static const bool dbg_skip_all = getenv("GGML_VK_DBG_SKIP_ALL_BARRIERS") != nullptr; // TEMP experiment
+ 
+         // Check whether "node" requires synchronization. The node requires synchronization if it
+         // overlaps in memory with another unsynchronized node and at least one of them is a write.
+@@ -14855,11 +14858,30 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+                 }
+                 if (overlaps_unsynced(cur_node->src[j], ctx->unsynced_nodes_written)) {
+                     need_sync = true;
++                    need_raw = true;
+                     break;
+                 }
+             }
+         }
+ 
++        if (need_sync && !need_raw && dbg_skip_war) {
++            for (int32_t i = 0; i < ctx->num_additional_fused_ops + 1 && !need_raw; ++i) {
++                const ggml_tensor *cur_node = cgraph->nodes[node_idx + i];
++                for (uint32_t j = 0; j < GGML_MAX_SRC; ++j) {
++                    if (cur_node->src[j] && overlaps_unsynced(cur_node->src[j], ctx->unsynced_nodes_written)) {
++                        need_raw = true;
++                        break;
++                    }
++                }
++            }
++        }
++        if (need_sync && !need_raw && dbg_skip_war) {
++            // TEMP experiment: count but do not emit barriers that guard only WAR/WAW hazards
++            need_sync = false;
++        }
++        if (need_sync && dbg_skip_all) {
++            need_sync = false; // TEMP experiment: no dependency barriers at all (wrong results, timing only)
++        }
+         if (need_sync) {
+             if (vk_enable_sync_logger) {
+                 std::cerr <<  "sync" << std::endl;

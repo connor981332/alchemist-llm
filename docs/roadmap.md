@@ -24,24 +24,23 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **Phase:** 3 partly done (flash attention), 4 started. **The services run our fork** (branch `alchemist`,
-  installed with `scripts/install-fork.sh`; rollback in finding 11).
-- **Last session (2026-12-12, findings 11 and 12):**
-  - xe flash attention on discrete Alchemist with the q8_0 cache (prefill only, K/V dequantized to f16 first):
-    pp512 at 32K +75% Inkling / +47% Qwen4; at the services' exact settings, fork vs b13171, deep prompts
-    +93% (Inkling, 81K tokens) / +19% (Qwen4, 62K), short prompts +11-12%, Inkling generation +6-8%.
-    All tests pass; perplexity unchanged. A 184K-token Inkling prompt works but VRAM is at the limit (the f16
-    scratch isn't counted by `--fit` or the manual placement).
-  - int8 XMX matmuls (ported RDNA shader): correct, but half of DP4A's speed (spills at SIMD8). Opt-in only.
-  - add+RMS-norm fusion re-enabled for Alchemist: it failed on Intel because of a fixed-subgroup-size
-    assumption, not a driver bug. Inkling decode +3.2%.
-  - Cherry-picked upstream #33779 and #34092 into the fork.
-- **Decisions (2026-12-12):** fork first, upstream later. Services on the fork build. `-ub`: Inkling 2048,
-  Qwen4 1024.
-- **Next session:** phase 4 fusions, one at a time, each with tests and a tg128 A-B-B-A (Inkling's clip pattern
-  mul → l2_norm → scale; rms_norm/concat mixes; check the barrier placement between independent nodes). Also:
-  make the xe FA scratch count toward VRAM (`--fit` / reserve at load), then decide whether Inkling needs one
-  layer's experts fewer on the GPU at full context. Rebase the fork on a newer upstream release when one appears.
+- **Phase:** 4 (decode) in progress, 3 partly done. **The services run our fork** (branch `alchemist`, now on
+  b13235, installed with `scripts/install-fork.sh`; rollback in finding 11).
+- **Last session (2026-12-12/13, finding 13):**
+  - Rebased the fork onto b13235 (neutral; 26383/26383 tests).
+  - Four Inkling 2 decode fusions (Vulkan ports of upstream's CUDA #33060): row clip +0.3%, SITU +1.9%, depth mix
+    +6.3%, short conv +6.4%. **Inkling tg128 18.59 → 21.53 (+15.8%), pp512 +20%; Qwen4 unchanged.**
+  - The cost is barriers on the critical path (3,387 → 2,463 per token now; 93% are true dependencies, ~8 µs per
+    segment). Dropping the WAR-only barriers gains nothing (-0.3%); dropping all (timing only) gives 40.7 tok/s.
+  - The xe FA f16 scratch is now reserved in the compute buffer, so `--fit` counts it. Inkling's service now holds
+    15.6 GB from load (the old peak), ~940 MiB over the budget next to the desktop.
+  - Not done: the phase 5 one-layer prototype (task 3), deferred to its own session.
+- **Waiting on the maintainer:** Inkling's placement. Recommended: also put the experts of layers 6 and 17 on the CPU
+  (14.5 GB at 192K, decode -4.2%); alternatives in finding 13 section 4. Service configs were not changed.
+- **Next session:** (1) the remaining Inkling fusions by segment time: loop controller (CUDA has it), the
+  MUL_MAT_ID → weighted MUL, the relative-position bias, the dynamic-tap short convs (CUDA handles taps and slots);
+  (2) then the phase 5 one-layer prototype, now that the barrier ceiling is measured (~1.9x). Rebase on a newer
+  upstream when one appears.
 
 ## Phases
 
@@ -68,7 +67,7 @@ Learn the fork-patch-measure loop on something low-risk.
 Prompt matmuls run at 3-5 TFLOPS through coopmat vs ~138 TFLOPS FP16 XMX peak (finding 08). At 32K of
 context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding 09), so it comes first.
 - [x] XMX flash attention on discrete DG2, for prompts (finding 11): the xe path with the q8_0 cache
-      dequantized to f16, deployed. Open: the xe decode kernel (2.7% slower than scalar), the scratch's VRAM,
+      dequantized to f16, deployed. Open: the xe decode kernel (2.7% slower than scalar),
       and tuning the xe prefill tiles for the A770 (the attention kernel alone is ~2x faster, still ~3.6 TFLOPS).
 - [ ] Coopmat matmul tiling for DG2's 8x8x16 shape: no register spills (47-56 per shader on Mesa 26.3.1),
       load B fragments once, larger per-subgroup tiles. Check Mesa 26.2 vs 26.3 for a compiler regression.
@@ -78,9 +77,10 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
-- [ ] Op fusion for decode: ~5,400 dispatches/token, 69% of GPU time in tiny ops at ~9 µs each (findings 04,
-      12). Done: add+RMS-norm partials fusion on Alchemist (+3.2% Inkling). Next: Inkling's clip and mix
-      patterns; barrier placement between independent nodes.
+- [~] Op fusion for decode (findings 04, 12, 13). Done: add+RMS-norm partials on Alchemist (+3.2% Inkling);
+      Inkling row clip, SITU, depth mix, short conv (+15.8%); barrier placement checked (true dependencies, nothing
+      to gain from reordering). Next: loop controller, MUL_MAT_ID → MUL, rel bias, dynamic-tap short conv.
+- [x] Count the xe FA scratch in memory planning (finding 13): reserved in the compute buffer.
 - [ ] Loop-aware `--fit` / `--n-cpu-moe` (finding 03): small upstream patch.
 - [ ] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
       expert placement, hotness, prefetch.
@@ -108,7 +108,11 @@ post only with their OK.
   pipelines; correct on Alchemist, +3.2% Inkling decode. Patch in `results/2026-12-12-a770-phase4/`. Upstream
   would want it tested on Xe2/integrated GPUs too.
 - **Vulkan: xe flash attention prefill on discrete Xe1 with quantized K/V** (finding 11). Patch in
-  `results/2026-12-12-a770-phase3/fork-patches/`. Before posting: count the f16 scratch in memory planning.
+  `results/2026-12-12-a770-phase3/fork-patches/`, plus the scratch reservation (finding 13,
+  `results/2026-12-12-a770-phase4-fusions/fork-patches/0009-*`).
+- **Vulkan: Inkling 2 fusions** (finding 13): row clip, SITU, depth mix, short conv, ports of CUDA #33060 with its
+  tests. Patches 0005-0008 in `results/2026-12-12-a770-phase4-fusions/fork-patches/`. Upstream will want them on
+  more vendors; the depth mix needs full fixed-size subgroups (ANV).
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:

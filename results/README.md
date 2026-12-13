@@ -48,3 +48,9 @@ services' exact settings, and VRAM headroom. Fork commits in `fork-patches/`. Se
 ## 2026-12-12-a770-phase4
 Fork `alchemist` at `bf8edb448`: the add+RMS-norm fusion on Intel (tests with and without fixed subgroup
 size, Inkling/Qwen4 tg128 A-B-B-A) and a decode profile. See `NOTES.md` there and finding 12.
+
+## 2026-12-12-a770-phase4-fusions
+Fork `alchemist` rebased onto b13235: rebase check, decode profile and barrier analysis, four Inkling 2 decode
+fusions (row clip, SITU, depth mix, short conv) each with a tg128 A-B-B-A, a barrier-removal experiment, and the xe
+FA scratch reserved in the compute buffer (VRAM at load and during a 186K-token prompt, `--fit`, placement options).
+Fork commits in `fork-patches/`. See `NOTES.md` there and finding 13.

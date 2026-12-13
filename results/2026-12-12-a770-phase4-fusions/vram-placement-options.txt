@@ -1,0 +1,18 @@
+## +blk.17 experts on CPU, 192K
+after load: 15408696 KiB = 15047 MiB
+## service placement, 160K
+after load: 14887492 KiB = 14538 MiB
+## service placement, 192K, -ub 1024
+after load: 14292416 KiB = 13957 MiB
+## llama-bench IQ4_XS tg128 (service placement vs +blk.17), fork
+blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.75 ± 0.01 
+blk.(0|1|2|3|4|5|17|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.59 ± 0.05 
+blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.77 ± 0.04 
+blk.(0|1|2|3|4|5|17|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.57 ± 0.07 
+## +blk.6,17 experts on CPU, 192K
+after load: 14847604 KiB = 14499 MiB
+## llama-bench IQ4_XS tg128 (service placement vs +blk.6,17), fork
+blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.81 ± 0.07 
+blk.(0|1|2|3|4|5|6|17|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.07 ± 0.05 
+blk.(0|1|2|3|4|5|6|17|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.04 ± 0.05 
+blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU          17.81 ± 0.07 

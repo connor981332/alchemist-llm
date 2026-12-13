@@ -8,14 +8,14 @@ Prints a human-readable summary and, with --json, one JSON line for results/.
 Example:
   scripts/bench_server.py --file corpus.txt --chars 200000 --needle
 """
-import argparse, json, os, time, urllib.request
+import argparse, json, os, sys, time, urllib.request
 
 NEEDLE = "MARMALADE-42"
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default="http://127.0.0.1:8080", help="server base URL")
-    ap.add_argument("--key-file", help="file holding an API key (if the server requires one)")
+    ap.add_argument("--key-file", help="llama-server API key file (first key used; # comments skipped)")
     ap.add_argument("--file", required=True, help="text/code file to use as the prompt body")
     ap.add_argument("--chars", type=int, default=30000, help="characters of --file to send")
     ap.add_argument("--needle", action="store_true", help="hide a fact mid-prompt and ask for it")
@@ -42,7 +42,11 @@ def main():
         body["reasoning_effort"] = a.effort
     headers = {"Content-Type": "application/json"}
     if a.key_file:
-        headers["Authorization"] = "Bearer " + open(os.path.expanduser(a.key_file)).read().strip()
+        # llama-server key files may hold several keys, one per line, with # comments: use the first key
+        keys = [l.strip() for l in open(os.path.expanduser(a.key_file)) if l.strip() and not l.lstrip().startswith("#")]
+        if not keys:
+            sys.exit(f"no key in {a.key_file}")
+        headers["Authorization"] = "Bearer " + keys[0]
 
     t0 = time.time()
     req = urllib.request.Request(a.url.rstrip("/") + "/v1/chat/completions", json.dumps(body).encode(), headers)

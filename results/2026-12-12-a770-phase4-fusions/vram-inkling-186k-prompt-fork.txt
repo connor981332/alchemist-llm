@@ -1,0 +1,6 @@
+# binary:  $HOME/Work/llama.cpp/build/bin
+# args:    -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf -c 196608 -ctk q8_0 -ctv q8_0 -b 2048 -ub 2048 -t 8 -ngl 99 -fa on -ot blk.(0|1|2|3|4|5|18|19|20|21|22|23).ffn_.*_exps.=CPU
+after load: 15971720 KiB = 15597 MiB
+prompt:    {"wall_s": 904.8, "prompt_n": 186701, "prompt_per_second": 206.45983167062897, "predicted_n": 4, "predicted_per_second": 9.400999639628347}
+peak during prompt: 15971720 KiB = 15597 MiB
+# server log: 0.00.282.744 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
