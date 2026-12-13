@@ -1,0 +1,17 @@
+# label:     sg16-base-inkling-p1
+# date:      2026-12-13T10:58Z
+# llama.cpp: 1.1.1-dev (build 13248, commit c0dd1e909)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
+# command:   llama-bench -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf -ngl 99 -fa 1 -ctk q8_0 -ctv q8_0 -t 8 -t 8 -p 512 -n 128 -r 3 -p 0 -n 128
+# env:       GGML_VK_AB_BASE=1 
+
+| model                          |       size |     params | backend    | ngl | threads | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -----: | -----: | --: | --------------: | -------------------: |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        431.74 ± 2.59 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.02 ± 0.03 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.02 ± 0.05 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        432.66 ± 5.25 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.03 ± 0.02 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.02 ± 0.02 |
+
+build: c0dd1e909 (13248)

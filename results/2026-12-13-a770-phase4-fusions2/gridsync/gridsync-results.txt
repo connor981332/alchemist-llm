@@ -1,0 +1,38 @@
+### row 2304
+device: Intel(R) Arc(tm) A770 Graphics (DG2), timestampPeriod 52.083 ns
+steps 256, row 2304 floats, workgroup 256 threads
+mode persistent, 1 workgroup G=  1:   6.372 us/step (median of 20; min 5.861)  checksum 2292.129503
+mode dispatch+barrier       G=  1:   7.000 us/step (median of 20; min 6.501)  checksum 2292.129503
+mode dispatch, no barrier   G=  1:   0.329 us/step (median of 20; min 0.253)  checksum 0.000000
+mode persistent+grid-sync   G=  1:   5.620 us/step (median of 20; min 5.207)  checksum 2292.129503
+mode dispatch+barrier       G=  4:   5.129 us/step (median of 20; min 5.126)  checksum 2292.129503
+mode dispatch, no barrier   G=  4:   0.435 us/step (median of 20; min 0.409)  checksum 269.320351
+mode persistent+grid-sync   G=  4:   4.495 us/step (median of 20; min 4.418)  checksum 2292.129503
+mode dispatch+barrier       G=  8:   4.965 us/step (median of 20; min 4.960)  checksum 2292.129503
+mode dispatch, no barrier   G=  8:   0.471 us/step (median of 20; min 0.452)  checksum 0.010505
+mode persistent+grid-sync   G=  8:   4.339 us/step (median of 20; min 4.292)  checksum 2292.129503
+mode dispatch+barrier       G= 16:   4.798 us/step (median of 20; min 4.794)  checksum 2292.129503
+mode dispatch, no barrier   G= 16:   0.479 us/step (median of 20; min 0.456)  checksum 57099.980835
+mode persistent+grid-sync   G= 16:   3.919 us/step (median of 20; min 3.888)  checksum 2292.129503
+mode dispatch+barrier       G= 32:   4.481 us/step (median of 20; min 4.478)  checksum 2292.129503
+mode dispatch, no barrier   G= 32:   0.654 us/step (median of 20; min 0.649)  checksum 0.000000
+mode persistent+grid-sync   G= 32:   4.066 us/step (median of 20; min 4.055)  checksum 2292.129503
+### row 64
+device: Intel(R) Arc(tm) A770 Graphics (DG2), timestampPeriod 52.083 ns
+steps 256, row 64 floats, workgroup 256 threads
+mode persistent, 1 workgroup G=  1:   1.869 us/step (median of 20; min 1.813)  checksum 63.687856
+mode dispatch+barrier       G=  1:   2.967 us/step (median of 20; min 2.960)  checksum 63.687856
+mode dispatch, no barrier   G=  1:   0.107 us/step (median of 20; min 0.101)  checksum 0.250795
+mode persistent+grid-sync   G=  1:   2.206 us/step (median of 20; min 2.169)  checksum 63.687856
+mode dispatch+barrier       G=  4:   3.016 us/step (median of 20; min 3.013)  checksum 63.687856
+mode dispatch, no barrier   G=  4:   0.211 us/step (median of 20; min 0.204)  checksum 0.000000
+mode persistent+grid-sync   G=  4:   2.445 us/step (median of 20; min 2.427)  checksum 63.687856
+mode dispatch+barrier       G=  8:   3.016 us/step (median of 20; min 3.011)  checksum 63.687856
+mode dispatch, no barrier   G=  8:   0.234 us/step (median of 20; min 0.227)  checksum 0.000000
+mode persistent+grid-sync   G=  8:   2.470 us/step (median of 20; min 2.446)  checksum 63.687856
+mode dispatch+barrier       G= 16:   3.018 us/step (median of 20; min 3.014)  checksum 63.687856
+mode dispatch, no barrier   G= 16:   0.282 us/step (median of 20; min 0.273)  checksum 0.000000
+mode persistent+grid-sync   G= 16:   2.485 us/step (median of 20; min 2.480)  checksum 63.687856
+mode dispatch+barrier       G= 32:   2.978 us/step (median of 20; min 2.975)  checksum 63.687856
+mode dispatch, no barrier   G= 32:   0.382 us/step (median of 20; min 0.377)  checksum 0.222506
+mode persistent+grid-sync   G= 32:   2.509 us/step (median of 20; min 2.505)  checksum 63.687856

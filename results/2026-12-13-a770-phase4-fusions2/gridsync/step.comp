@@ -1,0 +1,79 @@
+#version 450
+// One "small dependent op" of an Inkling decode layer, shaped like an RMS norm of a 2304-float row:
+// every workgroup reduces the whole input row (sum of squares), then writes its slice of out = in * rsqrt(mean + eps) * w.
+// STEPS = 1: one step per dispatch (ping-pong buffers chosen by push constant).
+// PERSISTENT + SINGLE_WG: one workgroup runs all steps with workgroup barriers only (dispatch with G = 1).
+// PERSISTENT: one dispatch runs `steps` steps with a software grid barrier between them; needs all workgroups resident.
+
+#extension GL_KHR_memory_scope_semantics : enable
+
+layout(local_size_x = 256) in;
+
+layout(binding = 0) coherent buffer A { float a[]; };
+layout(binding = 1) coherent buffer B { float b[]; };
+layout(binding = 2) readonly buffer W { float w[]; };
+layout(binding = 3) coherent buffer S { uint count; uint gen; } sync_;
+
+layout(push_constant) uniform PC { uint n; uint steps; uint parity; } pc;
+
+shared float red[256];
+
+float row_sumsq(bool from_a) {
+    float s = 0.0;
+    for (uint i = gl_LocalInvocationID.x; i < pc.n; i += 256) {
+        float v = from_a ? a[i] : b[i];
+        s += v * v;
+    }
+    red[gl_LocalInvocationID.x] = s;
+    barrier();
+    for (uint k = 128; k > 0; k >>= 1) {
+        if (gl_LocalInvocationID.x < k) red[gl_LocalInvocationID.x] += red[gl_LocalInvocationID.x + k];
+        barrier();
+    }
+    float t = red[0];
+    barrier();
+    return t;
+}
+
+void step_once(bool from_a) {
+    const float sc = inversesqrt(row_sumsq(from_a) / float(pc.n) + 1e-6);
+    const uint per = (pc.n + gl_NumWorkGroups.x - 1) / gl_NumWorkGroups.x;
+    const uint lo = gl_WorkGroupID.x * per;
+    for (uint i = lo + gl_LocalInvocationID.x; i < min(lo + per, pc.n); i += 256) {
+        if (from_a) b[i] = a[i] * sc * w[i]; else a[i] = b[i] * sc * w[i];
+    }
+}
+
+void grid_barrier(uint target_gen) {
+    // make this workgroup's writes visible device-wide, then arrive
+    memoryBarrier();
+    barrier();
+    if (gl_LocalInvocationID.x == 0) {
+        uint arrived = atomicAdd(sync_.count, 1u, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsAcquireRelease) + 1u;
+        if (arrived == gl_NumWorkGroups.x * target_gen) {
+            atomicStore(sync_.gen, target_gen, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsRelease);
+        } else {
+            while (atomicLoad(sync_.gen, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsAcquire) < target_gen) {}
+        }
+    }
+    barrier();
+    memoryBarrier();
+}
+
+void main() {
+#if defined(PERSISTENT) && defined(SINGLE_WG)
+    // one workgroup: a workgroup barrier is enough between steps
+    for (uint s = 0; s < pc.steps; ++s) {
+        step_once((s & 1u) == 0u);
+        memoryBarrierBuffer();
+        barrier();
+    }
+#elif defined(PERSISTENT)
+    for (uint s = 0; s < pc.steps; ++s) {
+        step_once((s & 1u) == 0u);
+        grid_barrier(s + 1u);
+    }
+#else
+    step_once(pc.parity == 0u);
+#endif
+}

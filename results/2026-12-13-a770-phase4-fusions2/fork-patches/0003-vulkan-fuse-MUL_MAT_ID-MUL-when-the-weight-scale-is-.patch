@@ -1,0 +1,87 @@
+From ac37b0ee2a487bcae3bc7001971f064feb5584ee Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sun, 13 Dec 2026 03:29:07 -0700
+Subject: [PATCH 3/5] vulkan: fuse MUL_MAT_ID -> MUL when the weight scale is
+ folded (NVFP4)
+
+The MoE router-weight MUL after the expert down projection (ffn_moe_weighted)
+was never fused for NVFP4 experts: ggml_vk_can_fuse rejects any MUL_MAT_ID
+with a weight scale (src[3]), because the mat-vec shader folds that scale in
+through the F0 slot the fused MUL uses. When the scale is folded, put the
+router weights in the F1 slot instead (SCALE1, applied after the weight
+scale, indexed the same way as SCALE0).
+
+test-backend-ops: the MUL_MAT_ID_FUSION cases with a MUL after them now also
+cover NVFP4 and F8_E4M3 (the types with a weight scale).
+
+Intel Arc A770 (Mesa 26.3.1), Inkling IQ3_XXS: 44 of 48 down projections per
+token are NVFP4; 44 barriers fewer, tg128 23.38 -> 23.58 t/s (+0.9%);
+Qwen4 unchanged.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 15 ++++++++++++---
+ tests/test-backend-ops.cpp           |  3 ++-
+ 2 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 8e6ecf812..39977cf0b 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -9433,12 +9433,18 @@ static void ggml_vk_mul_mat_vec_id_q_f16(ggml_backend_vk_context * ctx, vk_conte
+ 
+     uint32_t fusion_flags = 0;
+ 
++    vk_subbuffer d_F1 = d_D;
+     if (ctx->num_additional_fused_ops > 0) {
+         const ggml_tensor * bias = cgraph->nodes[node_idx + 1]->src[1];
+ 
+         d_F0 = ggml_vk_tensor_subbuffer(ctx, bias);
+ 
+-        if (cgraph->nodes[node_idx + 1]->op == GGML_OP_MUL) {
++        if (cgraph->nodes[node_idx + 1]->op == GGML_OP_MUL && ggml_vk_mat_vec_folds_weight_scale(dst->src[3])) {
++            // the weight scale takes the F0 slot below, so the router weights go to F1 (applied after it)
++            GGML_ASSERT(ctx->num_additional_fused_ops == 1);
++            d_F1 = ggml_vk_tensor_subbuffer(ctx, bias);
++            fusion_flags |= MAT_VEC_FUSION_FLAGS_SCALE1;
++        } else if (cgraph->nodes[node_idx + 1]->op == GGML_OP_MUL) {
+             fusion_flags |= MAT_VEC_FUSION_FLAGS_SCALE0;
+         } else {
+             GGML_ASSERT(cgraph->nodes[node_idx + 1]->op == GGML_OP_ADD_ID);
+@@ -9446,7 +9452,6 @@ static void ggml_vk_mul_mat_vec_id_q_f16(ggml_backend_vk_context * ctx, vk_conte
+         }
+     }
+ 
+-    vk_subbuffer d_F1 = d_D;
+     if (ctx->num_additional_fused_ops > 1) {
+         const ggml_tensor * scale = cgraph->nodes[node_idx + 2]->src[1];
+ 
+@@ -16336,8 +16341,12 @@ bool ggml_vk_can_fuse(const ggml_backend_vk_context * ctx, const struct ggml_cgr
+     }
+ 
+     const ggml_tensor * base = cgraph->nodes[node_idx];
++    // a weight scale (src[3]) the mat-vec shader folds in takes its F0 slot; MUL_MAT_ID -> MUL then uses the F1 slot
++    const bool mmid_folded_scale_mul = base->op == GGML_OP_MUL_MAT_ID && base->src[3] != nullptr &&
++                                       ops.size() == 2 && ops.begin()[1] == GGML_OP_MUL &&
++                                       ggml_vk_use_mul_mat_vec_id(base) && ggml_vk_mat_vec_folds_weight_scale(base->src[3]);
+     if ((base->op == GGML_OP_MUL_MAT && base->src[2] != nullptr) ||
+-        (base->op == GGML_OP_MUL_MAT_ID && base->src[3] != nullptr)) {
++        (base->op == GGML_OP_MUL_MAT_ID && base->src[3] != nullptr && !mmid_folded_scale_mul)) {
+         return false;
+     }
+ 
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index dff523fc3..427268b6a 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -15352,7 +15352,8 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+     test_cases.emplace_back(new test_mul_mat_id_fusion(GGML_TYPE_F16, GGML_TYPE_F32, 16, 16, false, 32, 32, 32, 3, false, true));
+ 
+     for (int bs : {1, 4, 512}) {
+-        for (ggml_type type_a : {GGML_TYPE_F32, GGML_TYPE_F16, GGML_TYPE_Q4_0, GGML_TYPE_Q4_K}) {
++        // NVFP4 and F8_E4M3 carry a per-expert weight scale (src[3]) that the mat-vec shader folds in
++        for (ggml_type type_a : {GGML_TYPE_F32, GGML_TYPE_F16, GGML_TYPE_Q4_0, GGML_TYPE_Q4_K, GGML_TYPE_NVFP4, GGML_TYPE_F8_E4M3}) {
+             for (ggml_type type_b : {GGML_TYPE_F32}) {
+                 // test with mul after (ffn_moe_weighted)
+                 test_cases.emplace_back(new test_mul_mat_id_fusion(type_a, type_b, 128, 8, false, 768, bs, 2048, 1, true));
+-- 
+2.56.1
+

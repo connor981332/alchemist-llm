@@ -1,0 +1,315 @@
+From 033d2c9978a0547d653d74f94579ff43d35910fb Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sun, 13 Dec 2026 03:14:49 -0700
+Subject: [PATCH 2/5] vulkan: fuse the Inkling 2 relative-position bias
+
+PAD (zero rows after w) -> MUL_MAT(pad, r) -> SUB(one value per column) as
+one dispatch, a port of the CUDA fusion (#33060) with the same matcher: one
+thread per output element, the K <= 16 dot product in k order, the padded
+rows written as -s. Only for up to 256 output columns (decode and short
+speculative batches): for prompts the MUL_MAT is faster (pp512 -0.7% with
+the fusion on every batch). Covered by the existing REL_BIAS tests.
+
+Intel Arc A770 (Mesa 26.3.1), Inkling IQ3_XXS: replaces a 41 us
+MUL_MAT f32 m=1025 n=24 k=16 per full-attention layer evaluation;
+tg128 22.76 -> 23.39 t/s (+2.8%), pp512 unchanged; Qwen4 unchanged.
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |   5 +
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   5 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 109 ++++++++++++++++++
+ .../ggml-vulkan/vulkan-shaders/rel_bias.comp  |  48 ++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ 5 files changed, 168 insertions(+)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/rel_bias.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index bb63ef1e1..d998f73d2 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -798,6 +798,11 @@ struct vk_op_loop_ctrl_up_push_constants {
+     uint32_t d_off, d_s1;
+ };
+ 
++struct vk_op_rel_bias_push_constants {
++    uint32_t K, nrows_w, nrows, ncols;
++    uint32_t w_off, r_off, s_off, d_off;
++};
++
+ struct vk_op_pool1d_push_constants {
+     uint32_t IL;
+     uint32_t OL;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 9b0592fe4..353ac2315 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -628,6 +628,9 @@ static constexpr std::initializer_list<ggml_op> loop_ctrl_both_pattern     { GGM
+                                                                              GGML_OP_MUL_MAT, GGML_OP_UNARY, GGML_OP_MUL, GGML_OP_SUB,
+                                                                              GGML_OP_MUL_MAT, GGML_OP_UNARY, GGML_OP_MUL, GGML_OP_ADD };
+ 
++// relative-position bias (Inkling 2): PAD (zero rows after w) -> MUL_MAT(pad, r) -> SUB(one value per column)
++static constexpr std::initializer_list<ggml_op> rel_bias_pattern           { GGML_OP_PAD, GGML_OP_MUL_MAT, GGML_OP_SUB };
++
+ static constexpr std::initializer_list<ggml_op> topk_qsa_pattern { GGML_OP_GET_ROWS, GGML_OP_PERMUTE,
+                                                                    GGML_OP_CONT,     GGML_OP_CPY,
+                                                                    GGML_OP_RESHAPE,  GGML_OP_ADD,
+@@ -1099,6 +1102,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_short_conv_f32;
+     vk_pipeline pipeline_loop_ctrl_down_f32;
+     vk_pipeline pipeline_loop_ctrl_up_f32;
++    vk_pipeline pipeline_rel_bias_f32;
+     vk_pipeline pipeline_snake_f16;
+     vk_pipeline pipeline_snake_bf16;
+     vk_pipeline pipeline_pool1d_f32;
+@@ -1477,6 +1481,7 @@ struct ggml_backend_vk_context {
+     bool fused_situ {};
+     bool fused_depth_mix {};
+     bool fused_short_conv {};
++    bool fused_rel_bias {};
+     int  fused_loop_ctrl_pre {-1};  // -1: not fused, else the number of copy nodes before the CONCAT (0, 3 or 7)
+     rms_norm_mode fused_rms_norm_mode {RMS_NORM_COUNT};
+ 
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 622bebee7..8e6ecf812 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4540,6 +4540,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         const bool full_sg = device->subgroup_require_full_support && device->subgroup_size_control;
+         ggml_vk_create_pipeline(device, device->pipeline_depth_mix_f32, "depth_mix_f32", depth_mix_f32_len, depth_mix_f32_data, "main", 4, sizeof(vk_op_depth_mix_push_constants), {1, 1, 1}, {}, 1, false, full_sg, full_sg ? device->subgroup_size : 0);
+     }
++    ggml_vk_create_pipeline(device, device->pipeline_rel_bias_f32, "rel_bias_f32", rel_bias_f32_len, rel_bias_f32_data, "main", 4, sizeof(vk_op_rel_bias_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_loop_ctrl_down_f32, "loop_ctrl_down_f32", loop_ctrl_down_f32_len, loop_ctrl_down_f32_data, "main", 4, sizeof(vk_op_loop_ctrl_down_push_constants), {1, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_loop_ctrl_up_f32, "loop_ctrl_up_f32", loop_ctrl_up_f32_len, loop_ctrl_up_f32_data, "main", 6, sizeof(vk_op_loop_ctrl_up_push_constants), {16, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_short_conv_f32, "short_conv_f32", short_conv_f32_len, short_conv_f32_data, "main", 6, sizeof(vk_op_short_conv_push_constants), {256, 1, 1}, {}, 1);
+@@ -14492,6 +14493,33 @@ void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context * ctx, vk_context
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { p_buf, x_buf, w_buf, r_buf, d_buf, st_buf }, pc, elements);
+ }
+ 
++void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
++    const ggml_tensor * pad = cgraph->nodes[node_idx];
++    const ggml_tensor * mm  = cgraph->nodes[node_idx + 1];
++    const ggml_tensor * dst = cgraph->nodes[node_idx + 2];
++    const ggml_tensor * w   = pad->src[0];
++    const ggml_tensor * r   = mm->src[1];
++    const ggml_tensor * s   = dst->src[1];
++
++    vk_pipeline pipeline = ctx->device->pipeline_rel_bias_f32;
++    ggml_pipeline_request_descriptor_sets(ctx, pipeline, 1);
++
++    vk_op_rel_bias_push_constants pc{};
++    pc.K       = (uint32_t)w->ne[0];
++    pc.nrows_w = (uint32_t)w->ne[1];
++    pc.nrows   = (uint32_t)dst->ne[0];
++    pc.ncols   = (uint32_t)ggml_nrows(dst);
++    pc.w_off   = get_misalign_bytes(ctx, w) / sizeof(float);
++    pc.r_off   = get_misalign_bytes(ctx, r) / sizeof(float);
++    pc.s_off   = get_misalign_bytes(ctx, s) / sizeof(float);
++    pc.d_off   = get_misalign_bytes(ctx, dst) / sizeof(float);
++
++    std::array<uint32_t, 3> elements = { pc.nrows, pc.ncols, 1 };
++    ggml_vk_dispatch_pipeline(ctx, subctx, pipeline,
++        { ggml_vk_tensor_subbuffer(ctx, w, true), ggml_vk_tensor_subbuffer(ctx, r, true), ggml_vk_tensor_subbuffer(ctx, s, true),
++          ggml_vk_tensor_subbuffer(ctx, dst, true) }, pc, elements);
++}
++
+ // the strides in elements between the channels and the tokens of x, which is [n, T] or [1, n, T]
+ static void ggml_vk_loop_ctrl_strides(const ggml_tensor * x, const int64_t n, const int64_t T, uint32_t & s0, uint32_t & s1) {
+     const int d = x->ne[0] == n && x->ne[1] == T ? 0 : 1;
+@@ -15163,6 +15191,10 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+ 
+         break;
+     case GGML_OP_PAD:
++        if (ctx->fused_rel_bias) {
++            ggml_vk_rel_bias_dispatch_fused(ctx, compute_ctx, cgraph, node_idx);
++            break;
++        }
+         ggml_vk_pad(ctx, compute_ctx, src0, node);
+ 
+         break;
+@@ -17116,6 +17148,62 @@ static int ggml_vk_can_fuse_short_conv(ggml_backend_vk_context * ctx, const stru
+     return n_nodes;
+ }
+ 
++#define GGML_VK_REL_BIAS_MAX_K 16
++#define GGML_VK_REL_BIAS_MAX_COLS 256
++
++// relative-position bias, a port of the CUDA matcher (#33060): PAD (zero rows after w) -> MUL_MAT(pad, r) -> SUB(one value per column)
++static bool ggml_vk_can_fuse_rel_bias(ggml_backend_vk_context * ctx, const struct ggml_cgraph * cgraph, int i) {
++    GGML_UNUSED(ctx);
++    if (i + 3 > cgraph->n_nodes) {
++        return false;
++    }
++    const int     idxs[] = { i, i + 1, i + 2 };
++    const ggml_op ops[]  = { GGML_OP_PAD, GGML_OP_MUL_MAT, GGML_OP_SUB };
++    for (int k = 0; k < 3; ++k) {
++        if (cgraph->nodes[i + k]->op != ops[k]) {
++            return false;
++        }
++    }
++    const int out = i + 2;
++    if (!ggml_can_fuse_subgraph_ext(cgraph, idxs, 3, ops, &out, 1)) {
++        return false;
++    }
++    const ggml_tensor * pad = cgraph->nodes[i];
++    const ggml_tensor * mm  = cgraph->nodes[i + 1];
++    const ggml_tensor * dst = cgraph->nodes[i + 2];
++    const ggml_tensor * w   = pad->src[0];
++    const ggml_tensor * r   = mm->src[1];
++    const ggml_tensor * s   = dst->src[1];
++
++    // only zero rows after w (rp1 >= 0, every other value 0); op params: lp0, rp0, lp1, rp1, lp2, rp2, lp3, rp3, circular
++    for (int p = 0; p < 9; ++p) {
++        const int32_t v = ggml_get_op_params_i32(pad, p);
++        if (p == 3 ? v < 0 : v != 0) {
++            return false;
++        }
++    }
++    // the kernel never writes the PAD or MUL_MAT results
++    if (mm->src[0] != pad || dst->src[0] != mm || r == pad || s == pad || s == mm || mm->src[2] != nullptr ||
++        ggml_get_src_scale(mm, 0) || ggml_get_src_scale(mm, 1) || ggml_is_empty(dst)) {
++        return false;
++    }
++    if (w->type != GGML_TYPE_F32 || r->type != GGML_TYPE_F32 || s->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32 ||
++        !ggml_is_contiguous(w) || !ggml_is_contiguous(r) || !ggml_is_contiguous(s) || !ggml_is_contiguous(dst) ||
++        w->ne[2] != 1 || w->ne[3] != 1 || w->ne[0] > GGML_VK_REL_BIAS_MAX_K || r->ne[0] != w->ne[0] ||
++        ggml_nrows(r) != ggml_nrows(dst) || dst->ne[0] != pad->ne[1] ||
++        s->ne[0] != 1 || s->ne[1] != dst->ne[1] || s->ne[2] != dst->ne[2] || s->ne[3] != dst->ne[3]) {
++        return false;
++    }
++    // small batches only: for prompts the unfused MUL_MAT is faster (pp512 -0.7% fused)
++    if (dst->ne[0] > 65535*256 || ggml_nrows(dst) > GGML_VK_REL_BIAS_MAX_COLS) {
++        return false;
++    }
++    if (ggml_vk_tensors_overlap(w, dst, false) || ggml_vk_tensors_overlap(r, dst, false) || ggml_vk_tensors_overlap(s, dst, false)) {
++        return false;
++    }
++    return true;
++}
++
+ #define GGML_VK_LOOP_CTRL_MAX_TOKENS 8
+ 
+ // loop controller, a port of the CUDA matcher (#33060). Returns the number of fused nodes (0 if no match) and the
+@@ -17613,6 +17701,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ctx->fused_depth_mix = false;
+         ctx->fused_short_conv = false;
+         ctx->fused_loop_ctrl_pre = -1;
++        ctx->fused_rel_bias = false;
+         int lc_pre = 0;
+         ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+         const char *fusion_string {};
+@@ -17649,6 +17738,12 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 fusion_string = "MUL_MAT_ID_MUL";
+                 op_srcs_fused_elementwise[0] = false;
+                 op_srcs_fused_elementwise[1] = true;
++            } else if (ggml_vk_can_fuse_rel_bias(ctx, cgraph, i)) {
++                ctx->num_additional_fused_ops = 2;
++                ctx->fused_rel_bias = true;
++                fusion_string = "REL_BIAS";
++                // the matcher checked the memory ranges
++                std::fill_n(op_srcs_fused_elementwise, 3, true);
+             } else if (int n_lc = ggml_vk_can_fuse_loop_ctrl(ctx, cgraph, i, lc_pre)) {
+                 ctx->fused_loop_ctrl_pre = lc_pre;
+                 ctx->num_additional_fused_ops = n_lc - 1;
+@@ -17908,6 +18003,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+                 ctx->fused_depth_mix = false;
+                 ctx->fused_short_conv = false;
+                 ctx->fused_loop_ctrl_pre = -1;
++                ctx->fused_rel_bias = false;
+                 ctx->fused_rms_norm_mode = RMS_NORM_COUNT;
+                 fusion_string = nullptr;
+             }
+@@ -18105,6 +18201,15 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+                     }
+                 }
+             }
++            // the rel bias, for small batches like its matcher
++            if (n - 2 >= 0) {
++                for (int o = 0; o < 3; ++o) {
++                    if (rel_bias_pattern.begin()[o] == op && match_pattern(rel_bias_pattern, n - o) &&
++                        ggml_nrows(graph->nodes[n - o + 2]) <= GGML_VK_REL_BIAS_MAX_COLS) {
++                        return true;
++                    }
++                }
++            }
+             return false;
+         };
+ 
+@@ -18187,6 +18292,10 @@ void ggml_vk_graph_optimize(ggml_backend_t backend, struct ggml_cgraph * graph,
+         if (keep_pattern(loop_ctrl_both_pattern) || keep_pattern(loop_ctrl_msg_pattern) || keep_pattern(loop_ctrl_pattern)) {
+             continue;
+         }
++        if (first_unused + 2 < graph->n_nodes &&
++            ggml_nrows(graph->nodes[first_unused + 2]) <= GGML_VK_REL_BIAS_MAX_COLS && keep_pattern(rel_bias_pattern)) {
++            continue;
++        }
+         if (keep_pattern(depth_mix_norm_rep_pattern) || keep_pattern(depth_mix_norm_pattern) ||
+             keep_pattern(depth_mix_rep_pattern) || keep_pattern(depth_mix_pattern)) {
+             continue;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/rel_bias.comp b/ggml/src/ggml-vulkan/vulkan-shaders/rel_bias.comp
+new file mode 100644
+index 000000000..4cafa5402
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/rel_bias.comp
+@@ -0,0 +1,48 @@
++#version 450
++
++// Fused relative-position bias of Inkling 2 (a port of the CUDA fusion, #33060):
++//   dst[j, c] = (PAD(w) . r)[j, c] - s[c] = (j < nrows_w ? w[:, j] . r[:, c] : 0) - s[c]
++// which is SUB(MUL_MAT(PAD(w, zero rows after), r), s). w is [K, nrows_w], r is [K, ncols], s has one value per column,
++// dst is [nrows, ncols], all contiguous. One thread per output element; the dot product is in k order.
++
++#include "types.glsl"
++
++#extension GL_EXT_control_flow_attributes : enable
++
++#define MAX_K 16
++
++layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
++
++layout (binding = 0) readonly  buffer W {float data_w[];};
++layout (binding = 1) readonly  buffer R {float data_r[];};
++layout (binding = 2) readonly  buffer S {float data_s[];};
++layout (binding = 3) writeonly buffer D {float data_d[];};
++
++layout (push_constant) uniform parameter {
++    uint K;
++    uint nrows_w;
++    uint nrows;
++    uint ncols;
++    uint w_off;
++    uint r_off;
++    uint s_off;
++    uint d_off;
++} p;
++
++void main() {
++    const uint j = gl_GlobalInvocationID.x;
++    const uint c = gl_GlobalInvocationID.y + gl_GlobalInvocationID.z*gl_NumWorkGroups.y;
++    if (j >= p.nrows || c >= p.ncols) {
++        return;
++    }
++
++    float acc = 0.0f;
++    if (j < p.nrows_w) {
++        [[unroll]] for (uint k = 0; k < MAX_K; ++k) {
++            if (k < p.K) {
++                acc += data_w[p.w_off + j*p.K + k] * data_r[p.r_off + c*p.K + k];
++            }
++        }
++    }
++    data_d[p.d_off + c*p.nrows + j] = acc - data_s[p.s_off + c];
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index cfadc970b..0431cf733 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1165,6 +1165,7 @@ void process_shaders() {
+     string_to_spv("short_conv_f32", "short_conv.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("loop_ctrl_down_f32", "loop_ctrl_down.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("loop_ctrl_up_f32", "loop_ctrl_up.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
++    string_to_spv("rel_bias_f32", "rel_bias.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("snake_f32",  "snake.comp", {{"DATA_A_F32", "1"},  {"A_TYPE", "float"},     {"D_TYPE", "float"}});
+     string_to_spv("snake_f16",  "snake.comp", {{"DATA_A_F16", "1"},  {"A_TYPE", "float16_t"}, {"D_TYPE", "float16_t"}});
+     string_to_spv("snake_bf16", "snake.comp", {{"DATA_A_BF16", "1"}, {"DATA_D_BF16", "1"}, {"A_TYPE", "uint16_t"},  {"D_TYPE", "uint16_t"}});
+-- 
+2.56.1
+

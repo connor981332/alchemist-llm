@@ -1,0 +1,28 @@
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan.cpp w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 40e45a885..6850fb2ef 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -15033,6 +15033,23 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+             }
+         }
+ 
++        // EXPERIMENT (not for commit): GGML_VK_DBG_NOSYNC=lo:hi:mode skips dependency barriers for nodes in [lo, hi)
++        // (timing only, results are wrong); mode 1 keeps the barriers in front of matmuls and attention
++        static int dbg_lo = -1, dbg_hi = -1, dbg_mode = 0;
++        static bool dbg_init = false;
++        if (!dbg_init) {
++            dbg_init = true;
++            if (const char * e = getenv("GGML_VK_DBG_NOSYNC")) {
++                sscanf(e, "%d:%d:%d", &dbg_lo, &dbg_hi, &dbg_mode);
++            }
++        }
++        if (need_sync && node_idx >= dbg_lo && node_idx < dbg_hi) {
++            const ggml_op op = node->op;
++            const bool heavy = op == GGML_OP_MUL_MAT || op == GGML_OP_MUL_MAT_ID || op == GGML_OP_FLASH_ATTN_EXT;
++            if (dbg_mode == 0 || !heavy) {
++                need_sync = false;
++            }
++        }
+         if (need_sync) {
+             if (vk_enable_sync_logger) {
+                 std::cerr <<  "sync" << std::endl;

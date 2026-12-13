@@ -18,3 +18,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 11 | [XMX flash attention for the q8_0 cache: prompts +47-75% at 32K; int8 XMX matmuls lose to DP4A](11-xe-flash-attention-q8-and-int8-xmx.md) | concluded; fork deployed to the services |
 | 12 | [Decode: add+RMS-norm fusion fixed for Intel (+3.2% Inkling); small ops cost ~9 µs each](12-decode-add-rms-fusion-and-dispatch-cost.md) | phase 4 started |
 | 13 | [Inkling decode +15.8% from four fusions; the cost is barriers on the critical path; xe FA scratch now planned for](13-inkling-decode-fusions-and-barriers.md) | phase 4 continues; placement recommendation open |
+| 14 | [Inkling decode +27.7%: three more fusions and SIMD16 reductions on ANV; megakernel measured, MoE mat-vecs are the bigger target](14-inkling-fusions-simd16-and-megakernel-measure.md) | phase 4 continues; phase 5 deferred in favour of MoE mat-vec bandwidth |

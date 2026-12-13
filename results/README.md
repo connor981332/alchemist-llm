@@ -54,3 +54,10 @@ Fork `alchemist` rebased onto b13235: rebase check, decode profile and barrier a
 fusions (row clip, SITU, depth mix, short conv) each with a tg128 A-B-B-A, a barrier-removal experiment, and the xe
 FA scratch reserved in the compute buffer (VRAM at load and during a 186K-token prompt, `--fit`, placement options).
 Fork commits in `fork-patches/`. See `NOTES.md` there and finding 13.
+
+## 2026-12-13-a770-phase4-fusions2
+Fork `alchemist` on b13235: start profile, three Inkling decode fusions (loop controller, relative-position bias,
+MUL_MAT_ID -> MUL for NVFP4) and SIMD16 for the rms_norm, depth mix and topk_moe shaders on Alchemist, each with a
+tg128 A-B-B-A (Inkling and Qwen4) and perplexity where results change; the phase 5 measurement (barriers skipped per
+layer evaluation, and the `gridsync/` microbenchmark). Fork commits in `fork-patches/`. See `NOTES.md` there and
+finding 14.

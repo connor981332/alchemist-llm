@@ -1,0 +1,17 @@
+# label:     mmidmul-fused-qwen4-p1
+# date:      2026-12-13T10:24Z
+# llama.cpp: 1.1.1-dev (build 13246, commit 033d2c997)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+# command:   llama-bench -m $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 99 -ncmoe 20 -fa 1 -ctk q8_0 -ctv q8_0 -t 8 -t 8 -p 512 -n 128 -r 3 -p 0 -n 128
+# env:       
+
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |       291.49 ± 42.73 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         24.42 ± 0.06 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         24.34 ± 0.23 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |       271.21 ± 26.01 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         24.45 ± 0.28 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         24.24 ± 0.07 |
+
+build: 033d2c997 (13246)

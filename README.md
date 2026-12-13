@@ -66,6 +66,12 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
    upstream's CUDA fusions). What they save is pipeline barriers on the critical path: 93% of decode barriers guard
    real dependencies, ~8 µs each. With every barrier dropped (timing only) decode would be ~1.9x faster.
    [finding 13](docs/findings/13-inkling-decode-fusions-and-barriers.md)
+13. **Inkling decode another +27.7%, Qwen4 +8%; the biggest part was a subgroup size.** Three more fusions (loop
+   controller, relative-position bias, MoE router weights for NVFP4) gave +9.5%. Then: ANV compiles the RMS-norm
+   shaders for SIMD32 unless told otherwise, 3x slower than SIMD16 for one row; requiring 16 gave Inkling decode +14.7%
+   and prompts +13.6%. A decode megakernel would gain less than fixing the MoE mat-vec kernels, which read
+   expert weights at 52-155 GB/s of the card's ~560. (llama-bench; the table above isn't re-measured yet.)
+   [finding 14](docs/findings/14-inkling-fusions-simd16-and-megakernel-measure.md)
 
 ## Repository layout
 
