@@ -68,3 +68,9 @@ applied to the service (needle check); MoE and small mat-vec kernels: kernel-lev
 occupancy, byte loads, workgroup heuristics), four fork commits each with a tg128/pp512 A-B-B-A on Inkling and Qwen4,
 greedy-output and KL-divergence checks; the cumulative A-B-B-A; a flash-attention subgroup test. Fork commits in
 `fork-patches/`. See `NOTES.md` there and finding 15.
+
+## 2026-12-13-a770-fa-decode
+Fork `alchemist` on b13235: one-token flash attention at 256-64K cells for Inkling and Qwen4 (kernel sweeps of row
+split, KV splits and other tile parameters with ISA spill counts), the fork commit with a tg128/pp512 A-B-B-A at
+short context and 16K depth, a 32K-depth profile; negative results for MoE load widths, the xe decode kernel and
+Qwen4's q6_K output projection. See `NOTES.md` there and finding 16.

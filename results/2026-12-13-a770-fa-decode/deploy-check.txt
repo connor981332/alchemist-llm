@@ -1,0 +1,4 @@
+== qwen4 (fork-2682115d0) Qwen4: running and ready
+prompt 1177 tok @ 171.8 t/s | gen 100 tok @ 22.8 t/s | wall 11.2s | finish length
+== inkling (fork-2682115d0) Inkling 2 Mini: running and ready
+prompt 1471 tok @ 314.9 t/s | gen 100 tok @ 18.8 t/s | wall 9.9s | finish length

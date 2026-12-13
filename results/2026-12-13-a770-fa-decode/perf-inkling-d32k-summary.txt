@@ -1,0 +1,27 @@
+dispatches per token: 2222   GPU time: 38.6 ms (~25.9 tok/s at logger overhead)
+weight matmuls:    385 dispatches    15.4 ms  (40%)
+everything else:  1837 dispatches    23.2 ms  (60%), avg 12.6 us each
+
+top 20 ops by GPU time:
+  FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,33024,8,1),  v(12     8 x      4816 us
+  MUL_MAT_ID_MUL MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128          44 x      3183 us
+  MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128                       29 x      2960 us
+  FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,1536,8,1),  v(128    40 x      2111 us
+  MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                                          72 x      1948 us
+  DEPTH_MIX RMS_NORM(2304,1,1,1)                                              90 x      1820 us
+  MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128                         17 x      1773 us
+  RMS_NORM_MUL RMS_NORM(2304,1,1,1)                                          152 x      1767 us
+  LOOP_CTRL CONT                                                              95 x      1582 us
+  MUL_MAT_VEC q8_0 m=1024 n=1 k=2304                                          86 x      1452 us
+  SHORT_CONV CONCAT                                                          176 x      1302 us
+  MUL_MAT_VEC q8_0 m=2304 n=1 k=3072                                          43 x      1249 us
+  SET_ROWS                                                                    96 x       888 us
+  MUL                                                                        130 x       845 us
+  MUL_MAT_VEC q5_K m=201024 n=1 k=2304                                         1 x       779 us
+  TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID                                          48 x       714 us
+  CONT                                                                       122 x       655 us
+  MUL_MAT_VEC bf16 m=24 n=1 k=2304                                            48 x       644 us
+  DEPTH_MIX CONCAT                                                            29 x       620 us
+  MUL_L2_NORM_SCALE MUL                                                       96 x       586 us
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,1536,8,1),  v(128,1536,8,1),  m(1536,1,1,1): 40 x 52.765 us = 2110.61 us (357.705 GFLOPS/s)
+FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,33024,8,1),  v(128,33024,8,1),  m(33024,1,1,1): 8 x 601.959 us = 4815.67 us (674.13 GFLOPS/s)
