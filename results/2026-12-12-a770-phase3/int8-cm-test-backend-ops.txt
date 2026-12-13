@@ -1,0 +1,8 @@
+# GGML_VK_ALCHEMIST_INT8_CM=1 test-backend-ops -o MUL_MAT, before excluding the KSCALES==2 types
+     36 type_a=nvfp4
+     25 type_a=q3_K
+     30 type_a=q6_K
+  2844/2935 tests passed
+
+# after excluding q3_K/q6_K/nvfp4 (-o MUL_MAT,MUL_MAT_ID), m tile 8x32
+  4453/4453 tests passed

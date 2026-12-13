@@ -1,0 +1,15 @@
+# test-backend-ops perf -o MUL_MAT, m=4096 n=512 k=14336 (TFLOPS), build-exp (alchemist branch + int8 patch)
+# DP4A = default; cm = GGML_VK_ALCHEMIST_INT8_CM=1 with the m tile's per-subgroup WMxWN (temporary sweep switch)
+type    DP4A   cm 8x32  cm 16x16  cm 16x32  cm 32x16  (32x32, 16x64: no result, pipeline not usable)
+q4_0    17.04  8.28     -         -         -
+q8_0     9.16  6.31     7.21      2.65      2.34
+q4_K    15.01  7.61     7.99      2.50      2.74
+q5_K     7.76  6.54     -         -         -
+iq4_xs  10.12  7.59     -         -         -
+
+# GGML_VK_PIPELINE_STATS=matmul_q4_k_q8_1 (pipeline _1 = m tile), Mesa 26.3.1
+variant     Instructions  Spills  Fills  Scratch
+DP4A        1620          0       0      0
+cm 8x32     3837          156     127    4096
+cm 16x16    3726          139     114    4096
+cm 16x32    9465          463     541    8192

@@ -1,0 +1,2 @@
+{"label": "srv-qwen4-prebuilt-p1-short", "prompt_tokens": 9021, "prompt_tps": 252.7, "gen_tokens": 500, "gen_tps": 25.5, "wall_s": 55.2, "finish": "length", "reasoning_chars": 0, "needle_found": null}
+{"label": "srv-qwen4-prebuilt-p1-deep", "prompt_tokens": 62208, "prompt_tps": 169.0, "gen_tokens": 373, "gen_tps": 27.4, "wall_s": 381.9, "finish": "stop", "reasoning_chars": 0, "needle_found": true}

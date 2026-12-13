@@ -1,0 +1,4 @@
+# GGML_VK_PERF_LOGGER=1, Inkling UD-IQ3_XXS, llama-bench -fa 1 -ctk q8_0 -ctv q8_0 -p 512 -n 0 -d 4096 -r 1
+# FLASH_ATTN_EXT q(128,512,24) k/v(128,1536,8) (includes the q8_0 -> f16 dequant on the xe path)
+GGML_VK_DISABLE_XE_FA=1: 48 x 5277.47 us (1831 GFLOPS) ; 40 x 5347.39 us (1807 GFLOPS)
+xe (default):            48 x 2673.29 us (3615 GFLOPS) ; 40 x 2626.81 us (3679 GFLOPS)

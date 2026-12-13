@@ -16,8 +16,12 @@ closing the gap.
 
 | Model | Setup | Context | Output | Prompt |
 |---|---|---|---|---|
-| Qwen4-35B-A3B (Unsloth UD-Q4_K_XL) | hybrid MoE offload (auto-fit), MTP x3, q8_0 KV | 256K | ~25-27 tok/s | ~180-260 tok/s |
-| Inkling 2 Mini (Unsloth UD-IQ4_XS) | **looped-layer-aware** expert offload, q8_0 KV | 192K | ~11-13 tok/s | ~140-260 tok/s |
+| Qwen4-35B-A3B (Unsloth UD-Q4_K_XL) | hybrid MoE offload (auto-fit), MTP x3, q8_0 KV | 256K | ~23-27 tok/s | ~200-285 tok/s |
+| Inkling 2 Mini (Unsloth UD-IQ4_XS) | **looped-layer-aware** expert offload, q8_0 KV, `-ub 2048` | 192K | ~11-13.5 tok/s | ~270-325 tok/s |
+
+Speeds are with our llama.cpp fork (branch `alchemist` of connor981332/llama.cpp, installed with
+[`scripts/install-fork.sh`](scripts/install-fork.sh)); prompt speeds for 9K-81K-token prompts. The official
+b13171 build gives ~170-255 (Qwen4) and ~140-290 tok/s (Inkling) on the same prompts (finding 11).
 
 Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw numbers are in
 [`docs/findings/`](docs/findings/) and [`results/`](results/).
@@ -49,6 +53,15 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
    Qwen4 service, `-ub 2048` speeds prompts 20-36% but costs 16% generation, because `--fit` then moves more
    experts to the CPU. Forcing Intel's existing "xe" flash attention path on for the A770 speeds prompts at 32K
    context by +41-140% (f16 KV only so far). [finding 10](docs/findings/10-ub-service-and-coopmat-decode.md)
+10. **XMX flash attention works on the A770 with the services' q8_0 cache.** In the fork, Intel's "xe" flash
+   attention path runs prompts on discrete Alchemist (K/V dequantized to f16 first): prompts at the services'
+   exact settings +93% (Inkling, 81K tokens) and +19% (Qwen4, 62K), all tests pass, perplexity unchanged. int8
+   XMX matmuls, ported from the AMD shader, are correct but half the speed of today's DP4A path (register
+   spills at SIMD8). [finding 11](docs/findings/11-xe-flash-attention-q8-and-int8-xmx.md)
+11. **An Intel-disabled decode fusion was a ggml bug, not a driver bug.** The add+RMS-norm fusion assumed a
+   fixed subgroup size; ANV picks SIMD8/16/32 per shader. Requiring the size fixes it: Inkling decode +3.2%.
+   Small ops still cost ~9 µs each, mostly waiting on the previous dispatch.
+   [finding 12](docs/findings/12-decode-add-rms-fusion-and-dispatch-cost.md)
 
 ## Repository layout
 

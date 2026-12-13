@@ -39,3 +39,12 @@ runs, A-B-B-A, plus `llama-fit-params` placement for Qwen4. See `NOTES.md` there
 Fork b13171: in-model bisection of the coopmat decode regression (temporary env switches, `debug-switches.patch`),
 decode profiles, the fix (`fix.patch`) vs base, and a probe of the Intel "xe" flash attention path on the A770.
 See `NOTES.md` there and finding 10.
+
+## 2026-12-12-a770-phase3
+Fork `alchemist`: xe flash attention with a q8_0 cache on discrete Alchemist (tests, perplexity, op profile,
+llama-bench at 32K depth), the opt-in int8 XMX matmuls (tests, kernel sweep, spills), fork vs prebuilt at the
+services' exact settings, and VRAM headroom. Fork commits in `fork-patches/`. See `NOTES.md` there and finding 11.
+
+## 2026-12-12-a770-phase4
+Fork `alchemist` at `bf8edb448`: the add+RMS-norm fusion on Intel (tests with and without fixed subgroup
+size, Inkling/Qwen4 tg128 A-B-B-A) and a decode profile. See `NOTES.md` there and finding 12.

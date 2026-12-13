@@ -1,0 +1,4 @@
+# fork alchemist @ 87b9ebdfc, test-backend-ops -b Vulkan0 (all ops, defaults)
+  26354/26354 tests passed
+# GGML_VK_ALCHEMIST_INT8_CM=1 -o MUL_MAT,MUL_MAT_ID (final 16x16 m tile)
+  4453/4453 tests passed

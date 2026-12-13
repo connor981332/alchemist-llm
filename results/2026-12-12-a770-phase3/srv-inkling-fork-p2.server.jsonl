@@ -1,0 +1,2 @@
+{"label": "srv-inkling-fork-p2-short", "prompt_tokens": 11139, "prompt_tps": 326.5, "gen_tokens": 500, "gen_tps": 13.5, "wall_s": 71.2, "finish": "length", "reasoning_chars": 1734, "needle_found": null}
+{"label": "srv-inkling-fork-p2-deep", "prompt_tokens": 81458, "prompt_tps": 271.6, "gen_tokens": 500, "gen_tps": 11.2, "wall_s": 344.6, "finish": "length", "reasoning_chars": 2050, "needle_found": false}

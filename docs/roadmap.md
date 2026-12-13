@@ -24,19 +24,24 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **Phase:** 3 starting (phase 2 done: fix in the fork, upstream PR deferred to the backlog).
-- **Last session (2026-12-12, finding 10):** `-ub 2048` at the services' real settings (Qwen4: prompts +20-36%,
-  generation -16% because `--fit` moves ~6 more expert layers to the CPU; Inkling: prompts +8-14%, generation
-  unchanged). Phase 2 cause found by in-model bisection: the coopmat **f32** matmul pipelines (and a side effect
-  on neighbouring dispatches). Fix: scalar f32 matmul on Alchemist, Inkling tg128 +9.9%, pp -1.0%, 26350/26350
-  tests, committed on the fork's `alchemist` branch. Probe: the Intel "xe" flash attention path forced on for the
-  A770 gives pp512 at 32K +140% (Inkling) / +41% (Qwen4) with f16 KV. `bench.sh` now keeps llama-server's log.
-- **Decisions (2026-12-12):** fork first, upstream later (see Principles and the Upstream backlog). `-ub`: Inkling
-  moves to 2048 (prompt gain, no generation cost); Qwen4 stays at 1024, because agent turns on a cached prefix
-  add few prompt tokens and the 16% generation loss outweighs the prompt gain there.
-- **Next session:** phase 3, first item: make the xe FA path usable on discrete Xe1 for the services (q8_0 K/V
-  in prefill, prompts only, fix the 4 FLASH_ATTN_EXT tolerance misses, tune for the A770), measured with
-  `kernel_bench.sh -c 32768` and llama-bench `-d 32768 -ctk q8_0 -ctv q8_0`, then server level.
+- **Phase:** 3 partly done (flash attention), 4 started. **The services run our fork** (branch `alchemist`,
+  installed with `scripts/install-fork.sh`; rollback in finding 11).
+- **Last session (2026-12-12, findings 11 and 12):**
+  - xe flash attention on discrete Alchemist with the q8_0 cache (prefill only, K/V dequantized to f16 first):
+    pp512 at 32K +75% Inkling / +47% Qwen4; at the services' exact settings, fork vs b13171, deep prompts
+    +93% (Inkling, 81K tokens) / +19% (Qwen4, 62K), short prompts +11-12%, Inkling generation +6-8%.
+    All tests pass; perplexity unchanged. A 184K-token Inkling prompt works but VRAM is at the limit (the f16
+    scratch isn't counted by `--fit` or the manual placement).
+  - int8 XMX matmuls (ported RDNA shader): correct, but half of DP4A's speed (spills at SIMD8). Opt-in only.
+  - add+RMS-norm fusion re-enabled for Alchemist: it failed on Intel because of a fixed-subgroup-size
+    assumption, not a driver bug. Inkling decode +3.2%.
+  - Cherry-picked upstream #33779 and #34092 into the fork.
+- **Decisions (2026-12-12):** fork first, upstream later. Services on the fork build. `-ub`: Inkling 2048,
+  Qwen4 1024.
+- **Next session:** phase 4 fusions, one at a time, each with tests and a tg128 A-B-B-A (Inkling's clip pattern
+  mul → l2_norm → scale; rms_norm/concat mixes; check the barrier placement between independent nodes). Also:
+  make the xe FA scratch count toward VRAM (`--fit` / reserve at load), then decide whether Inkling needs one
+  layer's experts fewer on the GPU at full context. Rebase the fork on a newer upstream release when one appears.
 
 ## Phases
 
@@ -62,19 +67,20 @@ Learn the fork-patch-measure loop on something low-risk.
 ### Phase 3: XMX kernels for DG2 — the main project
 Prompt matmuls run at 3-5 TFLOPS through coopmat vs ~138 TFLOPS FP16 XMX peak (finding 08). At 32K of
 context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding 09), so it comes first.
-- [ ] XMX flash attention on discrete DG2. The Intel "xe" FA path already has 8x8x16 settings for Xe1 but
-      requires UMA there; coopmat1 FA requires a 16x16x16 shape that DG2 lacks. Forced on (finding 10): pp512 at
-      32K +140% Inkling / +41% Qwen4 with f16 KV; needs q8_0 KV support, prefill-only use, precision fixes. Measure with pp512 at
-      `-d 32768` and the kernel benchmark (`kernel_bench.sh -c 32768`).
+- [x] XMX flash attention on discrete DG2, for prompts (finding 11): the xe path with the q8_0 cache
+      dequantized to f16, deployed. Open: the xe decode kernel (2.7% slower than scalar), the scratch's VRAM,
+      and tuning the xe prefill tiles for the A770 (the attention kernel alone is ~2x faster, still ~3.6 TFLOPS).
 - [ ] Coopmat matmul tiling for DG2's 8x8x16 shape: no register spills (47-56 per shader on Mesa 26.3.1),
       load B fragments once, larger per-subgroup tiles. Check Mesa 26.2 vs 26.3 for a compiler regression.
       Also explain why MUL_MAT_ID runs ~2x slower in the model than in isolation (routing skew?).
-- [ ] int8 XMX (8x8x32 s8 shape, exposed by ANV) for K-quants and Q8_0; today these use DP4A on the
-      vector units. Starting point: the RDNA int8 coopmat shader (`mul_mmq_cm1.comp`).
+- [~] int8 XMX (8x8x32 s8 shape) for K-quants and Q8_0 (finding 11): the RDNA shader ported and correct
+      (opt-in `GGML_VK_ALCHEMIST_INT8_CM`), but 2x slower than DP4A because of register spills at SIMD8. Needs a
+      kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
-- [ ] Op fusion for decode: ~5,200 dispatches/token, 71% of GPU time in tiny ops (finding 04). Rank fusable
-      patterns from the perf log; implement one at a time; measure barrier cost on Arc.
+- [ ] Op fusion for decode: ~5,400 dispatches/token, 69% of GPU time in tiny ops at ~9 µs each (findings 04,
+      12). Done: add+RMS-norm partials fusion on Alchemist (+3.2% Inkling). Next: Inkling's clip and mix
+      patterns; barrier placement between independent nodes.
 - [ ] Loop-aware `--fit` / `--n-cpu-moe` (finding 03): small upstream patch.
 - [ ] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
       expert placement, hotness, prefetch.
@@ -83,7 +89,10 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 
 ### Phase 5: Moonshot — a decode megakernel
 One persistent GPU program for one model on one card instead of thousands of dispatches. Shows the
-hardware's real ceiling even if it never goes upstream.
+hardware's real ceiling even if it never goes upstream. Scope (finding 12): Inkling spends ~30 ms of a ~54 ms
+token in small dependent dispatches, so the ceiling from removing them is near 2x decode. First step: a
+prototype that fuses one whole Inkling layer's non-matmul ops into one dispatch, to measure what one layer
+gains before committing to the full program.
 
 ## Upstream backlog
 Fixes and reports that are ready, or nearly ready, to go upstream. Deferred by the maintainer's choice;
@@ -95,6 +104,11 @@ post only with their OK.
 - **Mesa issue: neighbouring dispatches slow down around the coopmat f32 shader** (finding 10). Needs a
   standalone reproducer (small coopmat dispatches interleaved with small elementwise ones).
 - **Loop-aware `--fit` / `--n-cpu-moe`** (finding 03), once written.
+- **Vulkan: add+RMS-norm partials fusion on Intel** (finding 12): full fixed-size subgroups for the partials
+  pipelines; correct on Alchemist, +3.2% Inkling decode. Patch in `results/2026-12-12-a770-phase4/`. Upstream
+  would want it tested on Xe2/integrated GPUs too.
+- **Vulkan: xe flash attention prefill on discrete Xe1 with quantized K/V** (finding 11). Patch in
+  `results/2026-12-12-a770-phase3/fork-patches/`. Before posting: count the f16 scratch in memory planning.
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:
