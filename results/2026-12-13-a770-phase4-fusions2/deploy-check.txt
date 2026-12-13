@@ -1,0 +1,6 @@
+== inkling (fork-37e2353c0) healthy=1
+prompt 809 tok @ 252.7 t/s | gen 100 tok @ 20.5 t/s | wall 8.0s | finish length
+answer: 
+== qwen4 (fork-37e2353c0) healthy=1
+prompt 711 tok @ 180.7 t/s | gen 100 tok @ 23.1 t/s | wall 8.2s | finish length
+answer: The user provided **Markdown documentation** rather than actual code, though it contains two shell/bash snippets. Let me explain what each does and suggest improvements.  ---  ## Explanation  ### GUI 

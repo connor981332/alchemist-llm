@@ -1,0 +1,10 @@
+base [X=1]:          27.76 ± 0.04 
+layer2 mode0 [GGML_VK_DBG_NOSYNC=354:528:0]:          29.24 ± 0.07 
+layer2 mode1 [GGML_VK_DBG_NOSYNC=354:528:1]:          27.84 ± 0.02 
+eval31 mode0 [GGML_VK_DBG_NOSYNC=5282:5540:0]:          28.52 ± 0.07 
+eval31 mode1 [GGML_VK_DBG_NOSYNC=5282:5540:1]:          27.86 ± 0.01 
+eval29 mode0 [GGML_VK_DBG_NOSYNC=4692:5020:0]:          28.67 ± 0.04 
+eval29 mode1 [GGML_VK_DBG_NOSYNC=4692:5020:1]:          27.92 ± 0.02 
+base [X=1]:          27.76 ± 0.01 
+all48 mode1 [GGML_VK_DBG_NOSYNC=0:100000:1]:          35.08 ± 0.04 
+all mode0 [GGML_VK_DBG_NOSYNC=0:100000:0]:          46.78 ± 0.09 
