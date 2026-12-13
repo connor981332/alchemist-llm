@@ -1,0 +1,42 @@
+From e7cbc3c0c519014e4a722bf0cd59e17f72eee21b Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sun, 13 Dec 2026 13:20:19 -0700
+Subject: [PATCH 4/4] vulkan: dequant mat-vec instead of MMVQ for small
+ one-token q8_0 products on Intel Alchemist
+
+MMVQ runs one subgroup per workgroup on Intel. For a one-token q8_0 product with few rows that leaves too
+little parallelism: the dequant shader with four-subgroup workgroups is faster for m <= 1024 (m = 260,
+k = 8192: 26.4 -> 10.9 us; m = 64, k = 2048: 8.4 -> 4.8; m = 1024, k = 2304: 9.8 -> 7.7), MMVQ stays
+faster from m = 2048 on, and for K-quants and MUL_MAT_ID at these sizes, which keep it.
+
+Qwen4-35B-A3B UD-Q4_K_XL tg128 26.80 -> 28.46 (+6.2%), Inkling 2 Mini UD-IQ3_XXS 30.59 -> 30.93 (+1.1%), pp512
+unchanged. Activations are no longer rounded to q8_1 for these products: Qwen4's greedy text changes; KL
+divergence against the CPU backend over 4 x 512 single-token evaluations is unchanged (0.0271 vs 0.0274).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018TdM8Rym6iKWnKC2LXbvBh
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 1a95aa8a1..0d27f2163 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -8186,6 +8186,13 @@ static void ggml_vk_mul_mat_vec_q_f16(ggml_backend_vk_context * ctx, vk_context&
+     const ggml_type y_kernel_type = widen_bf16 ? GGML_TYPE_F32 : src1->type;
+     const bool f16_f32_kernel = y_kernel_type == GGML_TYPE_F32;
+     bool quantize_y = ctx->device->integer_dot_signed && src1->type == GGML_TYPE_F32 && ggml_is_contiguous(src1) && !y_non_contig && (ne11 * ne10) % 4 == 0 && (swap_inputs || ggml_vk_src1_prec_allows_q8(dst)) && ggml_vk_should_use_mmvq(ctx->device, ne01, ne11, ne10, src0->type);
++    // Alchemist: for a one-token q8_0 mat-vec with few rows, the dequant shader with four-subgroup workgroups is faster
++    // than MMVQ, which runs one subgroup per workgroup on Intel (m = 260, k = 8192: 26.4 vs 10.9 us; m = 1024,
++    // k = 2304: 9.8 vs 7.7). K-quants at these shapes stay faster with MMVQ.
++    if (quantize_y && ggml_vk_intel_alchemist(ctx->device) && src0->type == GGML_TYPE_Q8_0 && ne11 == 1 && ne12 * ne13 == 1 &&
++        ne01 <= 1024) {
++        quantize_y = false;
++    }
+ 
+     vk_pipeline to_fp16_vk_0 = nullptr;
+     vk_pipeline to_fp16_vk_1 = nullptr;
+-- 
+2.56.1
+

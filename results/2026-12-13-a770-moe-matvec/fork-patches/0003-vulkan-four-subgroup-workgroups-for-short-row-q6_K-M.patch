@@ -1,0 +1,38 @@
+From 758bb8b065a6ab8ddab4ac126c99374128ba010a Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Sun, 13 Dec 2026 12:29:32 -0700
+Subject: [PATCH 3/4] vulkan: four-subgroup workgroups for short-row q6_K
+ MUL_MAT_ID mat-vec on Intel Alchemist
+
+The MUL_MAT_ID mat-vec heuristic picks one-subgroup workgroups for q6_K when k < 1024. On Alchemist that is
+2.3x slower: 8 experts of 512x2048 (Qwen4's expert down projections), 64 -> 28 us. q5_K at the same shape
+keeps the one-subgroup workgroup (16.5 vs 46 us), so only q6_K changes.
+
+Qwen4-35B-A3B UD-Q4_K_XL (-ncmoe 20, 20 q6_K down projections on the GPU) tg128 26.22 -> 26.86 (+2.4%),
+pp512 unchanged; greedy output identical.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018TdM8Rym6iKWnKC2LXbvBh
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index abcda5278..1a95aa8a1 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -6959,6 +6959,11 @@ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec_id(ggml_backend_vk_context
+             if (m < 4096 && k >= 1024) {
+                 dmmv_wg = DMMV_WG_SIZE_LARGE;
+             }
++            // Alchemist: the one-subgroup workgroup is 2.3x slower for short rows too (8 experts, k = 512, m = 2048:
++            // 64 vs 28 us), while q5_K prefers it (16.5 vs 46 us)
++            if (ggml_vk_intel_alchemist(ctx->device) && k < 1024) {
++                dmmv_wg = DMMV_WG_SIZE_LARGE;
++            }
+         } else {
+             if (m <= 8192 && k >= 1024) {
+                 dmmv_wg = DMMV_WG_SIZE_LARGE;
+-- 
+2.56.1
+

@@ -1,0 +1,21 @@
+# label:     cumul-start-inkling-p2
+# date:      2026-12-13T20:30Z
+# llama.cpp: 1.1.1-dev (build 13249, commit 37e2353c0)  ($HOME/.local/opt/llama.cpp/fork-37e2353c0)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
+# command:   llama-bench -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf -ngl 99 -fa 1 -ctk q8_0 -ctv q8_0 -t 8 -t 8 -p 512 -n 128 -r 3 -p 512 -n 128 -p 0 -n 128
+# env:       
+
+| model                          |       size |     params | backend    | ngl | threads | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -----: | -----: | --: | --------------: | -------------------: |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        431.14 ± 2.54 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        432.52 ± 2.56 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.49 ± 0.03 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.49 ± 0.03 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.49 ± 0.02 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        431.64 ± 3.79 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        431.70 ± 2.18 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.50 ± 0.03 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.50 ± 0.03 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         27.49 ± 0.03 |
+
+build: 37e2353c0 (13249)

@@ -1,0 +1,20 @@
+== WG=0 ROWS=1
+ffn_moe_gate_up-0:iq2_xxs=128.75  ffn_moe_gate_up-4:iq2_xs=178.58  ffn_moe_gate_up-20:iq3_xxs=139.51  ffn_moe_gate_up-9:iq3_xxs=139.50  ffn_moe_down-20:iq4_nl=129.79  ffn_moe_gate_up-1:iq2_s=366.68  ffn_moe_down-0:nvfp4=118.96  ffn_moe_gate-0:q4_K=9.99  ffn_moe_gate-24:q5_K=10.97  ffn_moe_down-0:q5_K=16.56  ffn_moe_down-16:q6_K=64.43  
+== WG=0 ROWS=2
+ffn_moe_gate_up-0:iq2_xxs=98.48  ffn_moe_gate_up-4:iq2_xs=152.01  ffn_moe_gate_up-20:iq3_xxs=104.74  ffn_moe_gate_up-9:iq3_xxs=104.26  ffn_moe_down-20:iq4_nl=113.63  ffn_moe_gate_up-1:iq2_s=278.12  ffn_moe_down-0:nvfp4=112.93  ffn_moe_gate-0:q4_K=10.06  ffn_moe_gate-24:q5_K=11.03  ffn_moe_down-0:q5_K=16.53  ffn_moe_down-16:q6_K=64.51  
+== WG=0 ROWS=4
+ffn_moe_gate_up-0:iq2_xxs=94.71  ffn_moe_gate_up-4:iq2_xs=164.76  ffn_moe_gate_up-20:iq3_xxs=98.86  ffn_moe_gate_up-9:iq3_xxs=99.64  ffn_moe_down-20:iq4_nl=136.17  ffn_moe_gate_up-1:iq2_s=291.41  ffn_moe_down-0:nvfp4=121.96  ffn_moe_gate-0:q4_K=10.02  ffn_moe_gate-24:q5_K=11.01  ffn_moe_down-0:q5_K=16.60  ffn_moe_down-16:q6_K=64.46  
+== WG=0 ROWS=8
+ffn_moe_gate_up-0:iq2_xxs=113.42  ffn_moe_gate_up-4:iq2_xs=158.76  ffn_moe_gate_up-20:iq3_xxs=116.33  ffn_moe_gate_up-9:iq3_xxs=117.37  ffn_moe_down-20:iq4_nl=171.98  ffn_moe_gate_up-1:iq2_s=332.41  ffn_moe_down-0:nvfp4=146.97  ffn_moe_gate-0:q4_K=10.01  ffn_moe_gate-24:q5_K=10.99  ffn_moe_down-0:q5_K=18.65  ffn_moe_down-16:q6_K=64.38  
+== WG=0 ROWS=16
+ffn_moe_gate_up-0:iq2_xxs=107.03  ffn_moe_gate_up-4:iq2_xs=220.23  ffn_moe_gate_up-20:iq3_xxs=116.07  ffn_moe_gate_up-9:iq3_xxs=117.41  ffn_moe_down-20:iq4_nl=221.01  ffn_moe_gate_up-1:iq2_s=353.02  ffn_moe_down-0:nvfp4=204.64  ffn_moe_gate-0:q4_K=10.06  ffn_moe_gate-24:q5_K=10.99  ffn_moe_down-0:q5_K=18.67  ffn_moe_down-16:q6_K=64.41  
+== WG=1 ROWS=1
+ffn_moe_gate_up-0:iq2_xxs=119.20  ffn_moe_gate_up-4:iq2_xs=136.48  ffn_moe_gate_up-20:iq3_xxs=123.83  ffn_moe_gate_up-9:iq3_xxs=124.48  ffn_moe_down-20:iq4_nl=85.52  ffn_moe_gate_up-1:iq2_s=217.72  ffn_moe_down-0:nvfp4=99.21  ffn_moe_gate-0:q4_K=9.99  ffn_moe_gate-24:q5_K=10.98  ffn_moe_down-0:q5_K=46.38  ffn_moe_down-16:q6_K=27.90  
+== WG=1 ROWS=2
+ffn_moe_gate_up-0:iq2_xxs=89.05  ffn_moe_gate_up-4:iq2_xs=115.64  ffn_moe_gate_up-20:iq3_xxs=92.02  ffn_moe_gate_up-9:iq3_xxs=92.45  ffn_moe_down-20:iq4_nl=59.64  ffn_moe_gate_up-1:iq2_s=213.99  ffn_moe_down-0:nvfp4=86.47  ffn_moe_gate-0:q4_K=10.10  ffn_moe_gate-24:q5_K=10.97  ffn_moe_down-0:q5_K=46.36  ffn_moe_down-16:q6_K=27.99  
+== WG=1 ROWS=4
+ffn_moe_gate_up-0:iq2_xxs=83.83  ffn_moe_gate_up-4:iq2_xs=106.67  ffn_moe_gate_up-20:iq3_xxs=78.96  ffn_moe_gate_up-9:iq3_xxs=80.45  ffn_moe_down-20:iq4_nl=57.72  ffn_moe_gate_up-1:iq2_s=203.37  ffn_moe_down-0:nvfp4=93.85  ffn_moe_gate-0:q4_K=10.03  ffn_moe_gate-24:q5_K=11.00  ffn_moe_down-0:q5_K=46.27  ffn_moe_down-16:q6_K=28.03  
+== WG=1 ROWS=8
+ffn_moe_gate_up-0:iq2_xxs=73.24  ffn_moe_gate_up-4:iq2_xs=104.88  ffn_moe_gate_up-20:iq3_xxs=89.12  ffn_moe_gate_up-9:iq3_xxs=91.51  ffn_moe_down-20:iq4_nl=67.66  ffn_moe_gate_up-1:iq2_s=215.50  ffn_moe_down-0:nvfp4=90.53  ffn_moe_gate-0:q4_K=10.09  ffn_moe_gate-24:q5_K=10.97  ffn_moe_down-0:q5_K=46.51  ffn_moe_down-16:q6_K=28.05  
+== WG=1 ROWS=16
+ffn_moe_gate_up-0:iq2_xxs=117.11  ffn_moe_gate_up-4:iq2_xs=141.50  ffn_moe_gate_up-20:iq3_xxs=123.63  ffn_moe_gate_up-9:iq3_xxs=126.26  ffn_moe_down-20:iq4_nl=96.04  ffn_moe_gate_up-1:iq2_s=214.16  ffn_moe_down-0:nvfp4=211.75  ffn_moe_gate-0:q4_K=10.06  ffn_moe_gate-24:q5_K=10.97  ffn_moe_down-0:q5_K=46.45  ffn_moe_down-16:q6_K=28.12  

@@ -1,0 +1,4 @@
+== base=1
+ffn_moe_gate_up-0:iq2_xxs=83.95  ffn_moe_gate_up-4:iq2_xs=106.77  ffn_moe_gate_up-20:iq3_xxs=78.91  ffn_moe_gate_up-9:iq3_xxs=80.09  ffn_moe_down-20:iq4_nl=57.72  ffn_moe_gate_up-1:iq2_s=203.43  ffn_moe_down-0:nvfp4=90.11  ffn_moe_gate-0:q4_K=9.91  ffn_moe_gate-24:q5_K=10.99  ffn_moe_down-0:q5_K=16.53  ffn_moe_down-16:q6_K=64.50  
+== base=0
+ffn_moe_gate_up-0:iq2_xxs=75.23  ffn_moe_gate_up-4:iq2_xs=73.05  ffn_moe_gate_up-20:iq3_xxs=90.09  ffn_moe_gate_up-9:iq3_xxs=90.74  ffn_moe_down-20:iq4_nl=57.78  ffn_moe_gate_up-1:iq2_s=77.72  ffn_moe_down-0:nvfp4=89.50  ffn_moe_gate-0:q4_K=10.00  ffn_moe_gate-24:q5_K=10.97  ffn_moe_down-0:q5_K=16.49  ffn_moe_down-16:q6_K=64.38  

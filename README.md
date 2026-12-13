@@ -72,6 +72,11 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
    and prompts +13.6%. A decode megakernel would gain less than fixing the MoE mat-vec kernels, which read
    expert weights at 52-155 GB/s of the card's ~560. (llama-bench; the table above isn't re-measured yet.)
    [finding 14](docs/findings/14-inkling-fusions-simd16-and-megakernel-measure.md)
+14. **Inkling decode another +12.5%, Qwen4 +9.2%, from mat-vec kernels.** The IQ2 formats' lookup tables, copied to
+   shared memory per workgroup, capped occupancy (IQ2_S experts 2.6x faster read from the buffer); NVFP4 was read a byte
+   at a time; Qwen4's small q8_0 and q6_K products ran one subgroup per workgroup. Inkling's service now also puts
+   layers 6 and 17's experts on the CPU and fits the VRAM budget at 195K tokens. (llama-bench; the table above isn't
+   re-measured yet.) [finding 15](docs/findings/15-moe-matvec-occupancy-and-placement.md)
 
 ## Repository layout
 

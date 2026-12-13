@@ -25,26 +25,29 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 
 ## Now (update this section at the end of every session)
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services run our
-  fork** (branch `alchemist`, on b13235, installed with `scripts/install-fork.sh`; rollback in finding 11).
-- **Last session (2026-12-13, finding 14):**
-  - No newer upstream release than b13235; rebuilt, tests 26382/26383 (one flaky `SUM` rounding case, passes on rerun).
-  - Inkling tg128 **21.53 → 27.49 (+27.7%)**, pp512 380 → 432 (+13.6%); Qwen4 tg128 ~24.2 → ~26.2 (+8%). Five fork
-    commits: loop controller fusion +5.7%, relative-position bias fusion +2.8% (≤256 columns, prompts unchanged),
-    MUL_MAT_ID → MUL for NVFP4 +0.9%, **rms_norm shaders at SIMD16 on Alchemist +14.7%** (ANV picks SIMD32 without a
-    required size, 3x slower), depth mix and topk_moe at SIMD16 +1.7%. Perplexity unchanged; tests 26389/26389.
-  - Phase 5 measured: fusing one layer's non-matmul ops saves ≤0.1-0.2 ms per layer evaluation (all 48: ceiling +26%,
-    ~+15% after in-kernel syncs); an in-kernel grid barrier costs 2.2-4.3 µs per step vs 3.0-5.0 for a pipeline
-    barrier. Not worth weeks of model-specific shader now.
-  - Found: the MoE mat-vec kernels read expert weights at 52 (IQ2_S) to 155 GB/s (IQ3_XXS), vs 408 GB/s for a large
-    mat-vec in the same model; they are ~31% of an Inkling token.
-- **Waiting on the maintainer:** Inkling's placement (finding 13 section 4; recommended: experts of layers 6 and 17 on
-  the CPU). Service configs were not changed.
-- **Next session:** (1) MoE mat-vec bandwidth (`MUL_MAT_ID_VEC`): reproduce the in-model numbers with
-  `scripts/kernel_bench.sh` on Inkling's and Qwen4's exact shapes, find why IQ2_S is 3x slower than IQ3_XXS and why
-  per-expert slices (~1.6 MB) don't reach bandwidth (workgroups per expert, subgroup size, the ANV SIMD lesson);
-  ceiling ~+30% Inkling decode; Qwen4's experts on the GPU benefit too. (2) Sweep the remaining subgroup shaders
-  (soft_max, argsort, l2_norm, …) for the SIMD32 slowdown. (3) The 16 dynamic-tap short convs (~2%). Rebase when a
-  new upstream release appears.
+  fork** (branch `alchemist`, on b13235, `fork-e7cbc3c0c` installed with `scripts/install-fork.sh`; rollback in finding 11).
+- **Last session (2026-12-13, finding 15):**
+  - No newer upstream release than b13235; rebuilt, tests 26389/26389.
+  - **Inkling's placement applied** (maintainer's decision 2026-12-13): experts of layers 0-6 and 17-23 on the CPU. Peak
+    14,441 MiB for a 194,763-token prompt (budget ~14,659); service config backed up (`inkling.env.bak-2026-12-13`) and
+    changed, `configs/` matches; the service found the needle at 74K tokens. Inkling's earlier "missed needles" were the
+    500-token answer limit (it reasons for several hundred tokens even at effort `none`).
+  - **Inkling tg128 27.49 -> 30.93 (+12.5%), Qwen4 tg128 26.05 -> 28.45 (+9.2%)**, prompts unchanged, from four fork
+    commits: IQ grid tables of >= 2 KB read from their buffer instead of shared memory (occupancy; IQ2_S experts 203 -> 78
+    us, Inkling +8.4%), NVFP4 loaded as 32-bit words (+2.6%), q6_K expert mat-vecs with k < 1024 in four-subgroup
+    workgroups (Qwen4 +2.4%), no MMVQ for one-token q8_0 with <= 1024 rows (Qwen4 +6.2%, Inkling +1.1%; KL divergence vs
+    CPU unchanged).
+  - Learned: `kernel_bench.sh` runs from L2 (16 MB) for mat-vecs; judge bandwidth in the model. Rows per workgroup and
+    workgroup size are at their best for the MoE kernels; the rest needs a kernel with more loads in flight.
+  - Subgroup sweep: scalar flash attention on Intel already avoids subgroup ops (SIMD32 with them: -13%); the other
+    subgroup shaders are small in decode or already pinned. soft_max/argsort/l2_norm don't use subgroup ops.
+- **Waiting on the maintainer:** nothing new. Upstream candidates are in the backlog below (nothing posted).
+- **Next session:** (1) Flash-attention decode: 48 x 77 us per Inkling token at a 256-token context (3.7 ms, ~10%);
+  find out why it's that slow at short context and how it scales with depth (the services run at 10-60K). (2) MoE
+  mat-vecs nearer bandwidth (NVFP4 ~125 GB/s, IQ3_XXS ~155 in the model): more loads in flight per thread, or a layout
+  where a subgroup reads whole cache lines; ANV reports "scheduled with mode none" for these shaders. (3) Qwen4's q6_K
+  output projection (1.33 ms per token, ~300 GB/s). (4) The 16 dynamic-tap short convs (~2%). Rebase when a new
+  upstream release appears.
 
 ## Phases
 
@@ -86,9 +89,13 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       to gain from reordering); loop controller, rel bias, MUL_MAT_ID → MUL for NVFP4 (+9.5%). Left: dynamic-tap
       short conv (~2%).
 - [x] SIMD16 for small reduction shaders on Alchemist (finding 14): rms_norm (+14.7% Inkling decode, +13.6% prompts,
-      +7% Qwen4 decode), depth mix, topk_moe. Other subgroup shaders not yet checked.
-- [ ] MoE mat-vec bandwidth (finding 14): `MUL_MAT_ID_VEC` reads experts at 52-155 GB/s (IQ2_S worst), ~31% of
-      Inkling decode; a large mat-vec reaches 408 GB/s.
+      +7% Qwen4 decode), depth mix, topk_moe. Rest checked in finding 15: nothing large left (scalar FA already avoids
+      subgroup ops on Intel).
+- [x] Inkling placement for the VRAM budget (findings 13, 15): experts of layers 6 and 17 also on the CPU, applied.
+- [~] MoE mat-vec bandwidth (findings 14, 15): IQ grid tables out of shared memory (IQ2_S 2.6x), NVFP4 word loads,
+      q6_K workgroups, no MMVQ for small one-token q8_0 (+12.5% Inkling, +9.2% Qwen4). Left: NVFP4/IQ3_XXS still
+      ~125-155 GB/s in the model (needs more loads in flight).
+- [ ] Flash-attention decode at short context: 77 µs per call for 256 cells (finding 15), ~10% of Inkling decode.
 - [x] Count the xe FA scratch in memory planning (finding 13): reserved in the compute buffer.
 - [ ] Loop-aware `--fit` / `--n-cpu-moe` (finding 03): small upstream patch.
 - [ ] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
@@ -132,6 +139,13 @@ post only with their OK.
   The best upstream candidate of the session (+14.7% Inkling decode, +7% Qwen4, small change); upstream will ask
   about Battlemage/Lunar Lake (Xe2), which weren't tested. A Mesa report may be worth it too: ANV's default SIMD32
   choice for these shaders is 3x slower than SIMD16.
+
+- **Vulkan: Intel Alchemist mat-vec fixes** (finding 15): IQ grid tables of >= 2 KB read from their buffer (occupancy),
+  NVFP4 32-bit loads without OCP FP4, q6_K MUL_MAT_ID workgroups for k < 1024, no MMVQ for small one-token q8_0. Patches
+  0001-0004 in `results/2026-12-13-a770-moe-matvec/fork-patches/`. The NVFP4 one is vendor-neutral and the easiest to
+  send; the others are gated on Alchemist and upstream will ask about Xe2 (the IQ grid one may help any GPU with small
+  shared memory per core). A Mesa note may be worth it: a shared array that a specialization constant leaves unused is
+  still allocated.
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:

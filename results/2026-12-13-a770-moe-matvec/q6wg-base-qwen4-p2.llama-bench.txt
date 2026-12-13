@@ -1,0 +1,21 @@
+# label:     q6wg-base-qwen4-p2
+# date:      2026-12-13T19:20Z
+# llama.cpp: 1.1.1-dev (build 13251, commit 75c8bbe0d)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+# command:   llama-bench -m $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 99 -ncmoe 20 -fa 1 -ctk q8_0 -ctv q8_0 -t 8 -t 8 -p 512 -n 128 -r 3 -p 512 -n 128 -p 0 -n 128
+# env:       GGML_VK_AB_BASE=1 
+
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |       300.38 ± 41.59 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |       306.92 ± 38.46 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         25.74 ± 0.98 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         26.05 ± 0.33 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         26.08 ± 0.44 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |       308.05 ± 27.00 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           pp512 |        319.88 ± 8.15 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         26.15 ± 0.08 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         26.25 ± 0.20 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |       8 |   q8_0 |   q8_0 |   1 |           tg128 |         26.54 ± 0.03 |
+
+build: 75c8bbe0d (13251)

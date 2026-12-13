@@ -1,0 +1,14 @@
+# ANV (Mesa 26.3.1) compute shader stats, INTEL_DEBUG=cs MESA_SHADER_CACHE_DISABLE=true, mul_mat_vec_id at Inkling's gate+up shape (one op per run)
+== iq2s
+SIMD16 shader: 2166 instructions. 3 loops. 155602 cycles. 0:0 spills:fills, 191 sends, scheduled with mode none. Promoted 0 constants. GRF registers: 128. Compacted 45392 to 35664 bytes (21%)
+shared_size: 9216
+== iq2xs
+SIMD16 shader: 2053 instructions. 3 loops. 148652 cycles. 0:0 spills:fills, 163 sends, scheduled with mode none. Promoted 2 constants. GRF registers: 128. Compacted 43056 to 33872 bytes (21%)
+shared_size: 5120
+== iq3xxs
+SIMD16 shader: 2120 instructions. 3 loops. 151532 cycles. 0:0 spills:fills, 183 sends, scheduled with mode none. Promoted 0 constants. GRF registers: 128. Compacted 44592 to 35200 bytes (21%)
+shared_size: 2048
+== iq2s-gridbuf
+SIMD16 shader: 2172 instructions. 5 loops. 157080 cycles. 0:0 spills:fills, 161 sends, scheduled with mode none. Promoted 0 constants. GRF registers: 128. Compacted 44400 to 35072 bytes (21%)
+shared_size: 9216
+(iq2s-gridbuf = grid read from the buffer behind a bool spec constant, shared array still declared at full size)
