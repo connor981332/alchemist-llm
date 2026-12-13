@@ -1,0 +1,3 @@
+# fork bf8edb448 (fusion on by default on Alchemist, full fixed-size subgroups)
+  26354/26354 tests passed
+2/2 backends passed

@@ -1,0 +1,25 @@
+# GGML_VK_DBG_ADD_RMS_INTEL=1 only (fusion on, subgroup size left to the driver), fork 87b9ebdfc + switch
+[ADD] ERR = 0.057063671 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[511,1,1,1],eps=0.000001,broadcast=0,multi_add=0,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.053095704 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[511,1,1,1],eps=0.000001,broadcast=0,multi_add=1,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[RMS_NORM] ERR = 0.104290021 > 0.000000100   ADD_RMS_NORM(type=f32,ne=[511,1,1,1],eps=0.000001,broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.057452093 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[1025,1,1,1],eps=0.000001,broadcast=0,multi_add=0,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.056126298 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[1025,1,1,1],eps=0.000001,broadcast=0,multi_add=1,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[RMS_NORM] ERR = 0.087353265 > 0.000000100   ADD_RMS_NORM(type=f32,ne=[1025,1,1,1],eps=0.000001,broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.057346558 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[8192,1,1,1],eps=0.000001,broadcast=0,multi_add=0,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.062327431 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[8192,1,1,1],eps=0.000001,broadcast=0,multi_add=1,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[RMS_NORM] ERR = 0.085203273 > 0.000000100   ADD_RMS_NORM(type=f32,ne=[8192,1,1,1],eps=0.000001,broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.205149852 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[16896,1,1,1],eps=0.000001,broadcast=0,multi_add=0,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.211167711 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[16896,1,1,1],eps=0.000001,broadcast=0,multi_add=1,post_mul=0,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[RMS_NORM] ERR = 0.244572593 > 0.000000100   ADD_RMS_NORM(type=f32,ne=[16896,1,1,1],eps=0.000001,broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.043032308 > 0.000000100   ADD_RMS_NORM_MUL(ne=[1020,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[ADD] ERR = 0.042816144 > 0.000000100   ADD_RMS_NORM_MUL(ne=[1024,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[ADD] ERR = 0.041885278 > 0.000000100   ADD_RMS_NORM_MUL(ne=[4096,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[ADD] ERR = 0.039998057 > 0.000000100   ADD_RMS_NORM_MUL(ne=[5120,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[ADD] ERR = 0.045754346 > 0.000000100   ADD_RMS_NORM_MUL(ne=[8192,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[ADD] ERR = 0.044020905 > 0.000000100   ADD_RMS_NORM_MUL(ne=[8196,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[ADD] ERR = 0.167990849 > 0.000000100   ADD_RMS_NORM_MUL(ne=[16384,1,1,1],eps=0.000001): [1;31mFAIL[0m
+[MUL] ERR = 0.054811898 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[1536,1,1,1],eps=0.000001,broadcast=0,multi_add=0,post_mul=1,alias_rms_input=0,weight_broadcast=0): [1;31mFAIL[0m
+[ADD] ERR = 0.042102824 > 0.000000100   RMS_NORM_MUL_ADD(type=f32,ne=[1536,1,1,1],eps=0.000001,broadcast=0,multi_add=0,post_mul=0,alias_rms_input=1,weight_broadcast=0): [1;31mFAIL[0m
+  26333/26354 tests passed
+  Backend Vulkan0: [1;31mFAIL[0m
+[1;31mFAIL[0m

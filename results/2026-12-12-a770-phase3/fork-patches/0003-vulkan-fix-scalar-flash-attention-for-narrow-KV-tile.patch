@@ -1,0 +1,48 @@
+From 75cba185f56b5c6c49cbcaabc97139d05313b98a Mon Sep 17 00:00:00 2001
+From: fQwQf <noreply>
+Date: Fri, 11 Dec 2026 00:09:48 +0800
+Subject: [PATCH 3/5] vulkan : fix scalar flash attention for narrow KV tiles
+ (#33779)
+
+Assisted-by: Codex
+(cherry picked from commit 9aeaa889c6f6b1bb8073a4788c76b139de9229eb)
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 3 +++
+ tests/test-backend-ops.cpp           | 7 +++++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 35a40340a..b6c0145c7 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -1328,6 +1328,9 @@ static vk_fa_tuning_params get_fa_tuning_params_scalar(const vk_device& device,
+ 
+     result.d_split = std::min(std::min(result.subgroup_size, 8u), D_lsb / 4);
+ 
++    // The scalar shader's column loop is empty if there are more thread groups than KV columns.
++    result.workgroup_size = std::min(result.workgroup_size, result.block_cols * result.d_split * result.row_split);
++
+     result.shmem_staging = (device->vendor_id == VK_VENDOR_ID_NVIDIA && hsk < 256 && hsv < 256) ? 1 : 0;
+ 
+     if (!reduce_block_rows && result.block_rows > 1 && !ggml_vk_flash_attn_scalar_shmem_support(device, result, hsk, hsv, f32acc, k_type, v_type)) {
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index c3a09a872..0cfdb2b49 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -16092,6 +16092,13 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+         }
+     }
+ 
++    // Small head sizes can need fewer threads than the default scalar Vulkan workgroup.
++    for (int h : {8, 16}) {
++        for (int nb : {1, 5}) {
++            test_cases.emplace_back(new test_flash_attn_ext(h, h, 4, {2, 1}, 128, nb));
++        }
++    }
++
+     // asymmetric head_dim (hsk != hsv) with one or both sides not 64-aligned
+     test_cases.emplace_back(new test_flash_attn_ext(72, 64, 4, {1, 1}, 256, 2, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16));
+     test_cases.emplace_back(new test_flash_attn_ext(64, 72, 4, {1, 1}, 256, 2, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16));
+-- 
+2.56.1
+

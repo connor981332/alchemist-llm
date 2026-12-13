@@ -1,0 +1,8 @@
+# VRAM in use by llama-server (fork 87b9ebdfc), DRM fdinfo drm-resident-local0, A770 16288 MiB.
+# Idle device before loading: 14659 MiB free (ANV memory budget; ~1629 MiB used by the desktop and others).
+# The budget reported by --list-devices does not change while a server runs, so fdinfo is used instead.
+inkling service args, after load (no prompt yet):   14809108 KiB = 14462 MiB
+qwen4 service args, after load (no prompt yet):     14121544 KiB = 13791 MiB
+inkling, one prompt of 184,433 tokens (cache_prompt false, n_predict 4), peak sampled every 5 s:
+                                                    15449192 KiB = 15087 MiB (+625 MiB: f16 K/V scratch)
+inkling 184K prompt: 199.67 tok/s (923.7 s), generation 8.72 tok/s (4 tokens); no errors in the server log.

@@ -4,8 +4,9 @@
 # Usage: scripts/bench.sh -m MODEL -l LABEL [options] [-- extra llama-bench args]
 #   -m MODEL        GGUF file (first shard for split models)
 #   -l LABEL        run label, used in file names, e.g. "prebuilt-inkling-iq3xxs"
-#   -b BINDIR       llama.cpp binaries: "prebuilt" (default; $HOME/.local/opt/llama.cpp/current),
-#                   "fork" ($HOME/Work/llama.cpp/build/bin) or any directory
+#   -b BINDIR       llama.cpp binaries: "prebuilt" (default; newest $HOME/.local/opt/llama.cpp/bNNNNN),
+#                   "installed" (.../current, what the services run), "fork" ($HOME/Work/llama.cpp/build/bin)
+#                   or any directory
 #   -s SESSION      results/<SESSION>/ folder (default: YYYY-MM-DD-<gpu>-bench); reuse it to put
 #                   several runs (e.g. baseline and patch) side by side
 #   -a "ARGS"       llama-bench model options (default: "-ngl 99 -fa 1")
@@ -49,7 +50,9 @@ done
 [ -n "$model" ] && [ -n "$label" ] || { echo "need -m MODEL and -l LABEL (see --help)" >&2; exit 2; }
 [ -f "$model" ] || { echo "model not found: $model" >&2; exit 1; }
 case "$bindir" in
-  prebuilt) bindir="$HOME/.local/opt/llama.cpp/current" ;;
+  # the newest official release (bNNNNN); "current" may point at a fork install (install-fork.sh)
+  prebuilt) bindir=$(ls -d "$HOME"/.local/opt/llama.cpp/b[0-9]* 2>/dev/null | sort -V | tail -1) ;;
+  installed) bindir="$HOME/.local/opt/llama.cpp/current" ;;
   fork) bindir="$HOME/Work/llama.cpp/build/bin" ;;
 esac
 bindir=$(cd "$bindir" && pwd -P)
