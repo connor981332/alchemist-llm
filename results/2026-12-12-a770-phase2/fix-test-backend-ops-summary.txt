@@ -1,0 +1,4 @@
+# test-backend-ops -b Vulkan0 with fix.patch
+  26350/26350 tests passed
+  Backend Vulkan0: OK
+test-backend-ops exit code: 0

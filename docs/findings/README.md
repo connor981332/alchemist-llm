@@ -14,3 +14,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 07 | [Self-built llama.cpp matches the official prebuilt](07-self-built-baseline.md) | concluded (use the fork as baseline) |
 | 08 | [XMX (cooperative matrix): used for some quant types, at ~3% of peak](08-xmx-coopmat-usage.md) | concluded; leads to roadmap phases 2-3 |
 | 09 | [At agent-sized contexts, attention dominates prompt processing](09-depth-batch-kernel-baseline.md) | concluded; sets phase 3 order |
+| 10 | [Coopmat f32 matmuls cause the Inkling decode regression; `-ub 2048` is a trade-off for Qwen4](10-ub-service-and-coopmat-decode.md) | fix ready for upstream; xe FA probe leads phase 3 |

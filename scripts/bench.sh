@@ -19,7 +19,7 @@
 #   --force         run even if another llama.cpp process is using the GPU
 #
 # Writes: sysinfo.txt (and <label>.sysinfo.txt if it differs), <label>.llama-bench.txt,
-# <label>.server.txt + <label>.server.jsonl. Paths, user and host names are scrubbed.
+# <label>.server.txt + <label>.server.jsonl + <label>.server.log (llama-server's own log). Paths, user and host names are scrubbed.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd); repo=$(dirname "$here")
@@ -118,6 +118,7 @@ if [ -n "$server" ]; then
     echo "# effort:    ${effort:-not sent}"; } | scrub > "$f"
   if ! curl -sf "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
     { echo "# llama-server did not become healthy; log tail:"; tail -30 "$tmp/server.log"; } | scrub | tee -a "$f" >&2
+    scrub < "$tmp/server.log" > "$out/$label.server.log"
     exit 1
   fi
   sb=$(curl -sf "http://127.0.0.1:$port/props" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("build_info","?"))' 2>/dev/null || echo "?")
@@ -135,5 +136,6 @@ if [ -n "$server" ]; then
     grep -v '^{' "$tmp/r.txt" | tee -a "$f"; grep '^{' "$tmp/r.txt" >> "$j" || true
   done
   kill "$spid" 2>/dev/null; wait "$spid" 2>/dev/null || true; spid=""
+  scrub < "$tmp/server.log" > "$out/$label.server.log"
 fi
 echo "done: results/$session/"

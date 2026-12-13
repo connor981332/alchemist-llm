@@ -30,3 +30,12 @@ and finding 08.
 ## 2026-12-12-a770-phase1
 Same session and build as above. Depth sweep (0-64K), `-ub` sweep, depth profiles, and the first
 kernel-level benchmark (`scripts/kernel_bench.sh`) with coopmat on/off. See `NOTES.md` there and finding 09.
+
+## 2026-12-12-a770-ub-service
+Prebuilt b13171 with each service's exact arguments: `-ub 1024` vs `2048`, short and deep `bench_server.py`
+runs, A-B-B-A, plus `llama-fit-params` placement for Qwen4. See `NOTES.md` there and finding 10.
+
+## 2026-12-12-a770-phase2
+Fork b13171: in-model bisection of the coopmat decode regression (temporary env switches, `debug-switches.patch`),
+decode profiles, the fix (`fix.patch`) vs base, and a probe of the Intel "xe" flash attention path on the A770.
+See `NOTES.md` there and finding 10.

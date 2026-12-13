@@ -1,0 +1,13 @@
+# label:     xefa-d32k-inkling-scalar-p2
+# date:      2026-12-13T00:29Z
+# llama.cpp: 1.1.1-dev (build 13171, commit 88405c1af)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf
+# command:   llama-bench -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf -ngl 99 -fa 1 -t 8 -p 512 -n 128 -r 2 -n 0 -d 32768
+# env:       
+
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   1 |  pp512 @ d32768 |        106.34 ± 1.48 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   1 |  tg128 @ d32768 |         16.19 ± 0.01 |
+
+build: 88405c1af (13171)

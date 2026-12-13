@@ -43,8 +43,12 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
 7. **A self-built llama.cpp matches the official release** (same commit, within noise), so patches can
    be measured against our fork. [finding 07](docs/findings/07-self-built-baseline.md)
 8. **At agent-sized contexts, attention dominates.** Prompt speed halves by 32K tokens of context; flash
-   attention is then 57-71% of GPU time. Qwen4 prompts also gain up to +32% from `-ub 2048` (to be checked
-   in the server config). [finding 09](docs/findings/09-depth-batch-kernel-baseline.md)
+   attention is then 57-71% of GPU time. [finding 09](docs/findings/09-depth-batch-kernel-baseline.md)
+9. **Coopmat's decode slowdown on Alchemist comes from its f32 matmuls.** Using the scalar shader for just
+   those gives +9.9% Inkling decode with coopmat's prompt gain kept (patch in our llama.cpp fork). In the real
+   Qwen4 service, `-ub 2048` speeds prompts 20-36% but costs 16% generation, because `--fit` then moves more
+   experts to the CPU. Forcing Intel's existing "xe" flash attention path on for the A770 speeds prompts at 32K
+   context by +41-140% (f16 KV only so far). [finding 10](docs/findings/10-ub-service-and-coopmat-decode.md)
 
 ## Repository layout
 

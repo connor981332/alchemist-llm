@@ -1,0 +1,8 @@
+# GGML_VK_DBG_XE_FA_DGPU=1 test-backend-ops -b Vulkan0 -o FLASH_ATTN_EXT (fix.patch + xe switch)
+[FLASH_ATTN_EXT] ERR = 0.001075315 > 0.000500000   FLASH_ATTN_EXT(hs=512,nh=2,gqa=8,n_cells=4096,kv=1024,nb=3,n_slices=4,type_KV=f16,empty_slice=0,v_is_view_of_k=0): FAIL
+[FLASH_ATTN_EXT] ERR = 0.000632055 > 0.000500000   FLASH_ATTN_EXT(hs=256,nh=8,gqa=2,n_cells=4096,kv=1280,nb=3,n_slices=4,type_KV=f16,empty_slice=0,v_is_view_of_k=0): FAIL
+[FLASH_ATTN_EXT] ERR = 0.000898268 > 0.000500000   FLASH_ATTN_EXT(hs=256,nh=2,gqa=12,n_cells=32768,kv=16128,nb=7,n_slices=4,type_KV=f16,empty_slice=0,v_is_view_of_k=0): FAIL
+[FLASH_ATTN_EXT] ERR = 0.000567984 > 0.000500000   FLASH_ATTN_EXT(hsk=128,hsv=128,nh=64,nr23=[16,1],kv=512,nb=5,mask=1,sinks=1,max_bias=0.000000,logit_softcap=0.000000,prec=f32,type_K=f16,type_V=f16,permute=[0,1,2,3],kv_view=1,v_is_view_of_k=0,n_kv_max=0,q_head_padding=0,mask_heads=1,mask_padded=1): FAIL
+  6091/6095 tests passed
+  Backend Vulkan0: FAIL
+FAIL

@@ -1,0 +1,53 @@
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan.cpp w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index c96af263a..1d1492c13 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3152,8 +3152,20 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         const bool rdna3 = device->architecture == AMD_RDNA3;
+         const bool rdna4 = device->architecture == AMD_RDNA4;
+ 
++        if (getenv("GGML_VK_DBG_CM_SCALAR_F32") && device->fp16) {
++            // DEBUG (alchemist-llm phase 2, temporary): f32 x f32/f16 matmuls use the scalar shader
++            // with the generic non-coopmat warptiles, everything else stays on coopmat.
++            const std::vector<vk_tile_config> tc_scalar = {
++                {{ subgroup_size_32, 32, 32, 16, s_warptile_wm_8, 32, 2, 2, 2, 1, subgroup_size_8 }, s_wg_denoms, s_align},
++                {{ 128, 64, 64, 16, mm_warp_8, 32, 2, 4, 2, 1, mm_warp_8 }, m_wg_denoms, m_align},
++            };
++            spec_fn_t sc_spec = [&](const std::vector<uint32_t>& wt, bool a) { return ggml_vk_mul_mm_spec(wt, a); };
++            create_mm_pipelines({GGML_TYPE_F32, GGML_TYPE_F32, false, false}, tc_scalar, "matmul_f32_f32", matmul_f32_f32_len, matmul_f32_f32_data, sizeof(vk_mat_mat_push_constants), 3, sc_spec);
++            create_mm_pipelines({GGML_TYPE_F32, GGML_TYPE_F16, false, false}, tc_scalar, "matmul_f32_f16", matmul_f32_f16_len, matmul_f32_f16_data, sizeof(vk_mat_mat_push_constants), 3, sc_spec);
++        } else {
+         cm1_create({GGML_TYPE_F32, GGML_TYPE_F32, false, false}, tc_mm, "matmul_f32_f32",     matmul_f32_f32_cm1_len,     matmul_f32_f32_cm1_data,     sizeof(vk_mat_mat_push_constants), 3);
+         cm1_create({GGML_TYPE_F32, GGML_TYPE_F16, false, false}, tc_mm, "matmul_f32_f16",     matmul_f32_f16_cm1_len,     matmul_f32_f16_cm1_data,     sizeof(vk_mat_mat_push_constants), 3);
++        }
+         if (device->coopmat_acc_f16_support) {
+             cm1_create({GGML_TYPE_F16, GGML_TYPE_F16, false, true},  tc_mm, "matmul_f16_f16acc", matmul_f16_f16acc_cm1_len, matmul_f16_f16acc_cm1_data, sizeof(vk_mat_mat_push_constants), 3);
+             cm1_create({GGML_TYPE_F16, GGML_TYPE_F32, false, true},  tc_mm, "matmul_f16_f32_f16acc", matmul_f16_f32_f16acc_cm1_len, matmul_f16_f32_f16acc_cm1_data, sizeof(vk_mat_mat_push_constants), 3);
+@@ -5906,6 +5918,18 @@ vk_device ggml_vk_get_device(size_t idx) {
+         device_create_info.setPNext(&device_features2);
+         device->device = device->physical_device.createDevice(device_create_info);
+ 
++        // DEBUG (alchemist-llm phase 2, temporary): keep the coopmat extension and feature enabled on the
++        // VkDevice, but build and select no coopmat pipelines.
++        if (getenv("GGML_VK_DBG_CM_FEATURE_ONLY")) {
++            device->coopmat_support = false;
++            device->coopmat1_fa_support = false;
++            device->coopmat_int_support = false;
++            device->coopmat_bf16_support = false;
++            device->coopmat_acc_f32_support = false;
++            device->coopmat_acc_f16_support = false;
++            device->coopmat_m = device->coopmat_n = device->coopmat_k = 0;
++        }
++
+         if (device->device_fault) {
+             device->pfn_vkGetDeviceFaultInfoEXT = (PFN_vkGetDeviceFaultInfoEXT)
+                 vkGetDeviceProcAddr(device->device, "vkGetDeviceFaultInfoEXT");
+@@ -6014,7 +6038,7 @@ vk_device ggml_vk_get_device(size_t idx) {
+ #if defined(VK_KHR_cooperative_matrix) && defined(GGML_VULKAN_COOPMAT_GLSLC_SUPPORT)
+         device->xe_fa_support = device->coopmat_support && device->properties.limits.maxComputeSharedMemorySize >= 48 * 1024 &&
+                                 device->workgroup_memory_explicit_layout && device->workgroup_memory_explicit_layout_16bit &&
+-                                ((device->vendor_id == VK_VENDOR_ID_INTEL && (device->architecture == INTEL_XE2 || (device->architecture == INTEL_XE1 && device->uma))) ||
++                                ((device->vendor_id == VK_VENDOR_ID_INTEL && (device->architecture == INTEL_XE2 || (device->architecture == INTEL_XE1 && (device->uma || getenv("GGML_VK_DBG_XE_FA_DGPU") != nullptr)))) ||
+                                  (device->subgroup_size == 32 && device->coopmat_support_16x16x16_f32acc && (getenv("GGML_VK_FORCE_XE_FA") != nullptr)));
+ #endif
+ 

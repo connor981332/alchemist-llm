@@ -1,0 +1,2 @@
+{"label": "inkling-ub2048-p1-short", "prompt_tokens": 11139, "prompt_tps": 292.8, "gen_tokens": 500, "gen_tps": 12.5, "wall_s": 77.9, "finish": "length", "reasoning_chars": 1722, "needle_found": null}
+{"label": "inkling-ub2048-p1-deep", "prompt_tokens": 81458, "prompt_tps": 141.0, "gen_tokens": 500, "gen_tps": 10.6, "wall_s": 625.2, "finish": "length", "reasoning_chars": 2170, "needle_found": false}
