@@ -1,0 +1,11 @@
+# label:   fa32k-scalar-qwen4-rep2
+# date:    2026-12-13T00:14Z
+# build:   88405c1af  ($HOME/Work/llama.cpp/build/bin)
+# model:   $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf  (export: -c 32768 -ub 512)
+# ops:     results/2026-12-12-a770-phase2/fa32k-scalar-qwen4.ops.txt
+# env:     
+# command: test-backend-ops perf -b Vulkan0 --test-file OPS -o FLASH_ATTN_EXT
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+Backend 1/2: Vulkan0
+  FLASH_ATTN_EXT(name=node_528,type=f32,ne=[256,16,1,1],op_params=[0:1031798784,3:10],sources=f32[256,1,16,1]nb[4,16384,1024,16384],f16[256,32768,2,1]nb[2,1024,512,33554432],f16[256,32768,2,1]nb[2,1024,512,33554432],f16[2304,1,1,1]):               1536 runs -   870.36 us/run -    65572 kB/run -   71.85 GB/s
+  FLASH_ATTN_EXT(name=node_528,type=f32,ne=[256,16,8,64],op_params=[0:1031798784,3:10],sources=f32[256,8,16,64]nb[4,16384,1024,131072],f16[256,32768,2,1]nb[2,1024,512,33554432],f16[256,32768,2,1]nb[2,1024,512,33554432],f16[18432,8,1,64]):                   335 runs - 243834.27 us/run -   100352 kB/run -    0.39 GB/s

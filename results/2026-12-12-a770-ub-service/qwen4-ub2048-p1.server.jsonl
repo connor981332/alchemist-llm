@@ -1,0 +1,2 @@
+{"label": "qwen4-ub2048-p1-short", "prompt_tokens": 9021, "prompt_tps": 338.7, "gen_tokens": 500, "gen_tps": 20.5, "wall_s": 51.0, "finish": "length", "reasoning_chars": 0, "needle_found": null}
+{"label": "qwen4-ub2048-p1-deep", "prompt_tokens": 62208, "prompt_tps": 203.5, "gen_tokens": 400, "gen_tps": 20.5, "wall_s": 325.2, "finish": "stop", "reasoning_chars": 0, "needle_found": true}

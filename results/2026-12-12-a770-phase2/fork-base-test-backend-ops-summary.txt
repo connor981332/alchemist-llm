@@ -1,0 +1,4 @@
+# test-backend-ops -b Vulkan0, fork b13171 88405c1af, clean build (no code changes; built before the debug switches were added)
+  26350/26350 tests passed
+  Backend Vulkan0: OK
+test-backend-ops exit code: 0

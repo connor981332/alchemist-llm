@@ -1,0 +1,8 @@
+# GGML_VK_PIPELINE_STATS=matmul_f32_f32, Inkling IQ3_XXS llama-bench -p 0 -n 1 (pipelines compile lazily, so only the used ones appear). Max dispatch width: 8 for both; coopmat: Instructions 3319, SENDs 435, Max live registers 148, Workgroup Memory 6144; scalar: 3751, 283, 157, 4352.
+##### coopmat
+
+pipeline stats for matmul_f32_f32_3: Instructions: 3319 Spills: 56 Fills: 98 Scratch Memory Size: 2048 GRF registers: 0 
+pipeline stats for matmul_f32_f32_0: Instructions: 3319 Spills: 56 Fills: 98 Scratch Memory Size: 2048 GRF registers: 0
+##### GGML_VK_DBG_CM_SCALAR_F32=1
+
+pipeline stats for matmul_f32_f32_0: Instructions: 3751 Spills: 45 Fills: 54 Scratch Memory Size: 1024 GRF registers: 0
