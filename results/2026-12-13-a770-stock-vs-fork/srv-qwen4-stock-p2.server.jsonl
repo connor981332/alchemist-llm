@@ -1,0 +1,2 @@
+{"label": "srv-qwen4-stock-p2-short", "prompt_tokens": 9029, "prompt_tps": 258.3, "gen_tokens": 500, "gen_tps": 22.7, "wall_s": 57.0, "finish": "length", "reasoning_chars": 0, "needle_found": null}
+{"label": "srv-qwen4-stock-p2-deep", "prompt_tokens": 62255, "prompt_tps": 169.0, "gen_tokens": 479, "gen_tps": 23.4, "wall_s": 388.9, "finish": "stop", "reasoning_chars": 0, "needle_found": true}

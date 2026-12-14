@@ -85,3 +85,8 @@ Fork `alchemist` on b13253: one-token flash attention for Inkling with its relat
 (kernel sweeps, an ablation of the loop, the KV-cache layout), the 3-row tile commit and the dynamic-tap short-conv
 fusion commit, each with a tg128/pp512 A-B-B-A at short context and depth; full suite. Fork commits in `fork-patches/`.
 See `NOTES.md` there and finding 18.
+
+## 2026-12-13-a770-stock-vs-fork
+Official b13171 against the fork `fork-8ba597086`, same day: llama-bench at the benchmark settings (short and 16K
+context) and both services at their exact settings (short and deep prompts); Qwen4 `--fit` placement in both builds.
+The numbers behind the README's "Gains over stock llama.cpp". See `NOTES.md` there.

@@ -1,0 +1,15 @@
+# label:     srv-inkling-fork-p1
+# date:      2026-12-14T04:34Z
+# llama.cpp: 1.1.1-dev (build 13274, commit 8ba597086)  ($HOME/.local/opt/llama.cpp/fork-8ba597086)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf
+# command:   llama-server -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8090 --ctx-size 196608 --fit off -ngl 99 --override-tensor blk.(0|1|2|3|4|5|6|17|18|19|20|21|22|23).ffn_.*_exps.=CPU --flash-attn on -ctk q8_0 -ctv q8_0 --batch-size 2048 --ubatch-size 2048 --threads 8 --parallel 1 --jinja --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0
+# env:       
+# corpus:    llama.cpp src/*.{cpp,h} at 8ba597086, sorted, concatenated (sha256 3ec69aa902f4e881)
+# effort:    none
+# server build_info: b13274-8ba597086
+== short
+prompt 11149 tok @ 374.6 t/s | gen 500 tok @ 19.1 t/s | wall 56.0s | finish length
+answer: 
+== deep
+prompt 81527 tok @ 305.2 t/s | gen 500 tok @ 17.6 t/s | wall 295.8s | finish length | needle MISSING
+answer: 

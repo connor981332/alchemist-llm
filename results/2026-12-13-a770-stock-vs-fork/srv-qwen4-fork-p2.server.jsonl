@@ -1,0 +1,2 @@
+{"label": "srv-qwen4-fork-p2-short", "prompt_tokens": 9029, "prompt_tps": 290.6, "gen_tokens": 500, "gen_tps": 23.1, "wall_s": 52.7, "finish": "length", "reasoning_chars": 0, "needle_found": null}
+{"label": "srv-qwen4-fork-p2-deep", "prompt_tokens": 62255, "prompt_tps": 202.3, "gen_tokens": 370, "gen_tps": 22.7, "wall_s": 324.1, "finish": "stop", "reasoning_chars": 0, "needle_found": true}
