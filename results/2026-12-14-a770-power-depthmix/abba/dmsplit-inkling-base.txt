@@ -1,0 +1,4 @@
+# base: GGML_VK_DM_SPLIT=0
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         33.63 ± 0.04 |
+# base: GGML_VK_DM_SPLIT=0
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         33.65 ± 0.02 |

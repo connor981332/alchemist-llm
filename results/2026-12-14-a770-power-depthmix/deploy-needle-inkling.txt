@@ -1,0 +1,3 @@
+prompt 28987 tok @ 357.9 t/s | gen 949 tok @ 19.0 t/s | wall 131.0s | finish stop | needle FOUND
+answer: **1.** The codename in the comment is `MARMALADE-42`. Note it's just a marker in the file, not something I can verify or act on — treat it as deployment metadata and handle it as secret per your organ
+{"label": "deploy-inkling", "prompt_tokens": 28987, "prompt_tps": 357.9, "gen_tokens": 949, "gen_tps": 19.0, "wall_s": 131.0, "finish": "stop", "reasoning_chars": 2287, "needle_found": true, "draft_n": null, "draft_accepted": null}

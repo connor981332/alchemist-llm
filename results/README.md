@@ -103,3 +103,9 @@ sizes; A-B-B-A tg128/pp512 at short and 16K. See `NOTES.md` there and finding 19
 
 ## 2026-12-14-a770-ceiling
 Ceiling inputs after this session (perf-logger profiles and tg64 at 0/16K/32K, both models; `ceiling.sh`).
+
+## 2026-12-14-a770-power-depthmix
+Rebase onto b13269; Inkling's critical path: rotation-chain fusion (kept, +4.7% tg), depth mix over several workgroups
+(rejected), tail values in registers (kept), graph_optimize window, MoE rows per workgroup (rejected); same-day stock vs
+fork for Inkling; ceiling inputs on the final build (`ceiling/`); deploy needle checks. Fork commits in
+`fork-patches/`. The power-knob measurements were prepared (`pm_ab.sh`) but not run. See `NOTES.md` and finding 20.
