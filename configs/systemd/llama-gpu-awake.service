@@ -1,0 +1,22 @@
+# System unit (runs as root): keeps the Arc GPU awake while llama-server computes. See scripts/llama-gpu-awake.sh.
+# Install:  sudo install -m 0755 scripts/llama-gpu-awake.sh /usr/local/sbin/llama-gpu-awake
+#           sudo install -m 0644 configs/systemd/llama-gpu-awake.service /etc/systemd/system/
+#           sudo systemctl daemon-reload && sudo systemctl enable --now llama-gpu-awake
+# Off:      sudo systemctl disable --now llama-gpu-awake   (stopping restores every knob)
+[Unit]
+Description=Hold the Arc GPU awake while llama-server computes
+After=sys-kernel-debug.mount
+
+[Service]
+Type=simple
+# Settings: see the script's header. The floor/forcewake choice comes from finding 20.
+Environment=CARD=card1 MIN_FREQ=2400 FORCEWAKE=1 BUSY_CPU=0.5 IDLE_SECS=2 POLL=0.25
+ExecStart=/usr/local/sbin/llama-gpu-awake
+Restart=on-failure
+Nice=-5
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

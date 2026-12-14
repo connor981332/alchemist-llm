@@ -1,0 +1,6 @@
+# new: GGML_VK_ROT_FUSION=1
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           pp512 |        320.15 ± 9.49 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.49 ± 0.74 |
+# new: GGML_VK_ROT_FUSION=1
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           pp512 |        319.69 ± 6.02 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.21 ± 0.30 |

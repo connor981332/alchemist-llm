@@ -1,0 +1,10 @@
+# new: GGML_VK_DM_SPLIT=0 GGML_VK_DM_KEEP=1
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           pp512 |        435.55 ± 2.01 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         33.83 ± 0.01 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  pp512 @ d16384 |        356.76 ± 1.46 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  tg128 @ d16384 |         31.33 ± 0.10 |
+# new: GGML_VK_DM_SPLIT=0 GGML_VK_DM_KEEP=1
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           pp512 |        435.52 ± 2.00 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         33.84 ± 0.01 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  pp512 @ d16384 |        356.29 ± 1.35 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  tg128 @ d16384 |         31.33 ± 0.08 |

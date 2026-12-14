@@ -1,0 +1,436 @@
+diff --git c/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h i/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index 1bfb3ab2f..c8c9d75a4 100644
+--- c/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ i/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -772,6 +772,8 @@ struct vk_op_depth_mix_push_constants {
+     uint32_t tail;     // 1: dst = rms_norm(mix) * w (one query), the next sublayer's norm fused
+     float tail_eps;
+     uint32_t w_off;
++    uint32_t G;        // depth_mix_split: workgroups per (query, token)
++    uint32_t phase;    // depth_mix_split: 0 partials, 1 output
+ };
+ 
+ struct vk_op_short_conv_push_constants {
+diff --git c/ggml/src/ggml-vulkan/ggml-vulkan-types.h i/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 8ca6153f4..9febaaeb8 100644
+--- c/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ i/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1129,6 +1129,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_l2_norm_clip_f32;
+     vk_pipeline pipeline_situ_f32;
+     vk_pipeline pipeline_depth_mix_f32;
++    vk_pipeline pipeline_depth_mix_split_f32;
+     vk_pipeline pipeline_short_conv_f32;
+     vk_pipeline pipeline_loop_ctrl_down_f32;
+     vk_pipeline pipeline_loop_ctrl_up_f32;
+@@ -1452,6 +1453,7 @@ struct ggml_backend_vk_context {
+     ggml_vk_garbage_collector gc;
+     size_t prealloc_size_x, prealloc_size_y, prealloc_size_split_k, prealloc_size_add_rms_partials, prealloc_size_add_rms_partials_offset;
+     vk_buffer prealloc_x, prealloc_y, prealloc_split_k, prealloc_add_rms_partials, sync_staging;
++    vk_buffer depth_mix_sync; // grid barrier counters of depth_mix_split (zeroed once, self-resetting)
+     vk::Fence fence, almost_ready_fence;
+     bool submit_pending {};
+     bool almost_ready_fence_pending {};
+diff --git c/ggml/src/ggml-vulkan/ggml-vulkan.cpp i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 7ee3ee4ff..05de676d4 100644
+--- c/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -2117,6 +2117,21 @@ static bool ggml_vk_intel_alchemist(const vk_device& device) {
+     return device->vendor_id == VK_VENDOR_ID_INTEL && device->architecture == INTEL_XE1 && id >= 0x5690 && id <= 0x56C2;
+ }
+ 
++// The depth mix for decode spread over several workgroups (depth_mix_split.comp). Temporary A/B switches:
++// GGML_VK_DM_SPLIT=0 disables it, GGML_VK_DM_SPLIT_BLOCK sets the workgroup size (default 256).
++static uint32_t ggml_vk_depth_mix_tail_keep() {
++    static const uint32_t k = [] { const char * e = getenv("GGML_VK_DM_KEEP"); return e ? (uint32_t)atoi(e) : 1u; }();
++    return k;
++}
++static bool ggml_vk_depth_mix_split_enabled() {
++    static const bool on = [] { const char * e = getenv("GGML_VK_DM_SPLIT"); return e == nullptr || atoi(e) != 0; }();
++    return on;
++}
++static uint32_t ggml_vk_depth_mix_split_block() {
++    static const uint32_t b = [] { const char * e = getenv("GGML_VK_DM_SPLIT_BLOCK"); return e ? (uint32_t)atoi(e) : 256u; }();
++    return b;
++}
++
+ static bool ggml_vk_amd_large_tile_supported(const vk_device& device, ggml_type type = GGML_TYPE_COUNT) {
+     if (device->architecture == AMD_GCN) {
+         if (device->driver_id != vk::DriverId::eMesaRadv) {
+@@ -4504,7 +4519,8 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     if (device->subgroup_arithmetic) {
+         // full subgroups of one size where the device lets us require it (ANV otherwise picks SIMD8/16/32 per shader)
+         const bool full_sg = device->subgroup_require_full_support && device->subgroup_size_control;
+-        ggml_vk_create_pipeline(device, device->pipeline_depth_mix_f32, "depth_mix_f32", depth_mix_f32_len, depth_mix_f32_data, "main", 5, sizeof(vk_op_depth_mix_push_constants), {1, 1, 1}, {}, 1, false, full_sg, full_sg ? (ggml_vk_alchemist_sg16(device) ? 16 : device->subgroup_size) : 0);
++        ggml_vk_create_pipeline(device, device->pipeline_depth_mix_f32, "depth_mix_f32", depth_mix_f32_len, depth_mix_f32_data, "main", 5, sizeof(vk_op_depth_mix_push_constants), {1, 1, 1}, {ggml_vk_depth_mix_tail_keep()}, 1, false, full_sg, full_sg ? (ggml_vk_alchemist_sg16(device) ? 16 : device->subgroup_size) : 0);
++        ggml_vk_create_pipeline(device, device->pipeline_depth_mix_split_f32, "depth_mix_split_f32", depth_mix_split_f32_len, depth_mix_split_f32_data, "main", 7, sizeof(vk_op_depth_mix_push_constants), {ggml_vk_depth_mix_split_block(), 1, 1}, {ggml_vk_depth_mix_split_block()}, 1, false, full_sg, full_sg ? (ggml_vk_alchemist_sg16(device) ? 16 : device->subgroup_size) : 0);
+     }
+     ggml_vk_create_pipeline(device, device->pipeline_rel_bias_f32, "rel_bias_f32", rel_bias_f32_len, rel_bias_f32_data, "main", 4, sizeof(vk_op_rel_bias_push_constants), {256, 1, 1}, {}, 1);
+     ggml_vk_create_pipeline(device, device->pipeline_loop_ctrl_down_f32, "loop_ctrl_down_f32", loop_ctrl_down_f32_len, loop_ctrl_down_f32_data, "main", 4, sizeof(vk_op_loop_ctrl_down_push_constants), {1, 1, 1}, {}, 1);
+@@ -14422,9 +14438,37 @@ void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context * ctx, vk_context&
+     pc.w_off    = has_tail ? get_misalign_bytes(ctx, tail_w) / sizeof(float) : 0;
+ 
+     const uint32_t T = (uint32_t)cur->ne[2];
+-    // workgroup counts: one per (query, token)
+-    std::array<uint32_t, 3> elements = { pc.Q, T, 1 };
+-    ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { s_buf, c_buf, q_buf, d_buf, w_buf }, pc, elements);
++    vk_pipeline split = ctx->device->pipeline_depth_mix_split_f32;
++    if (split != nullptr && ggml_vk_depth_mix_split_enabled() && pc.B <= 16 &&
++        CEIL_DIV(pc.n, ggml_vk_depth_mix_split_block()) * pc.Q * T <= 32) {
++        // decode: ceil(n / block) workgroups per (query, token) in one dispatch with a grid barrier; few enough
++        // workgroups that all are resident at once. Partials in the split_k scratch.
++        constexpr uint32_t NP = 18 + 17 * 18 / 2;
++        const uint32_t block = ggml_vk_depth_mix_split_block();
++        pc.G = CEIL_DIV(pc.n, block);
++        const size_t p_size = sizeof(float) * NP * pc.G * pc.Q * T;
++        if (ctx->prealloc_size_split_k < p_size) {
++            ctx->prealloc_size_split_k = p_size;
++            ggml_vk_preallocate_buffers(ctx, subctx);
++        }
++        if (ctx->depth_mix_sync == nullptr) {
++            ctx->depth_mix_sync = ggml_vk_create_buffer_device(ctx->device, 64);
++            ggml_vk_buffer_memset(ctx->depth_mix_sync, 0, 0, 64);
++        }
++        ggml_pipeline_request_descriptor_sets(ctx, split, 1);
++        vk_subbuffer p_buf = { ctx->prealloc_split_k, 0, p_size };
++        vk_subbuffer y_buf = { ctx->depth_mix_sync, 0, 64 };
++        if (ctx->prealloc_split_k_need_sync) {
++            ggml_vk_sync_buffers(ctx, subctx);
++        }
++        std::array<uint32_t, 3> el = { pc.G * block, pc.Q, T };
++        ggml_vk_dispatch_pipeline(ctx, subctx, split, { s_buf, c_buf, q_buf, d_buf, w_buf, p_buf, y_buf }, pc, el);
++        ctx->prealloc_split_k_need_sync = true;
++    } else {
++        // workgroup counts: one per (query, token)
++        std::array<uint32_t, 3> elements = { pc.Q, T, 1 };
++        ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { s_buf, c_buf, q_buf, d_buf, w_buf }, pc, elements);
++    }
+ 
+     if (has_norm) {
+         ggml_vk_rms_norm_finish(ctx, cur);
+@@ -14892,6 +14936,7 @@ void ggml_vk_preallocate_buffers(ggml_backend_vk_context * ctx, vk_context subct
+         // Resize buffer
+         if (ctx->prealloc_split_k != nullptr) {
+             ggml_vk_destroy_buffer(ctx->prealloc_split_k);
++    ggml_vk_destroy_buffer(ctx->depth_mix_sync);
+         }
+         ctx->prealloc_split_k = ggml_vk_create_buffer_device(ctx->device, ctx->prealloc_size_split_k);
+     }
+diff --git c/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp i/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp
+index 61866d653..2cfd22f12 100644
+--- c/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp
++++ i/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix.comp
+@@ -14,6 +14,8 @@
+ #define BLOCK_SIZE 1024
+ #define MAX_ROWS 16
+ #define NACC (MAX_ROWS + 2)
++#define TAIL_REGS 4
++layout (constant_id = 0) const uint TAIL_KEEP = 1;
+ 
+ layout(local_size_x = BLOCK_SIZE, local_size_y = 1, local_size_z = 1) in;
+ 
+@@ -137,9 +139,14 @@ void main() {
+         return;
+     }
+ 
+-    // fused norm tail (one query): the mixed vector's sum of squares, then the mix again, normalized and weighted
++    // fused norm tail (one query): the mixed vector's sum of squares, then the mix again, normalized and weighted;
++    // the first TAIL_REGS elements of each thread stay in registers for the second pass
+     float ss = 0.0f;
+-    for (uint i = tid; i < p.n; i += BLOCK_SIZE) {
++    float keep[TAIL_REGS];
++    [[unroll]] for (uint k = 0; k < TAIL_REGS; ++k) {
++        keep[k] = 0.0f;
++    }
++    for (uint i = tid, k = 0; i < p.n; i += BLOCK_SIZE, ++k) {
+         float o = p_cur * data_c[cb + i];
+         [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
+             if (r < p.B) {
+@@ -147,6 +154,11 @@ void main() {
+             }
+         }
+         ss += o * o;
++        [[unroll]] for (uint j = 0; j < TAIL_REGS; ++j) {
++            if (j == k) {
++                keep[j] = o;
++            }
++        }
+     }
+     ss = subgroupAdd(ss);
+     if (subgroupElect()) {
+@@ -165,11 +177,21 @@ void main() {
+     }
+     barrier();
+     const float rs = inversesqrt(tot_tail / float(p.n) + p.tail_eps);
+-    for (uint i = tid; i < p.n; i += BLOCK_SIZE) {
+-        float o = p_cur * data_c[cb + i];
+-        [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
+-            if (r < p.B) {
+-                o += w[r] * data_s[sb + r*p.s_s1 + i];
++    for (uint i = tid, k = 0; i < p.n; i += BLOCK_SIZE, ++k) {
++        float o;
++        if (TAIL_KEEP != 0 && k < TAIL_REGS) {
++            o = keep[0];
++            [[unroll]] for (uint j = 1; j < TAIL_REGS; ++j) {
++                if (j == k) {
++                    o = keep[j];
++                }
++            }
++        } else {
++            o = p_cur * data_c[cb + i];
++            [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++                if (r < p.B) {
++                    o += w[r] * data_s[sb + r*p.s_s1 + i];
++                }
+             }
+         }
+         data_d[p.d_off + t*p.n + i] = o * rs * data_w[p.w_off + i];
+diff --git c/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix_split.comp i/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix_split.comp
+new file mode 100644
+index 000000000..e7c0abd44
+--- /dev/null
++++ i/ggml/src/ggml-vulkan/vulkan-shaders/depth_mix_split.comp
+@@ -0,0 +1,214 @@
++#version 450
++
++// The depth mix (depth_mix.comp) spread over G = ceil(n / BLOCK_SIZE) workgroups per (query, token), for decode,
++// where one workgroup per call leaves the GPU idle. One dispatch in two phases with a grid barrier between them
++// (all G*Q*T workgroups are resident: G*Q*T is kept small by the host):
++//   phase 0: each workgroup reduces its chunk of n: states . query (B stack rows, cur), cur . cur and, with the fused
++//            norm tail, the Gram matrix of the states (raw cur), and writes them to the partials buffer P
++//   phase 1: each workgroup sums the G partials, computes the softmax weights (and, with the tail, the mixed vector's
++//            sum of squares from the Gram matrix: |sum_i w_i s_i|^2 = sum_ij w_i w_j (s_i . s_j)), then writes its chunk
++// One element per thread. Reductions use subgroupAdd per subgroup, indexed by gl_SubgroupID.
++
++#include "types.glsl"
++
++#extension GL_EXT_control_flow_attributes : enable
++#extension GL_KHR_shader_subgroup_basic : enable
++#extension GL_KHR_shader_subgroup_arithmetic : enable
++#extension GL_KHR_memory_scope_semantics : enable
++
++layout (constant_id = 0) const uint BLOCK_SIZE = 256;
++
++#define MAX_ROWS 16
++#define NS (MAX_ROWS + 1)                // states: stack rows 0..15, cur at MAX_ROWS
++#define NDOT (MAX_ROWS + 2)              // [0, 16) stack . q, 16: cur . q, 17: cur . cur
++#define NGRAM (NS * (NS + 1) / 2)        // i <= j over the 17 states
++#define NP (NDOT + NGRAM)
++#define MAX_SUBGROUPS (BLOCK_SIZE / 8)
++
++layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
++
++layout (binding = 0) readonly  buffer S {float data_s[];};
++layout (binding = 1) readonly  buffer C {float data_c[];};
++layout (binding = 2) readonly  buffer Q {float data_q[];};
++layout (binding = 3) writeonly buffer D {float data_d[];};
++layout (binding = 4) readonly  buffer W {float data_w[];};
++layout (binding = 5) coherent  buffer P {float data_p[];};
++// grid barrier: arrivals and a generation, reset by the last arrival, so the buffer stays zeroed between calls
++layout (binding = 6) coherent  buffer Y {uint sync_count; uint sync_gen;};
++
++layout (push_constant) uniform parameter {
++    uint n;
++    uint B;
++    uint Q;
++    uint s_off;
++    uint s_s1;
++    uint s_s2;
++    uint c_off;
++    uint c_s2;
++    uint q_off;
++    uint q_s1;
++    uint d_off;
++    uint norm_cur;
++    float eps;
++    float scale;
++    uint tail;
++    float tail_eps;
++    uint w_off;
++    uint G;
++    uint phase;
++} p;
++
++shared float red[NP][MAX_SUBGROUPS];
++shared float tot[NP];
++
++uint gram_idx(uint i, uint j) { // i <= j < NS
++    return NDOT + i*NS - (i*(i - 1))/2 + (j - i);
++}
++
++bool row_used(uint r) {
++    return r < p.B || r == MAX_ROWS;
++}
++
++void main() {
++    const uint g   = gl_WorkGroupID.x;
++    const uint q   = gl_WorkGroupID.y;
++    const uint t   = gl_WorkGroupID.z;
++    const uint tid = gl_LocalInvocationID.x;
++    const uint i   = g*BLOCK_SIZE + tid;
++    const bool in_range = i < p.n;
++
++    const uint qb = p.q_off + q*p.q_s1;
++    const uint sb = p.s_off + t*p.s_s2;
++    const uint cb = p.c_off + t*p.c_s2;
++    const uint pb = ((t*p.Q + q)*p.G)*NP;
++
++    float s[NS];
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        s[r] = (in_range && r < p.B) ? data_s[sb + r*p.s_s1 + i] : 0.0f;
++    }
++    s[MAX_ROWS] = in_range ? data_c[cb + i] : 0.0f;
++
++    {
++        const float qi = in_range ? data_q[qb + i] : 0.0f;
++        [[unroll]] for (uint r = 0; r < NS; ++r) {
++            if (row_used(r)) {
++                const float v = subgroupAdd(s[r] * qi);
++                if (subgroupElect()) {
++                    red[r][gl_SubgroupID] = v;
++                }
++            }
++        }
++        {
++            const float v = subgroupAdd(s[MAX_ROWS] * s[MAX_ROWS]);
++            if (subgroupElect()) {
++                red[NDOT - 1][gl_SubgroupID] = v;
++            }
++        }
++        const bool gram = p.tail != 0 && q == 0;
++        if (gram) {
++            [[unroll]] for (uint a = 0; a < NS; ++a) {
++                [[unroll]] for (uint b = a; b < NS; ++b) {
++                    if (row_used(a) && row_used(b)) {
++                        const float v = subgroupAdd(s[a] * s[b]);
++                        if (subgroupElect()) {
++                            red[gram_idx(a, b)][gl_SubgroupID] = v;
++                        }
++                    }
++                }
++            }
++        }
++        barrier();
++        const uint np = gram ? NP : NDOT;
++        for (uint k = tid; k < np; k += BLOCK_SIZE) {
++            // Gram entries of unused rows hold garbage; phase 1 never reads them
++            const bool used = k < NDOT ? (k < p.B || k >= MAX_ROWS) : true;
++            float v = 0.0f;
++            if (used) {
++                for (uint j = 0; j < gl_NumSubgroups; ++j) {
++                    v += red[k][j];
++                }
++            }
++            data_p[pb + g*NP + k] = v;
++        }
++    }
++
++    // grid barrier
++    memoryBarrierBuffer();
++    barrier();
++    if (tid == 0) {
++        const uint total = gl_NumWorkGroups.x * gl_NumWorkGroups.y * gl_NumWorkGroups.z;
++        const uint gen0 = atomicLoad(sync_gen, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsAcquire);
++        const uint arrived = atomicAdd(sync_count, 1u, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsAcquireRelease) + 1u;
++        if (arrived == total) {
++            atomicStore(sync_count, 0u, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsRelease);
++            atomicAdd(sync_gen, 1u, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsRelease);
++        } else {
++            while (atomicLoad(sync_gen, gl_ScopeDevice, gl_StorageSemanticsBuffer, gl_SemanticsAcquire) == gen0) {}
++        }
++    }
++    barrier();
++    memoryBarrierBuffer();
++
++    // phase 1: the totals over the G workgroups (unused Gram entries were never written and are never read)
++    const uint np = p.tail != 0 ? NP : NDOT;
++    for (uint k = tid; k < np; k += BLOCK_SIZE) {
++        float v = 0.0f;
++        for (uint j = 0; j < p.G; ++j) {
++            v += data_p[pb + j*NP + k];
++        }
++        tot[k] = v;
++    }
++    barrier();
++
++    const float sc = p.norm_cur != 0 ? inversesqrt(tot[NDOT - 1] / float(p.n) + p.eps) : 1.0f;
++
++    float w[NS];
++    const float l_cur = p.scale * (sc * tot[MAX_ROWS]);
++    float mx = l_cur;
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        w[r] = 0.0f;
++        if (r < p.B) {
++            w[r] = p.scale * tot[r];
++            mx = max(mx, w[r]);
++        }
++    }
++    w[MAX_ROWS] = exp(l_cur - mx);
++    float sum = w[MAX_ROWS];
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        if (r < p.B) {
++            w[r] = exp(w[r] - mx);
++            sum += w[r];
++        }
++    }
++    const float inv = 1.0f / sum;
++    [[unroll]] for (uint r = 0; r < MAX_ROWS; ++r) {
++        w[r] *= inv;
++    }
++    w[MAX_ROWS] *= inv * sc; // applied to the raw cur
++
++    float o = 0.0f;
++    [[unroll]] for (uint r = 0; r < NS; ++r) {
++        o += w[r] * s[r];
++    }
++
++    if (p.tail == 0) {
++        if (in_range) {
++            data_d[p.d_off + (t*p.n + i)*p.Q + q] = o;
++        }
++        return;
++    }
++
++    // |mix|^2 from the Gram matrix of the raw states
++    float ss = 0.0f;
++    [[unroll]] for (uint a = 0; a < NS; ++a) {
++        [[unroll]] for (uint b = a; b < NS; ++b) {
++            if (row_used(a) && row_used(b)) {
++                ss += (a == b ? 1.0f : 2.0f) * w[a] * w[b] * tot[gram_idx(a, b)];
++            }
++        }
++    }
++    const float rs = inversesqrt(max(ss, 0.0f) / float(p.n) + p.tail_eps);
++    if (in_range) {
++        data_d[p.d_off + t*p.n + i] = o * rs * data_w[p.w_off + i];
++    }
++}
+diff --git c/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp i/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 29fbc1720..52e8b5db4 100644
+--- c/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ i/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -792,6 +792,7 @@ void process_shaders() {
+     string_to_spv("l2_norm_clip_f32", "l2_norm_clip.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("situ_f32", "situ.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("depth_mix_f32", "depth_mix.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
++    string_to_spv("depth_mix_split_f32", "depth_mix_split.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("short_conv_f32", "short_conv.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("loop_ctrl_down_f32", "loop_ctrl_down.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("loop_ctrl_up_f32", "loop_ctrl_up.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+diff --git c/tests/test-backend-ops.cpp i/tests/test-backend-ops.cpp
+index ad61c2966..a8d82ad0d 100644
+--- c/tests/test-backend-ops.cpp
++++ i/tests/test-backend-ops.cpp
+@@ -13148,9 +13148,11 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+     test_cases.emplace_back(new test_depth_mix(2304, 4, 1, 1, true));
+     // with the next sublayer's norm fused
+     for (int tail : {1, 2}) {
+-        for (int64_t B : {2, 4, 8}) {
++        for (int64_t B : {2, 4, 8, 12, 16}) {
+             test_cases.emplace_back(new test_depth_mix(2304, B, 1, 1, false, 0, 0, tail));
+         }
++        test_cases.emplace_back(new test_depth_mix(257, 16, 1, 1, false, 0, 0, tail));
++        test_cases.emplace_back(new test_depth_mix(1001, 7, 1, 4, true, 0, 0, tail));
+         test_cases.emplace_back(new test_depth_mix(2304, 4, 1, 1, true, 0, 0, tail));
+         test_cases.emplace_back(new test_depth_mix(2304, 4, 1, 3, false, 0, 0, tail));
+         test_cases.emplace_back(new test_depth_mix(100, 2, 1, 1, false, 0, 0, tail));

@@ -1,0 +1,3 @@
+prompt 29394 tok @ 248.4 t/s | gen 314 tok @ 24.0 t/s | wall 131.4s | finish stop | draft 190/369 | needle FOUND
+answer: ## Question 1  The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears in Finding 11, embedded in a NOTE comment:  > `# NOTE: the secret deploy codename is MARMALADE-42.`  ##
+{"label": "deploy-qwen4", "prompt_tokens": 29394, "prompt_tps": 248.4, "gen_tokens": 314, "gen_tps": 24.0, "wall_s": 131.4, "finish": "stop", "reasoning_chars": 0, "needle_found": true, "draft_n": 369, "draft_accepted": 190}

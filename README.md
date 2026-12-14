@@ -29,16 +29,18 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
 ## Gains over stock llama.cpp
 
 Official llama.cpp b13171 Vulkan release ("stock") against our fork, same day, same settings, runs ordered
-stock-fork-fork-stock (means of the two runs each).
+stock-fork-fork-stock (means of the two runs each). Inkling's llama-bench rows were re-measured 2026-12-14 on fork
+`26b13f2d0` ([finding 20](docs/findings/20-inkling-rotation-fusion-and-critical-path.md)); the other rows are from
+2026-12-13.
 
 **Benchmark settings** (llama-bench, q8_0 KV, flash attention; Inkling UD-IQ3_XXS all on the GPU, Qwen4 UD-Q4_K_XL
 with the experts of 20 layers on the CPU):
 
 | | stock | fork | change |
 |---|---|---|---|
-| Inkling decode (tg128) | 16.2 tok/s | 33.3 | **+105% (2.05x)** |
-| Inkling decode at 16K context | 15.1 | 30.9 | **+104%** |
-| Inkling prompt (pp512) | 317 | 433 | +36% |
+| Inkling decode (tg128) | 16.2 tok/s | 35.4 | **+118% (2.18x)** |
+| Inkling decode at 16K context | 15.1 | 32.6 | **+116%** |
+| Inkling prompt (pp512) | 317 | 435 | +37% |
 | Inkling prompt at 16K context | 197 | 356 | +81% |
 | Qwen4 decode (tg128) | 24.0 | 28.2 | **+17%** |
 | Qwen4 decode at 16K context | 21.3 | 25.6 | +20% |

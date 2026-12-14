@@ -1,0 +1,48 @@
+From 26b13f2d0f623a360238a4d38471a339c5e3d00c Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Mon, 14 Dec 2026 11:53:22 -0700
+Subject: [PATCH 3/3] vulkan: debug output for graph analysis
+ (GGML_VK_SYNC_LOGGER_SRCS, GGML_VK_DUMP_GRAPH)
+
+GGML_VK_SYNC_LOGGER_SRCS adds each node's address, shape and its sources' base
+tensors to the sync logger, so the barrier levels can be compared with the true
+dependency depth. GGML_VK_DUMP_GRAPH prints every node of each graph in order
+(after graph_optimize) with sources and types. Fork-only.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 2083896e4..0060b7890 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -15323,6 +15323,11 @@ bool ggml_vk_build_graph(ggml_backend_vk_context * ctx, ggml_cgraph * cgraph, in
+                 const int mode = ((const int32_t *) n->op_params)[2];
+                 std::cerr << " rope mode: " << mode;
+             }
++            if (getenv("GGML_VK_SYNC_LOGGER_SRCS")) { // node and source (base tensor) addresses, shape: scripts/vk_sync_levels.py
++                std::cerr << " @" << (const void *) n << " [" << n->ne[0] << "," << n->ne[1] << "," << n->ne[2] << "]";
++                for (int j = 0; j < GGML_MAX_SRC; ++j) if (n->src[j]) { const ggml_tensor * b = n->src[j]; while (b->view_src) b = b->view_src; std::cerr << " s" << j << "=" << (const void *) b << ":" << b->name; }
++                { const ggml_tensor * b = n; while (b->view_src) b = b->view_src; std::cerr << " base=" << (const void *) b; }
++            }
+             std::cerr << std::endl;
+         }
+     }
+@@ -17941,6 +17946,14 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+     VK_LOG_DEBUG("ggml_backend_vk_graph_compute(" << cgraph->n_nodes << " nodes)");
+     ggml_backend_vk_context * ctx = (ggml_backend_vk_context *)backend->context;
+ 
++    if (getenv("GGML_VK_DUMP_GRAPH")) { // debug: every node in order, with sources and types
++        for (int i = 0; i < cgraph->n_nodes; ++i) {
++            const ggml_tensor * n = cgraph->nodes[i];
++            std::cerr << "G " << i << " " << ggml_op_name(n->op) << " " << n->name << " [" << n->ne[0] << "," << n->ne[1] << "," << n->ne[2] << "] " << ggml_type_name(n->type);
++            for (int j = 0; j < GGML_MAX_SRC; ++j) if (n->src[j]) std::cerr << " s" << j << "=" << n->src[j]->name << "(" << ggml_op_name(n->src[j]->op) << "," << ggml_type_name(n->src[j]->type) << ")";
++            std::cerr << std::endl;
++        }
++    }
+     ctx->device->diag_cgraph = nullptr;
+     ctx->device->diag_prev_start = -1;
+     ctx->device->diag_prev_end = -1;
+-- 
+2.56.1
+

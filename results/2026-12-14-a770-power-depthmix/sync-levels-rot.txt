@@ -1,0 +1,2 @@
+rot fusion 0: graphs: 3; this one: 8006 nodes, 1500 barrier groups, true dependency depth 1106
+rot fusion 1: graphs: 3; this one: 8382 nodes, 1312 barrier groups, true dependency depth 962

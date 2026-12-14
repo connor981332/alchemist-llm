@@ -1,0 +1,4 @@
+window 20: graphs: 3; this one: 8006 nodes, 1500 barrier groups, true dependency depth 1106
+window 40: graphs: 3; this one: 7984 nodes, 1494 barrier groups, true dependency depth 1104
+window 80: graphs: 3; this one: 8008 nodes, 1436 barrier groups, true dependency depth 1104
+window 160: graphs: 3; this one: 8007 nodes, 1425 barrier groups, true dependency depth 1104
