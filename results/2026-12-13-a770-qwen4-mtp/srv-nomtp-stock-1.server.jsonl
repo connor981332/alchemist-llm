@@ -1,0 +1,3 @@
+{"label": "srv-nomtp-stock-1-gen", "prompt_tokens": 1752, "prompt_tps": 269.3, "gen_tokens": 753, "gen_tps": 19.9, "wall_s": 44.2, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "srv-nomtp-stock-1-gen", "prompt_tokens": 1752, "prompt_tps": 283.9, "gen_tokens": 753, "gen_tps": 20.2, "wall_s": 43.4, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "srv-nomtp-stock-1-gen", "prompt_tokens": 1752, "prompt_tps": 292.4, "gen_tokens": 753, "gen_tps": 20.3, "wall_s": 43.1, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": null, "draft_accepted": null}

@@ -1,0 +1,8 @@
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           pp512 |        433.03 ± 2.01 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         33.65 ± 0.09 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  pp512 @ d16384 |        355.89 ± 0.60 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  tg128 @ d16384 |         31.13 ± 0.05 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           pp512 |        433.17 ± 1.64 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         33.69 ± 0.07 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  pp512 @ d16384 |        355.05 ± 1.96 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |  tg128 @ d16384 |         31.16 ± 0.07 |

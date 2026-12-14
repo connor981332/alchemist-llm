@@ -1,0 +1,3 @@
+{"label": "srv-draft3-r1-gen", "prompt_tokens": 1752, "prompt_tps": 241.4, "gen_tokens": 665, "gen_tps": 26.8, "wall_s": 32.1, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 672, "draft_accepted": 441}
+{"label": "srv-draft3-r1-gen", "prompt_tokens": 1752, "prompt_tps": 254.5, "gen_tokens": 665, "gen_tps": 31.9, "wall_s": 27.7, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 669, "draft_accepted": 442}
+{"label": "srv-draft3-r1-gen", "prompt_tokens": 1752, "prompt_tps": 260.8, "gen_tokens": 665, "gen_tps": 29.1, "wall_s": 29.5, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 669, "draft_accepted": 442}

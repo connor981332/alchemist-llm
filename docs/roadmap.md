@@ -28,39 +28,43 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 
 ## Now (update this section at the end of every session)
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services run our
-  fork** (branch `alchemist`, rebased onto b13253, `fork-8ba597086` installed with `scripts/install-fork.sh`; rollback
-  in finding 11; the pre-rebase branch is kept locally as `alchemist-b13235-backup`).
+  fork** (branch `alchemist`, rebased onto b13259, `fork-07448a482` installed with `scripts/install-fork.sh`; rollback
+  in finding 11; the pre-rebase branches are kept locally as `alchemist-b13235-backup` and `alchemist-b13253-backup`).
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
-- **Distance from capacity (finding 17; update every session with `scripts/decode_ceiling.py`):**
+- **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
+  inputs in `results/2026-12-14-a770-ceiling/`):**
 
   | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 33.24 / 30.59 / 28.96 | 27 / 28 / 29% | 20 / 21 / 21% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 28.46 / 24.65 / 25.47 | 30 / 27 / 29% | 25 / 22 / 24% |
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 33.54 / 30.92 / 29.17 | 27 / 28 / 29% | 20 / 21 / 21% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 26.63 / 24.99 / 25.37 | 28 / 27 / 29% | 23 / 23 / 24% |
 
-  Inkling's token (30 ms): weight mat-vecs 16.0 ms at 186 GB/s average (7.3 ms at 408), ~1,480 other dispatches
-  ~14 ms for almost no bytes. Not near capacity: the upstream gate stays closed.
-- **Last session (2026-12-13, findings 17 and 18):** rebased onto b13253 (26429/26429 tests); the ceiling table above;
-  a 3-row flash-attention decode tile above 8K cells (Inkling's global call at 32K 695 -> 580 µs; tg +1.8% at 32K,
-  +0.5% at 16K); the dynamic-tap short conv fused (2,222 -> 1,982 dispatches, tg +1.6%, +1.4% at 16K). Kernel
-  benchmarks had been missing Inkling's attention bias (graph-op export stops at the first null source); new perf
-  cases fix that. Full suite 26435/26435.
-- **Waiting on the maintainer:** nothing. Upstream candidates collect in the backlog (nothing posted, by decision).
-  Noticed, not investigated: Inkling on the service still reasons with `reasoning_effort: none` (same on the previous
-  build, so not a regression of this session).
-- **Stock vs fork, same day (README "Gains over stock llama.cpp"):** Inkling decode 2.05x, services +57-75% generation
-  and +33-120% prompts; Qwen4 decode +17% in llama-bench, but **the Qwen4 service shows no generation gain** (stock
-  22.7-26.2 vs fork 22.5-23.1 tok/s; 28 of 41 blocks' experts on the CPU at 256K, MTP verifying 4-token batches).
-- **Next session:** first find out why the Qwen4 service doesn't gain (it's the maintainer's daily model); then the two
-  halves of the gap in finding 17. (1) Dispatch count: ~1,480 non-mat-vec dispatches per
-  Inkling token cost ~14 ms (the largest: RMS_NORM+MUL 1.65 ms, depth-mix RMS_NORM 1.63, short conv 1.42, SET_ROWS
-  0.70, MoE routing 0.67); more fusion of the per-layer small ops, or revisit the megakernel prototype (phase 5) with
-  these numbers. (2) MoE mat-vecs at 137-177 GB/s (NVFP4, IQ3_XXS, IQ2_S; 8.1 ms of Inkling's token vs 3.0 at 408 GB/s):
-  more rows/experts in flight per workgroup or a repacked layout; dense q8_0 at 249 GB/s (4.5 ms vs 2.7). (3) Long-
-  context attention: a decode kernel reading the cache contiguously (one workgroup for all 8 KV heads of a cell range:
-  the contiguous layout is ~30% faster at 32K) and a cheaper end reduction so the 3-row tile also wins below 8K.
-  Qwen4: q8_0 dense at 192 GB/s is 34% of its GPU time, RMS_NORM+MUL and MoE routing next.
+  Inkling's token (29.8 ms): weight mat-vecs 16.0 ms at 186 GB/s (7.3 ms at 408), 1,085 other dispatches 9.6 ms
+  (largest: depth mix 1.9 + 0.55, short conv 1.5, RMS_NORM+MUL 1.1, SET_ROWS 0.7, MoE routing 0.7), attention 1.8,
+  loop controllers 1.4. Qwen4 short is within its usual run-to-run spread (28.46 last session). Not near capacity: the
+  upstream gate stays closed.
+- **Last session (2026-12-13/14, finding 19):** rebased onto b13259 (26437 tests; after this session's commit 26467).
+  **Why the Qwen4 service didn't gain: GPU power management.** With 28 blocks' experts on the CPU the GPU idles while
+  the CPU works; i915/GuC lowers the clock (fork 1483 MHz vs stock 1933) and each restart pays a wake-up, which eats
+  the fork's faster kernels. Held awake (forcewake) at 2400 MHz the service generates 35.2-35.6 tok/s (fork) vs 33.3-33.8
+  (stock), against ~28 normally (~20%). A userspace keep-awake shader didn't help. MTP, small batches and service
+  settings are not the cause (draft-n-max 3 stays best). Inkling: depth mix + the next norm fused (+0.5% tg and pp);
+  sinking SIGMOID next to its MUL lost 1.5% (it ran concurrently: judge fusions by critical-path barriers, not dispatch
+  counts); the depth mix is latency-bound in one workgroup.
+- **Waiting on the maintainer:** whether to hold the GPU awake for Qwen4 (finding 19, "What it means"): a root helper
+  holding forcewake + a 2400 MHz floor only while a llama service generates (~+37 W while held), or tied to the
+  service's lifetime (+37 W whenever Qwen4 is up), or neither. Untested cheaper knobs: `slpc_ignore_eff_freq=1`,
+  `slpc_power_profile`. Noticed, not investigated: Inkling on the service still reasons with `reasoning_effort: none`.
+- **Next session:** (1) the power-management decision above, then measure the chosen option on the service (and the
+  untested SLPC knobs: each needs one root command from the maintainer). (2) Inkling's depth mix over several
+  workgroups (2.5 ms of the token in one workgroup per call; bigger workgroups were always faster), then the other
+  ops on the critical path (short conv, the Q/K/V norm -> rotation -> SET_ROWS chains: one barrier level each).
+  (3) MoE mat-vecs at 136-176 GB/s (NVFP4, IQ3_XXS, IQ2_S; 8.1 ms of Inkling's token vs 3.0 at 408 GB/s): more rows /
+  experts in flight per workgroup or a repacked layout; dense q8_0 at 248 GB/s. (4) Long-context attention (a decode
+  kernel reading the interleaved KV cache contiguously; a cheaper end reduction so the 3-row tile also wins below 8K).
+  Open small leads: Qwen4's `hc_*_down_inject` mat-vec takes 3-4x its isolated time in the model; the fork's
+  RMS_NORM+MUL is slower than stock's for 4 rows (MTP verification).
 
 ## Phases
 
@@ -100,7 +104,10 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [~] Op fusion for decode (findings 04, 12, 13, 14). Done: add+RMS-norm partials on Alchemist (+3.2% Inkling);
       Inkling row clip, SITU, depth mix, short conv (+15.8%); barrier placement checked (true dependencies, nothing
       to gain from reordering); loop controller, rel bias, MUL_MAT_ID → MUL for NVFP4 (+9.5%); dynamic-tap short conv
-      (+1.6%, finding 18). Left: ~1,480 small dispatches per Inkling token (~14 ms, finding 17).
+      (+1.6%, finding 18); depth mix + next norm (+0.5%, finding 19). Left: 1,085 small dispatches per Inkling token
+      (~9.6 ms); the depth mix is latency-bound in one workgroup; judge by critical-path barriers (finding 19).
+- [~] GPU power management with CPU experts (finding 19): i915/GuC clock-down and wake-ups cost the Qwen4 service ~20%
+      and all of the fork's gain; holding forcewake + a 2400 MHz floor recovers it (+37 W while held). Decision open.
 - [x] SIMD16 for small reduction shaders on Alchemist (finding 14): rms_norm (+14.7% Inkling decode, +13.6% prompts,
       +7% Qwen4 decode), depth mix, topk_moe. Rest checked in finding 15: nothing large left (scalar FA already avoids
       subgroup ops on Intel).
@@ -170,6 +177,9 @@ post only with their OK.
   fusion** (finding 18), with perf/eval cases for Inkling's biased attention in the KV-cache layout. Patches in
   `results/2026-12-13-a770-fa-longctx/fork-patches/`. The short-conv one is a port of CUDA #33060 and vendor-neutral;
   the tile is gated on Alchemist.
+- **Vulkan: Inkling 2 depth mix with the next sublayer's norm fused** (finding 19): one dispatch for depth mix +
+  `RMS_NORM -> MUL(weight)`, with DEPTH_MIX test cases for the tail and q8_0 mat-mul cases for n = 1-4. Patch in
+  `results/2026-12-14-a770-inkling-fusions/fork-patches/`. Vendor-neutral; CUDA doesn't have this tail yet.
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:

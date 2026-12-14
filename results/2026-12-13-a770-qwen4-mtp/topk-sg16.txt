@@ -1,0 +1,66 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+SCHED_TIMING evals 32: per eval total 25314 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 1034 us, compute 3757 us | CPU: 21.0 splits, copy/wait 14425 us, compute 6097 us
+SCHED_TIMING evals 64: per eval total 22939 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 171 us, compute 2921 us | CPU: 21.0 splits, copy/wait 13941 us, compute 5905 us
+SCHED_TIMING evals 96: per eval total 23159 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 170 us, compute 3179 us | CPU: 21.0 splits, copy/wait 13954 us, compute 5855 us
+SPLIT 0 CPU nodes 4 inputs 0 wait 0 comp 28
+SPLIT 1 Vulkan0 nodes 104 inputs 5 wait 5 comp 129
+SPLIT 2 CPU nodes 4 inputs 2 wait 579 comp 320
+SPLIT 3 Vulkan0 nodes 180 inputs 2 wait 11 comp 140
+SPLIT 4 CPU nodes 4 inputs 2 wait 854 comp 302
+SPLIT 5 Vulkan0 nodes 127 inputs 1 wait 9 comp 87
+SPLIT 6 CPU nodes 4 inputs 2 wait 646 comp 252
+SPLIT 7 Vulkan0 nodes 146 inputs 12 wait 11 comp 114
+SPLIT 8 CPU nodes 4 inputs 2 wait 831 comp 272
+SPLIT 9 Vulkan0 nodes 127 inputs 1 wait 8 comp 85
+SPLIT 10 CPU nodes 4 inputs 2 wait 649 comp 247
+SPLIT 11 Vulkan0 nodes 127 inputs 1 wait 9 comp 100
+SPLIT 12 CPU nodes 4 inputs 2 wait 644 comp 250
+SPLIT 13 Vulkan0 nodes 127 inputs 1 wait 9 comp 94
+SPLIT 14 CPU nodes 4 inputs 2 wait 643 comp 250
+SPLIT 15 Vulkan0 nodes 145 inputs 1 wait 9 comp 120
+SPLIT 16 CPU nodes 4 inputs 2 wait 830 comp 249
+SPLIT 17 Vulkan0 nodes 127 inputs 1 wait 9 comp 101
+SPLIT 18 CPU nodes 4 inputs 2 wait 644 comp 255
+SPLIT 19 Vulkan0 nodes 127 inputs 1 wait 8 comp 98
+SPLIT 20 CPU nodes 4 inputs 2 wait 647 comp 250
+SPLIT 21 Vulkan0 nodes 127 inputs 1 wait 8 comp 96
+SPLIT 22 CPU nodes 4 inputs 2 wait 643 comp 252
+SPLIT 23 Vulkan0 nodes 145 inputs 1 wait 8 comp 104
+SPLIT 24 CPU nodes 4 inputs 2 wait 826 comp 289
+SPLIT 25 Vulkan0 nodes 127 inputs 1 wait 8 comp 82
+SPLIT 26 CPU nodes 4 inputs 2 wait 647 comp 361
+SPLIT 27 Vulkan0 nodes 127 inputs 1 wait 10 comp 115
+SPLIT 28 CPU nodes 4 inputs 2 wait 640 comp 298
+SPLIT 29 Vulkan0 nodes 127 inputs 1 wait 8 comp 86
+SPLIT 30 CPU nodes 4 inputs 2 wait 636 comp 297
+SPLIT 31 Vulkan0 nodes 145 inputs 1 wait 8 comp 106
+SPLIT 32 CPU nodes 4 inputs 2 wait 822 comp 340
+SPLIT 33 Vulkan0 nodes 127 inputs 1 wait 8 comp 81
+SPLIT 34 CPU nodes 4 inputs 2 wait 644 comp 309
+SPLIT 35 Vulkan0 nodes 127 inputs 1 wait 7 comp 80
+SPLIT 36 CPU nodes 4 inputs 2 wait 640 comp 305
+SPLIT 37 Vulkan0 nodes 127 inputs 1 wait 7 comp 77
+SPLIT 38 CPU nodes 4 inputs 2 wait 636 comp 265
+SPLIT 39 Vulkan0 nodes 145 inputs 1 wait 9 comp 97
+SPLIT 40 CPU nodes 4 inputs 2 wait 823 comp 264
+SPLIT 41 Vulkan0 nodes 2764 inputs 2 wait 7 comp 1209
+SCHED_TIMING evals 128: per eval total 22441 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 167 us, compute 3021 us | CPU: 21.0 splits, copy/wait 13952 us, compute 5296 us
+SCHED_TIMING evals 160: per eval total 24579 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 166 us, compute 2977 us | CPU: 21.0 splits, copy/wait 15954 us, compute 5480 us
+SCHED_TIMING evals 192: per eval total 22689 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 166 us, compute 3051 us | CPU: 21.0 splits, copy/wait 13935 us, compute 5536 us
+SCHED_TIMING evals 224: per eval total 23277 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 170 us, compute 3216 us | CPU: 21.0 splits, copy/wait 13965 us, compute 5925 us
+SCHED_TIMING evals 256: per eval total 22695 us (until last submit) | Vulkan0: 21.0 splits, copy/wait 167 us, compute 3018 us | CPU: 21.0 splits, copy/wait 13937 us, compute 5572 us
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         28.82 ± 0.24 |
+SCHED_TIMING evals 288: per eval total 37701 us (until last submit) | Vulkan0: 28.8 splits, copy/wait 1104 us, compute 3754 us | CPU: 28.8 splits, copy/wait 23388 us, compute 9453 us
+SCHED_TIMING evals 320: per eval total 46284 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 236 us, compute 3441 us | CPU: 29.0 splits, copy/wait 33287 us, compute 9317 us
+SCHED_TIMING evals 352: per eval total 32341 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 237 us, compute 3226 us | CPU: 29.0 splits, copy/wait 21265 us, compute 7611 us
+SCHED_TIMING evals 384: per eval total 44693 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 235 us, compute 3274 us | CPU: 29.0 splits, copy/wait 33129 us, compute 8054 us
+SCHED_TIMING evals 416: per eval total 34465 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 234 us, compute 3225 us | CPU: 29.0 splits, copy/wait 22187 us, compute 8817 us
+SCHED_TIMING evals 448: per eval total 44843 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 234 us, compute 3172 us | CPU: 29.0 splits, copy/wait 32871 us, compute 8564 us
+SCHED_TIMING evals 480: per eval total 32340 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 230 us, compute 3059 us | CPU: 29.0 splits, copy/wait 21618 us, compute 7432 us
+SCHED_TIMING evals 512: per eval total 39519 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 232 us, compute 3084 us | CPU: 29.0 splits, copy/wait 27759 us, compute 8443 us
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |           tg128 |         21.45 ± 0.72 |
+
+build: 406405147 (13280)

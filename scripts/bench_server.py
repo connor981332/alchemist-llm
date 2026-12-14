@@ -22,6 +22,8 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=500)
     ap.add_argument("--effort", default=None,
                     help="reasoning_effort to send (Qwen4: off/low/high; Inkling: none/low/medium/high)")
+    ap.add_argument("--temperature", type=float, default=None, help="sampling temperature (0 = greedy; default: server's)")
+    ap.add_argument("--seed", type=int, default=None, help="sampling seed")
     ap.add_argument("--label", default="", help="free-form label stored in the JSON output")
     ap.add_argument("--json", action="store_true", help="also print one JSON result line")
     a = ap.parse_args()
@@ -40,6 +42,10 @@ def main():
             "cache_prompt": False}
     if a.effort:
         body["reasoning_effort"] = a.effort
+    if a.temperature is not None:
+        body["temperature"] = a.temperature
+    if a.seed is not None:
+        body["seed"] = a.seed
     headers = {"Content-Type": "application/json"}
     if a.key_file:
         # llama-server key files may hold several keys, one per line, with # comments: use the first key
@@ -61,9 +67,11 @@ def main():
         "wall_s": round(wall, 1), "finish": d["choices"][0].get("finish_reason"),
         "reasoning_chars": len(msg.get("reasoning_content") or ""),
         "needle_found": (NEEDLE in answer) if a.needle else None,
+        "draft_n": t.get("draft_n"), "draft_accepted": t.get("draft_n_accepted"),
     }
     print(f"prompt {res['prompt_tokens']} tok @ {res['prompt_tps']} t/s | gen {res['gen_tokens']} tok @ "
           f"{res['gen_tps']} t/s | wall {res['wall_s']}s | finish {res['finish']}"
+          + (f" | draft {res['draft_accepted']}/{res['draft_n']}" if res['draft_n'] else "")
           + (f" | needle {'FOUND' if res['needle_found'] else 'MISSING'}" if a.needle else ""))
     print("answer:", answer[:200].replace("\n", " "))
     if a.json:

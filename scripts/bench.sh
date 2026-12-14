@@ -12,8 +12,11 @@
 #   -a "ARGS"       llama-bench model options (default: "-ngl 99 -fa 1")
 #   -r N            llama-bench repetitions (default 2)
 #   --server "ARGS" also start llama-server from BINDIR with these args and run scripts/bench_server.py
-#   --runs LIST     server prompts: short (~9K tok), deep (~60K tok, needle); default "short,deep"
+#   --runs LIST     server prompts: short (~9K tok), deep (~60K tok, needle), gen (~2K tok prompt,
+#                   800 generated: for generation speed); default "short,deep"
 #   --effort E      reasoning_effort for server runs (Qwen4: off; Inkling: none)
+#   --bs-args "..." extra scripts/bench_server.py options, e.g. "--temperature 0 --max-tokens 1000"
+#   --repeat N      run each server prompt N times against the same server (default 1)
 #   --corpus FILE   prompt text for server runs (default: llama.cpp src/ of the fork checkout, sorted)
 #   --port N        port for the temporary server (default 8090)
 #   --no-llama-bench  only the server runs
@@ -25,7 +28,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd); repo=$(dirname "$here")
 model=""; label=""; bindir="prebuilt"; session=""; bargs="-ngl 99 -fa 1"; reps=2
-server=""; runs="short,deep"; effort=""; corpus=""; port=8090; do_lb=1; force=0; extra=()
+server=""; runs="short,deep"; effort=""; bsargs=""; repeat=1; corpus=""; port=8090; do_lb=1; force=0; extra=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -m) model="$2"; shift ;;
@@ -37,12 +40,14 @@ while [ $# -gt 0 ]; do
     --server) server="$2"; shift ;;
     --runs) runs="$2"; shift ;;
     --effort) effort="$2"; shift ;;
+    --bs-args) bsargs="$2"; shift ;;
+    --repeat) repeat="$2"; shift ;;
     --corpus) corpus="$2"; shift ;;
     --port) port="$2"; shift ;;
     --no-llama-bench) do_lb=0 ;;
     --force) force=1 ;;
     --) shift; extra=("$@"); break ;;
-    -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
   shift
@@ -118,7 +123,7 @@ if [ -n "$server" ]; then
   done
   f="$out/$label.server.txt"; j="$out/$label.server.jsonl"
   { header "${scmd[*]}"; echo "# corpus:    $corpus_desc (sha256 $(sha256sum "$corpus" | cut -c1-16))"
-    echo "# effort:    ${effort:-not sent}"; } | scrub > "$f"
+    echo "# effort:    ${effort:-not sent}"; echo "# bench_server args: ${bsargs:-none}; repeat $repeat"; } | scrub > "$f"
   if ! curl -sf "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
     { echo "# llama-server did not become healthy; log tail:"; tail -30 "$tmp/server.log"; } | scrub | tee -a "$f" >&2
     scrub < "$tmp/server.log" > "$out/$label.server.log"
@@ -131,12 +136,16 @@ if [ -n "$server" ]; then
     case "$r" in
       short) ra=(--chars 30000) ;;
       deep) ra=(--chars 200000 --needle) ;;
+      gen) ra=(--chars 6000 --max-tokens 800) ;;
       *) echo "unknown run: $r" >&2; continue ;;
     esac
+    for i in $(seq "$repeat"); do
     echo "== $r" | tee -a "$f"
+    # shellcheck disable=SC2086
     python3 "$here/bench_server.py" --url "http://127.0.0.1:$port" --file "$corpus" "${ra[@]}" \
-      ${effort:+--effort "$effort"} --label "$label-$r" --json > "$tmp/r.txt" || echo "bench_server FAILED" >> "$tmp/r.txt"
+      ${effort:+--effort "$effort"} $bsargs --label "$label-$r" --json > "$tmp/r.txt" || echo "bench_server FAILED" >> "$tmp/r.txt"
     grep -v '^{' "$tmp/r.txt" | tee -a "$f"; grep '^{' "$tmp/r.txt" >> "$j" || true
+    done
   done
   kill "$spid" 2>/dev/null; wait "$spid" 2>/dev/null || true; spid=""
   scrub < "$tmp/server.log" > "$out/$label.server.log"

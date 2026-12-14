@@ -1,0 +1,4 @@
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |            tg64 |         24.20 ± 0.16 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |            tg64 |         20.69 ± 0.60 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |            tg64 |         24.08 ± 0.20 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |            tg64 |         20.81 ± 0.74 |

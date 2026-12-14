@@ -1,0 +1,19 @@
+# label:     srv-draft2-r5
+# date:      2026-12-14T09:12Z
+# llama.cpp: 1.1.1-dev (build 13280, commit 406405147)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+# command:   llama-server -m $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8090 --ctx-size 262144 --fit on --fit-target 1024 --flash-attn on --batch-size 2048 --ubatch-size 1024 --threads 8 --parallel 1 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2
+# env:       
+# corpus:    llama.cpp src/*.{cpp,h} at 406405147, sorted, concatenated (sha256 3ec69aa902f4e881)
+# effort:    off
+# bench_server args: --temperature 0; repeat 3
+# server build_info: b13280-406405147
+== gen
+prompt 1752 tok @ 238.9 t/s | gen 674 tok @ 26.3 t/s | wall 32.9s | finish stop | draft 406/536
+answer: # Code Explanation  This code implements two **adapter mechanisms** for the llama.cpp inference framework:  ## 1. Control Vectors (`llama_adapter_cvec`)  Control vectors are per-layer embedding vector
+== gen
+prompt 1752 tok @ 247.3 t/s | gen 674 tok @ 27.2 t/s | wall 31.8s | finish stop | draft 407/534
+answer: # Code Explanation  This code implements two **adapter mechanisms** for the llama.cpp inference framework:  ## 1. Control Vectors (`llama_adapter_cvec`)  Control vectors are per-layer embedding vector
+== gen
+prompt 1752 tok @ 260.7 t/s | gen 674 tok @ 26.2 t/s | wall 32.4s | finish stop | draft 407/534
+answer: # Code Explanation  This code implements two **adapter mechanisms** for the llama.cpp inference framework:  ## 1. Control Vectors (`llama_adapter_cvec`)  Control vectors are per-layer embedding vector

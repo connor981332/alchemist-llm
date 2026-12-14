@@ -1,0 +1,2 @@
+{"label": "srv-fw-mtp-stock-2-gen", "prompt_tokens": 1752, "prompt_tps": 257.9, "gen_tokens": 629, "gen_tps": 33.3, "wall_s": 25.6, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 663, "draft_accepted": 408}
+{"label": "srv-fw-mtp-stock-2-gen", "prompt_tokens": 1752, "prompt_tps": 265.3, "gen_tokens": 629, "gen_tps": 33.6, "wall_s": 25.3, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 660, "draft_accepted": 409}

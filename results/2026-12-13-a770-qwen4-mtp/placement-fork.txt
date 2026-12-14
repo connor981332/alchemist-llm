@@ -1,0 +1,2 @@
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |            tg64 |         20.39 ± 0.37 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 | blk\.(1[3-9]|[23][0-9]|40)\.ffn_.*_exps=CPU |            tg64 |         22.02 ± 3.07 |

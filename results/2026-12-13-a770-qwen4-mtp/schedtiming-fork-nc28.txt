@@ -1,0 +1,15 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+SCHED_TIMING evals 32: per eval total 34697 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 1073 us, compute 3841 us | CPU: 29.0 splits, copy/wait 21548 us, compute 8234 us
+SCHED_TIMING evals 64: per eval total 48554 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 233 us, compute 3162 us | CPU: 29.0 splits, copy/wait 35754 us, compute 9403 us
+SCHED_TIMING evals 96: per eval total 38132 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 230 us, compute 3102 us | CPU: 29.0 splits, copy/wait 26227 us, compute 8572 us
+SCHED_TIMING evals 128: per eval total 38026 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 229 us, compute 3125 us | CPU: 29.0 splits, copy/wait 26604 us, compute 8066 us
+SCHED_TIMING evals 160: per eval total 37909 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 230 us, compute 3175 us | CPU: 29.0 splits, copy/wait 25466 us, compute 9036 us
+SCHED_TIMING evals 192: per eval total 37700 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 230 us, compute 3142 us | CPU: 29.0 splits, copy/wait 26229 us, compute 8096 us
+SCHED_TIMING evals 224: per eval total 38432 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 233 us, compute 3222 us | CPU: 29.0 splits, copy/wait 26646 us, compute 8329 us
+SCHED_TIMING evals 256: per eval total 38838 us (until last submit) | Vulkan0: 29.0 splits, copy/wait 229 us, compute 3091 us | CPU: 29.0 splits, copy/wait 26955 us, compute 8561 us
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |           tg128 |         20.25 ± 0.03 |
+
+build: 406405147 (13280)
