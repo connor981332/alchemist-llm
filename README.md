@@ -9,22 +9,86 @@ driver and SYCL work focuses on newer Xe2/Xe3 GPUs. Our measurements say the A77
 mostly by **software**, not hardware. This project documents what works today and works on
 closing the gap.
 
-> Status: early. One machine (A770 16 GB), two models, one long session of measurements.
-> Results from other Alchemist cards are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+> Status: active. One machine (A770 16 GB), two models, 18 findings; our llama.cpp fork roughly doubles
+> decode speed on one of them (see below). Results from other Alchemist cards are very welcome — see
+> [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
 
 | Model | Setup | Context | Output | Prompt |
 |---|---|---|---|---|
-| Qwen4-35B-A3B (Unsloth UD-Q4_K_XL) | hybrid MoE offload (auto-fit), MTP x3, q8_0 KV | 256K | ~23-27 tok/s | ~200-285 tok/s |
-| Inkling 2 Mini (Unsloth UD-IQ4_XS) | **looped-layer-aware** expert offload, q8_0 KV, `-ub 2048` | 192K | ~11-13.5 tok/s | ~270-325 tok/s |
+| Qwen4-35B-A3B (Unsloth UD-Q4_K_XL) | hybrid MoE offload (auto-fit), MTP x3, q8_0 KV | 256K | ~23 tok/s | ~290 tok/s (9K) / ~200 (62K) |
+| Inkling 2 Mini (Unsloth UD-IQ4_XS) | **looped-layer-aware** expert offload, q8_0 KV, `-ub 2048` | 192K | ~19 tok/s (11K) / ~18 (81K) | ~375 tok/s (11K) / ~305 (81K) |
 
-Speeds are with our llama.cpp fork (branch `alchemist` of connor981332/llama.cpp, installed with
-[`scripts/install-fork.sh`](scripts/install-fork.sh)); prompt speeds for 9K-81K-token prompts. The official
-b13171 build gives ~170-255 (Qwen4) and ~140-290 tok/s (Inkling) on the same prompts (finding 11).
-
+Measured 2026-12-13 with each service's exact settings and our llama.cpp fork (branch `alchemist` of
+connor981332/llama.cpp, installed with [`scripts/install-fork.sh`](scripts/install-fork.sh)); `scripts/bench.sh
+--server`, two runs each ([`results/2026-12-13-a770-stock-vs-fork/`](results/2026-12-13-a770-stock-vs-fork/)).
 Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw numbers are in
 [`docs/findings/`](docs/findings/) and [`results/`](results/).
+
+## Gains over stock llama.cpp
+
+Official llama.cpp b13171 Vulkan release ("stock") against our fork, same day, same settings, runs ordered
+stock-fork-fork-stock (means of the two runs each).
+
+**Benchmark settings** (llama-bench, q8_0 KV, flash attention; Inkling UD-IQ3_XXS all on the GPU, Qwen4 UD-Q4_K_XL
+with the experts of 20 layers on the CPU):
+
+| | stock | fork | change |
+|---|---|---|---|
+| Inkling decode (tg128) | 16.2 tok/s | 33.3 | **+105% (2.05x)** |
+| Inkling decode at 16K context | 15.1 | 30.9 | **+104%** |
+| Inkling prompt (pp512) | 317 | 433 | +36% |
+| Inkling prompt at 16K context | 197 | 356 | +81% |
+| Qwen4 decode (tg128) | 24.0 | 28.2 | **+17%** |
+| Qwen4 decode at 16K context | 21.3 | 25.6 | +20% |
+| Qwen4 prompt (pp512; ±5-15% between runs) | ~278 | ~323 | ~+16% |
+| Qwen4 prompt at 16K context | 180 | 242 | +35% |
+
+**The services** (llama-server with the settings in the table above; prompts of llama.cpp source code):
+
+| | stock | fork | change |
+|---|---|---|---|
+| Inkling, 11K-token prompt: prompt / generation | 282 / 12.2 tok/s | 375 / 19.1 | +33% / **+57%** |
+| Inkling, 81K-token prompt: prompt / generation | 138 / 10.1 | 305 / 17.7 | **+120%** / **+75%** (10.5 -> 4.9 min) |
+| Qwen4, 9K-token prompt: prompt / generation | 257 / 24.4 | 291 / 23.0 | +13% / none |
+| Qwen4, 62K-token prompt: prompt / generation | 169 / 24.8 | 202 / 22.6 | +20% / none |
+
+Qwen4's service generation did not gain: at 256K context `--fit` puts the experts of 28 of its 41 blocks on the CPU
+(identical placement in both builds), so the CPU dominates its token time. MTP also verifies 4-token batches, a path
+the fork's one-token kernel work may not help (not measured yet). Stock's two runs spread widely (22.7-26.2), so the
+fork is equal or a few percent slower; the next session looks into it.
+
+### Where the gains came from
+**Configuration (no code changes)** decides what runs and how much context fits:
+
+| choice | effect | finding |
+|---|---|---|
+| Vulkan backend, not SYCL | Inkling decode 16.4 vs 6.5 tok/s, Qwen4 24.9 vs 15.7; SYCL's prompts crashed | [05](docs/findings/05-sycl-vs-vulkan.md) |
+| Qwen4: MTP speculative decoding, 3 drafts | server generation 20.9 -> 28.4 tok/s (+36%) | [01](docs/findings/01-qwen4-hybrid-moe-tuning.md) |
+| q8_0 KV cache | twice the context in the same VRAM, 5-8% slower | [02](docs/findings/02-context-and-kv-quantization.md) |
+| Inkling: experts of the looped layers stay on the GPU | 14.1 vs 10.5 tok/s with `--n-cpu-moe` | [03](docs/findings/03-inkling-looped-layer-offload.md) |
+| `-ub 2048` | Inkling prompts +8-14%; Qwen4 prompts +20-36% but generation -16% | [09](docs/findings/09-depth-batch-kernel-baseline.md), [10](docs/findings/10-ub-service-and-coopmat-decode.md) |
+
+**Code changes in the fork** account for all of the stock-vs-fork gains above. Each was measured on its own
+(one binary, a switch for the old behaviour, A-B-B-A runs, `test-backend-ops` first):
+
+| change | Inkling decode | Qwen4 decode | finding |
+|---|---|---|---|
+| scalar shader for f32 matmuls next to coopmat on Alchemist | +9.9% | = | [10](docs/findings/10-ub-service-and-coopmat-decode.md) |
+| XMX ("xe") flash attention for prompts on discrete Alchemist with a q8_0 cache | prompts +75% at 32K | prompts +47% at 32K | [11](docs/findings/11-xe-flash-attention-q8-and-int8-xmx.md) |
+| add+RMS-norm fusion enabled on Intel (it was a ggml bug) | +3.2% | = | [12](docs/findings/12-decode-add-rms-fusion-and-dispatch-cost.md) |
+| Inkling op fusions (row clip, SITU, depth mix, short conv; ports of upstream CUDA) | +15.8% | = | [13](docs/findings/13-inkling-decode-fusions-and-barriers.md) |
+| three more fusions; SIMD16 for norm shaders (ANV picked SIMD32, 3x slower) | +27.7% | +8% | [14](docs/findings/14-inkling-fusions-simd16-and-megakernel-measure.md) |
+| mat-vec kernels: lookup tables out of shared memory, NVFP4 word loads, workgroup sizes | +12.5% | +9.2% | [15](docs/findings/15-moe-matvec-occupancy-and-placement.md) |
+| flash-attention decode: a tile that spilled registers, more KV splits | +6.8% (+11.7% at 16K) | +3-6% | [16](docs/findings/16-flash-attention-decode-spills.md) |
+| long-context attention tile; dynamic-tap short conv fused | +1.6% (+1.8% more at 32K) | = | [18](docs/findings/18-fa-long-context-and-dynamic-short-conv.md) |
+
+Most of what was lost came from the driver and the code mismatching on Alchemist, not from weak hardware:
+subgroup sizes (ANV picks SIMD8/16/32 per shader unless told), register spills, shared-memory tables that capped
+occupancy, and thousands of small dependent dispatches per token. **There is still a lot of room:** decode runs at
+27-30% of the card's memory-bandwidth limit on both models ([finding 17](docs/findings/17-decode-ceiling.md)). None
+of the fork's patches are upstream yet; they collect in the roadmap's Upstream backlog.
 
 ## Key findings so far
 
@@ -106,7 +170,9 @@ results/                  raw benchmark output, one folder per session/machine
 ## Quick start (Linux, systemd)
 
 1. Install llama.cpp's official Vulkan build: `scripts/llama-update` (installs to `~/.local/opt/llama.cpp`,
-   wrappers in `~/.local/bin`).
+   wrappers in `~/.local/bin`). For the gains above, then build and install our fork:
+   `git clone -b alchemist https://github.com/connor981332/llama.cpp ~/Work/llama.cpp && scripts/install-fork.sh`
+   (points the same `current` link at the fork; running `llama-update` again switches back to the official build).
 2. Download a model (see the findings for which file and why).
 3. Copy a settings file and unit, edit `MODEL=`:
    ```bash

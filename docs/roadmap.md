@@ -49,7 +49,11 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Waiting on the maintainer:** nothing. Upstream candidates collect in the backlog (nothing posted, by decision).
   Noticed, not investigated: Inkling on the service still reasons with `reasoning_effort: none` (same on the previous
   build, so not a regression of this session).
-- **Next session:** the two halves of the gap in finding 17. (1) Dispatch count: ~1,480 non-mat-vec dispatches per
+- **Stock vs fork, same day (README "Gains over stock llama.cpp"):** Inkling decode 2.05x, services +57-75% generation
+  and +33-120% prompts; Qwen4 decode +17% in llama-bench, but **the Qwen4 service shows no generation gain** (stock
+  22.7-26.2 vs fork 22.5-23.1 tok/s; 28 of 41 blocks' experts on the CPU at 256K, MTP verifying 4-token batches).
+- **Next session:** first find out why the Qwen4 service doesn't gain (it's the maintainer's daily model); then the two
+  halves of the gap in finding 17. (1) Dispatch count: ~1,480 non-mat-vec dispatches per
   Inkling token cost ~14 ms (the largest: RMS_NORM+MUL 1.65 ms, depth-mix RMS_NORM 1.63, short conv 1.42, SET_ROWS
   0.70, MoE routing 0.67); more fusion of the per-layer small ops, or revisit the megakernel prototype (phase 5) with
   these numbers. (2) MoE mat-vecs at 137-177 GB/s (NVFP4, IQ3_XXS, IQ2_S; 8.1 ms of Inkling's token vs 3.0 at 408 GB/s):

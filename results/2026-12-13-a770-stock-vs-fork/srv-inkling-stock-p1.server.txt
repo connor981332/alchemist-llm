@@ -1,0 +1,15 @@
+# label:     srv-inkling-stock-p1
+# date:      2026-12-14T04:22Z
+# llama.cpp: 1.1.1-dev (build 13171, commit 88405c1af)  ($HOME/.local/opt/llama.cpp/b13171)
+# model:     $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf
+# command:   llama-server -m $HOME/.local/share/models/inkling-2-mini/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8090 --ctx-size 196608 --fit off -ngl 99 --override-tensor blk.(0|1|2|3|4|5|6|17|18|19|20|21|22|23).ffn_.*_exps.=CPU --flash-attn on -ctk q8_0 -ctv q8_0 --batch-size 2048 --ubatch-size 2048 --threads 8 --parallel 1 --jinja --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0
+# env:       
+# corpus:    llama.cpp src/*.{cpp,h} at 8ba597086, sorted, concatenated (sha256 3ec69aa902f4e881)
+# effort:    none
+# server build_info: b13171-88405c1af
+== short
+prompt 11149 tok @ 281.3 t/s | gen 500 tok @ 12.2 t/s | wall 80.6s | finish length
+answer: 
+== deep
+prompt 81527 tok @ 138.7 t/s | gen 327 tok @ 10.1 t/s | wall 620.3s | finish stop | needle FOUND
+answer: Question 1: MARMALADE-42  Question 2: These files provide core llama.cpp model-infrastructure plumbing: `llama-arch` defines the architecture/KV/tensor enums, names, and support flags used to describe

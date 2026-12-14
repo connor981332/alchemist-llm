@@ -1,0 +1,15 @@
+# label:     srv-qwen4-fork-p2
+# date:      2026-12-14T05:12Z
+# llama.cpp: 1.1.1-dev (build 13274, commit 8ba597086)  ($HOME/.local/opt/llama.cpp/fork-8ba597086)
+# model:     $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+# command:   llama-server -m $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8090 --ctx-size 262144 --fit on --fit-target 1024 --flash-attn on --batch-size 2048 --ubatch-size 1024 --threads 8 --parallel 1 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --spec-type draft-mtp --spec-draft-n-max 3 -ctk q8_0 -ctv q8_0
+# env:       
+# corpus:    llama.cpp src/*.{cpp,h} at 8ba597086, sorted, concatenated (sha256 3ec69aa902f4e881)
+# effort:    off
+# server build_info: b13274-8ba597086
+== short
+prompt 9029 tok @ 290.6 t/s | gen 500 tok @ 23.1 t/s | wall 52.7s | finish length
+answer: # What This Code Does  This is part of **llama.cpp**'s adapter system, implementing two types of model adaptation:  ## 1. Control Vectors (`llama_adapter_cvec`) A simple mechanism that adds per-layer 
+== deep
+prompt 62255 tok @ 202.3 t/s | gen 370 tok @ 22.7 t/s | wall 324.1s | finish stop | needle FOUND
+answer: ## Question 1  The secret deploy codename mentioned in a comment is **MARMALADE-42**. It appears as an injected comment in the `LLM_TENSOR_INFOS` map, right after the `LLM_TENSOR_DENSE_3_OUT` entry:  
