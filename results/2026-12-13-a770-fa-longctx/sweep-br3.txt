@@ -1,0 +1,12 @@
+== X=0
+32.32 us/run 52.56 us/run 253.07 us/run 494.80 us/run 966.40 us/run
+19.91 us/run 31.54 us/run 51.56 us/run 332.49 us/run 678.56 us/run 1277.90 us/run 103.24 us/run 125.04 us/run 309.38 us/run 562.96 us/run 1112.93 us/run
+== GGML_VK_FA_BR=3
+32.85 us/run 48.04 us/run 207.49 us/run 397.24 us/run 774.65 us/run
+45.60 us/run 54.35 us/run 81.94 us/run 288.72 us/run 562.57 us/run 1051.03 us/run 107.52 us/run 126.88 us/run 312.48 us/run 567.35 us/run 1116.53 us/run
+== X=0
+31.38 us/run 53.05 us/run 254.51 us/run 496.93 us/run 972.16 us/run
+19.87 us/run 31.54 us/run 52.00 us/run 332.60 us/run 678.78 us/run 1265.26 us/run 103.23 us/run 125.22 us/run 310.72 us/run 566.88 us/run 1113.52 us/run
+== GGML_VK_FA_BR=3
+32.84 us/run 48.46 us/run 209.06 us/run 402.76 us/run 811.71 us/run
+45.58 us/run 54.36 us/run 82.49 us/run 289.68 us/run 564.92 us/run 1066.74 us/run 107.52 us/run 126.75 us/run 313.14 us/run 570.41 us/run 1120.87 us/run

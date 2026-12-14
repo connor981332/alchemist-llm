@@ -1,0 +1,14 @@
+# label:     fa3-base-qwen4-d16k-p1
+# date:      2026-12-14T01:30Z
+# llama.cpp: 1.1.1-dev (build 13272, commit d5cb30fd3)  ($HOME/Work/llama.cpp/build/bin)
+# model:     $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+# command:   llama-bench -m $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 99 -ncmoe 20 -fa 1 -t 8 -p 512 -n 128 -r 2 -ctk q8_0 -ctv q8_0 -p 0 -n 64 -d 16384
+# env:       GGML_VK_AB_BASE=1 
+
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |  pp512 @ d16384 |       249.48 ± 19.58 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |  tg128 @ d16384 |         25.56 ± 0.19 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         25.51 ± 0.11 |
+
+build: d5cb30fd3 (13272)

@@ -1,0 +1,20 @@
+# results/2026-12-13-a770-ceiling/perf-qwen4-d32768.txt
+# 21 GPU graph(s) per token; logger GPU time 34.06 ms/token; measured -; times below scaled x1.000 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   16.66  48.9%      0.0      -        -        -
+weights: dense q8_0                  412   10.44  30.6%   1860.8    178     4.56     3.32
+attention (33024 cells)               10    1.73   5.1%    359.3    207     0.88     0.64
+weights: output q6_K                   1    1.45   4.3%    417.2    288     1.02     0.74
+weights: experts q6_K                 20    1.07   3.1%    137.6    129     0.34     0.25
+weights: dense f32                    80    0.93   2.7%     84.2     90     0.21     0.15
+weights: experts q5_K                 32    0.75   2.2%    184.5    247     0.45     0.33
+small f32 products                    40    0.50   1.5%      5.6     11     0.01     0.01
+weights: dense bf16                   22    0.38   1.1%     68.2    178     0.17     0.12
+weights: experts q4_K                  8    0.16   0.5%     37.7    238     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   15.17  44.5%   2790.3    184     6.84     4.98
+all attention                         10    1.73   5.1%    359.3    207     0.88     0.64
+GPU total                           1996   34.06 100.0%   3155.2     93     7.73     5.63
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.15, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 1.98, TOP_K K=512 1.97, SCALE 1.51, MUL 0.89, GATED_DELTA_NET 0.64, SILU 0.64, LIGHTNING_INDEXER 0.63

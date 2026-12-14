@@ -1,0 +1,32 @@
+# results/2026-12-13-a770-ceiling/perf-inkling-d32768.txt
+# 1 GPU graph(s) per token; logger GPU time 37.57 ms/token; measured 28.96 tok/s; times below scaled x0.919 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1147   10.07  29.2%      0.0      -        -        -
+weights: dense q8_0                  234    4.59  13.3%   1111.4    242     2.72     1.98
+weights: experts nvfp4                44    3.92  11.4%    525.5    134     1.29     0.94
+attention (33024 cells)                8    3.63  10.5%    574.9    158     1.41     1.03
+weights: experts iq3_xxs              29    2.77   8.0%    471.5    170     1.16     0.84
+attention (1536 cells)                40    1.88   5.5%    133.7     71     0.33     0.24
+weights: experts iq2_s                17    1.61   4.7%    231.2    144     0.57     0.41
+loop controller (f32 weights, not sized)    96    1.44   4.2%      0.0      -        -        -
+small f32 products                   193    1.04   3.0%      7.9      8     0.02     0.01
+weights: dense q6_K                   38    0.88   2.6%    127.5    144     0.31     0.23
+weights: dense bf16                   64    0.81   2.4%      7.7      9     0.02     0.01
+weights: output q5_K                   1    0.72   2.1%    318.4    444     0.78     0.57
+weights: dense f32                    49    0.46   1.3%     56.7    124     0.14     0.10
+weights: experts iq4_nl                4    0.29   0.8%     47.8    165     0.12     0.09
+weights: dense q5_K                   13    0.19   0.6%     45.0    236     0.11     0.08
+weights: experts iq2_xxs               1    0.09   0.3%     10.9    122     0.03     0.02
+weights: experts iq2_xs                1    0.08   0.2%     12.3    151     0.03     0.02
+weights: dense q4_K                    3    0.04   0.1%     11.9    268     0.03     0.02
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  498   16.46  47.7%   2977.9    181     7.30     5.32
+all attention                         48    5.52  16.0%    708.6    128     1.74     1.27
+GPU total                           1982   34.53 100.0%   3694.3    107     9.05     6.60
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 1.68, DEPTH_MIX RMS_NORM 1.67, SHORT_CONV CONCAT 1.48, SET_ROWS 0.72, TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID 0.70, RMS_NORM 0.62, DEPTH_MIX CONCAT 0.53, MUL_L2_NORM_SCALE MUL 0.51
+
+token 34.53 ms measured; GPU bytes 3694.3 MB -> 9.05 ms (110.4 tok/s) at 408 GB/s, 6.60 ms (151.6 tok/s) at 560 GB/s
+  at 408 GB/s: measured is 26% of the ceiling speed
+  at 560 GB/s: measured is 19% of the ceiling speed

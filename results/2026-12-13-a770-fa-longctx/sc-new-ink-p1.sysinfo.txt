@@ -1,0 +1,10 @@
+date:        2026-12-14T01:51Z
+cpu:         13th Gen Intel(R) Core(TM) i9-13900K
+ram:         62 GiB
+kernel:      7.3.6-17-omarchy
+gpu:         Intel Corporation DG2 [Arc A770] (rev 08)  [id 0x56a0]
+kmd:         i915
+mesa:        1:26.3.1-3
+vk driver:   Mesa 26.3.1-arch1.3
+llama.cpp:   1.1.1-dev (build 13273, commit 0b8b9e736)
+device:      Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)

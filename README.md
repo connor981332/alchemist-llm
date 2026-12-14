@@ -81,6 +81,13 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
    attention tile put four query rows in one thread; ANV compiled it with 251 register spills, so a 256-cell call
    took 92 µs instead of 20. Long-context attention is still ~110 GB/s and compute-bound (18% of an Inkling token at
    32K). (llama-bench.) [finding 16](docs/findings/16-flash-attention-decode-spills.md)
+16. **Decode runs at 27-30% of the memory-bandwidth ceiling on both models.** Inkling reads ~3.4 GB per token (122
+   tok/s at 408 GB/s, measured 33); half the gap is ~1,480 small dispatches (~14 ms of a 30 ms token), half is weight
+   mat-vecs at 186 GB/s on average. A table to update each session. (llama-bench, perf logger.)
+   [finding 17](docs/findings/17-decode-ceiling.md)
+17. **Long-context decode attention +18% at 32K cells (3-row tile), and the last Inkling short conv fused: Inkling
+   decode +1.6% (+1.8% more at 32K).** Earlier kernel benchmarks had missed Inkling's attention bias. (llama-bench.)
+   [finding 18](docs/findings/18-fa-long-context-and-dynamic-short-conv.md)
 
 ## Repository layout
 
