@@ -1,0 +1,3 @@
+prompt 21809 tok @ 365.0 t/s | gen 540 tok @ 18.9 t/s | wall 88.3s | finish stop | needle FOUND
+answer: 1. The secret deploy codename in the comment is **MARMALADE-42**.  2. These files are a technical tuning/optimization log for running local LLMs on an Intel Arc A770 (Alchemist) — a 16 GB i915 GPU wit
+{"label": "deploy-inkling", "prompt_tokens": 21809, "prompt_tps": 365.0, "gen_tokens": 540, "gen_tps": 18.9, "wall_s": 88.3, "finish": "stop", "reasoning_chars": 915, "needle_found": true, "draft_n": null, "draft_accepted": null}

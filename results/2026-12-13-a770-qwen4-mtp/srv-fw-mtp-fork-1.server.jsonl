@@ -1,0 +1,2 @@
+{"label": "srv-fw-mtp-fork-1-gen", "prompt_tokens": 1752, "prompt_tps": 267.3, "gen_tokens": 572, "gen_tps": 35.2, "wall_s": 22.8, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 600, "draft_accepted": 371}
+{"label": "srv-fw-mtp-fork-1-gen", "prompt_tokens": 1752, "prompt_tps": 275.8, "gen_tokens": 572, "gen_tps": 35.6, "wall_s": 22.4, "finish": "stop", "reasoning_chars": 0, "needle_found": null, "draft_n": 600, "draft_accepted": 371}

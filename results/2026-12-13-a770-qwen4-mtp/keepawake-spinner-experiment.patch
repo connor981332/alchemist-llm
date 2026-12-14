@@ -1,0 +1,337 @@
+diff --git i/ggml/src/ggml-backend.cpp w/ggml/src/ggml-backend.cpp
+index 560dc94d6..0629edac3 100644
+--- i/ggml/src/ggml-backend.cpp
++++ w/ggml/src/ggml-backend.cpp
+@@ -2350,9 +2350,13 @@ static void ggml_backend_sched_prefetch_inputs(ggml_backend_sched_t sched, int s
+     }
+ }
+ 
++// TEMP timing instrumentation (GGML_SCHED_TIMING)
++static double sched_t_copy[8], sched_t_comp[8], sched_t_total; static long sched_n_split[8], sched_n_eval;
+ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t sched) {
+     GGML_ASSERT(sched);
+     struct ggml_backend_sched_split * splits = sched->splits;
++    static const bool timing = getenv("GGML_SCHED_TIMING") != nullptr;
++    const int64_t t_eval0 = ggml_time_us();
+ 
+     int prev_backend_id = -1;
+ 
+@@ -2360,6 +2364,7 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         struct ggml_backend_sched_split * split = &splits[split_id];
+         int split_backend_id = split->backend_id;
+         ggml_backend_t split_backend = sched->backends[split_backend_id];
++        const int64_t t_s0 = ggml_time_us();
+ 
+         // ensure the previous split's async work has completed before we start
+         // this split, the allocator may have reused buffer regions across splits
+@@ -2394,11 +2399,20 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+             }
+         }
+ 
++        const int64_t t_s1 = ggml_time_us();
+         if (!sched->callback_eval) {
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
+             if (ec != GGML_STATUS_SUCCESS) {
+                 return ec;
+             }
++            if (timing && split_backend_id < 8) {
++                sched_t_copy[split_backend_id] += t_s1 - t_s0; sched_t_comp[split_backend_id] += ggml_time_us() - t_s1;
++                sched_n_split[split_backend_id]++;
++                if (sched_n_eval == 100) {
++                    fprintf(stderr, "SPLIT %d %s nodes %d inputs %d wait %lld comp %lld\n", split_id, ggml_backend_name(split_backend), split->graph.n_nodes, split->n_inputs,
++                        (long long)(t_s1 - t_s0), (long long)(ggml_time_us() - t_s1));
++                }
++            }
+         } else {
+             // similar to ggml_backend_compare_graph_backend
+             for (int j0 = 0; j0 < split->graph.n_nodes; j0++) {
+@@ -2441,6 +2455,18 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         prev_backend_id = split_backend_id;
+     }
+ 
++    if (timing) {
++        sched_t_total += ggml_time_us() - t_eval0;
++        if (++sched_n_eval % 32 == 0) {
++            fprintf(stderr, "SCHED_TIMING evals %ld: per eval total %.0f us (until last submit)", sched_n_eval, sched_t_total / 32);
++            for (int b = 0; b < sched->n_backends && b < 8; b++) {
++                fprintf(stderr, " | %s: %.1f splits, copy/wait %.0f us, compute %.0f us", ggml_backend_name(sched->backends[b]),
++                    sched_n_split[b] / 32.0, sched_t_copy[b] / 32, sched_t_comp[b] / 32);
++                sched_t_copy[b] = sched_t_comp[b] = 0; sched_n_split[b] = 0;
++            }
++            fprintf(stderr, "\n"); sched_t_total = 0;
++        }
++    }
+     return GGML_STATUS_SUCCESS;
+ }
+ 
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan-types.h w/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 1a55eca3f..1b77e36a1 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ w/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -79,6 +79,7 @@ typedef struct VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT {
+ #include <unordered_map>
+ #include <shared_mutex>
+ #include <mutex>
++#include <atomic>
+ #include <future>
+ #include <condition_variable>
+ #include <thread>
+@@ -384,8 +385,28 @@ struct vk_queue_handle_unsynchronized : vk_queue_handle {
+     // lock()/unlock() inherited no-ops
+ };
+ 
++// Keep-awake spinner state (Intel Alchemist), see ggml_vk_keepawake_init
++struct vk_keepawake {
++    std::atomic<uint32_t> counter {0};
++    vk::Device device;
++    vk_buffer buf;                      // one uint, host visible and coherent
++    vk::DescriptorSetLayout dsl;
++    vk::PipelineLayout layout;
++    vk::Pipeline pipeline;
++    vk::DescriptorPool dpool;
++    vk::DescriptorSet dset;
++    vk::CommandPool cpool;
++    static constexpr uint32_t ring = 4;
++    vk::CommandBuffer cbs[ring];
++    vk::Fence fences[ring];
++    uint32_t next = 0;
++    uint32_t max_iters = 0;
++    std::mutex mutex;
++};
++
+ struct vk_queue {
+     uint32_t queue_family_index;
++    vk_keepawake * keepawake = nullptr; // set on the compute queue when the spinner is enabled
+     std::shared_ptr<vk_queue_handle> handle;
+ 
+     vk_command_pool cmd_pool;
+@@ -797,6 +818,7 @@ static constexpr std::array<ggml_type, 9> lightning_indexer_k_types = {
+ class vk_memory_logger;
+ 
+ struct vk_device_struct {
++    std::unique_ptr<vk_keepawake> keepawake;
+     std::recursive_mutex mutex;
+     std::mutex queue_submit_mutex;
+ 
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan.cpp w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e7cb0c375..269203759 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -981,7 +981,158 @@ static vk_command_buffer* ggml_vk_create_cmd_buffer(vk_device& device, vk_comman
+     return &p.cmd_buffers[p.cmd_buffers.size()-1];
+ }
+ 
++
++static bool ggml_vk_intel_alchemist(const vk_device& device);
++
++// Keep-awake spinner (Intel Alchemist on i915). With MoE experts on the CPU, a decode token alternates between short GPU
++// graphs and CPU work dozens of times. While the CPU works the GPU idles, drops into RC6 (power gated) and its frequency
++// governor lowers the clock, so every following GPU graph starts late and runs slowly. After the work the CPU waits for,
++// a one-thread shader polls a host-written counter until the next submission (or for ~2 ms), which keeps the GPU awake
++// and busy only while graphs follow each other closely. GGML_VK_KEEPAWAKE=0/1 overrides the default.
++static void ggml_vk_keepawake_bump(vk_keepawake * ka) {
++    if (ka == nullptr) {
++        return;
++    }
++    const uint32_t v = ka->counter.fetch_add(1, std::memory_order_relaxed) + 1;
++    *(volatile uint32_t *) ka->buf->ptr = v;
++    // drain write-combining buffers so the spinner sees the new value promptly
++    std::atomic_thread_fence(std::memory_order_seq_cst);
++}
++
++static void ggml_vk_keepawake_submit(vk_queue * q) {
++    vk_keepawake * ka = q->keepawake;
++    if (ka == nullptr) {
++        return;
++    }
++    std::lock_guard<std::mutex> guard(ka->mutex);
++    const uint32_t k = ka->next;
++    if (ka->device.getFenceStatus(ka->fences[k]) != vk::Result::eSuccess) {
++        static long n_skip = 0; if (getenv("GGML_VK_KA_DEBUG") && ++n_skip % 100 == 0) fprintf(stderr, "KA skips %ld\n", n_skip);
++        return; // that slot's spinner is still queued; skip this one
++    }
++    ka->device.resetFences({ ka->fences[k] });
++    vk::CommandBuffer cb = ka->cbs[k];
++    cb.reset();
++    cb.begin(vk::CommandBufferBeginInfo(vk::CommandBufferUsageFlagBits::eOneTimeSubmit));
++    cb.bindPipeline(vk::PipelineBindPoint::eCompute, ka->pipeline);
++    cb.bindDescriptorSets(vk::PipelineBindPoint::eCompute, ka->layout, 0, { ka->dset }, {});
++    const uint32_t pc[3] = { ka->counter.load(std::memory_order_relaxed), ka->max_iters, 0 };
++    cb.pushConstants(ka->layout, vk::ShaderStageFlagBits::eCompute, 0, sizeof(pc), pc);
++    cb.dispatch(1, 1, 1);
++    cb.end();
++    vk::SubmitInfo si(0, nullptr, nullptr, 1, &cb);
++    q->handle->submit({ si }, ka->fences[k]);
++    ka->next = (k + 1) % vk_keepawake::ring;
++    static long n_ka = 0; if (getenv("GGML_VK_KA_DEBUG") && ++n_ka % 1000 == 0) fprintf(stderr, "KA submits %ld\n", n_ka);
++}
++
++static void ggml_vk_keepawake_destroy(vk_device_struct * device) {
++    vk_keepawake * ka = device->keepawake.get();
++    if (ka == nullptr) {
++        return;
++    }
++    ggml_vk_keepawake_bump(ka);
++    (void) ka->device.waitForFences(vk_keepawake::ring, ka->fences, true, UINT64_MAX);
++    for (uint32_t i = 0; i < vk_keepawake::ring; i++) {
++        ka->device.destroyFence(ka->fences[i]);
++    }
++    ka->device.destroyCommandPool(ka->cpool);
++    ka->device.destroyDescriptorPool(ka->dpool);
++    ka->device.destroyPipeline(ka->pipeline);
++    ka->device.destroyPipelineLayout(ka->layout);
++    ka->device.destroyDescriptorSetLayout(ka->dsl);
++    ka->buf.reset();
++    device->keepawake.reset();
++}
++
++static void ggml_vk_keepawake_init(vk_device& device) {
++    bool enable = ggml_vk_intel_alchemist(device) && !device->serialize_submissions;
++    if (const char * env = getenv("GGML_VK_KEEPAWAKE")) {
++        enable = atoi(env) != 0;
++    }
++    if (!enable) {
++        return;
++    }
++    auto ka = std::make_unique<vk_keepawake>();
++    vk::Device dev = device->device;
++    ka->device = dev;
++    ka->buf = ggml_vk_create_buffer_check(device, 64, vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent);
++    *(volatile uint32_t *) ka->buf->ptr = 0;
++
++    vk::DescriptorSetLayoutBinding binding(0, vk::DescriptorType::eStorageBuffer, 1, vk::ShaderStageFlagBits::eCompute);
++    ka->dsl = dev.createDescriptorSetLayout(vk::DescriptorSetLayoutCreateInfo({}, binding));
++    vk::PushConstantRange pcr(vk::ShaderStageFlagBits::eCompute, 0, 3 * sizeof(uint32_t));
++    ka->layout = dev.createPipelineLayout(vk::PipelineLayoutCreateInfo({}, ka->dsl, pcr));
++    vk::ShaderModule module = dev.createShaderModule(vk::ShaderModuleCreateInfo({}, keepawake_len, reinterpret_cast<const uint32_t *>(keepawake_data)));
++    vk::PipelineShaderStageCreateInfo stage({}, vk::ShaderStageFlagBits::eCompute, module, "main");
++    ka->pipeline = dev.createComputePipeline(nullptr, vk::ComputePipelineCreateInfo({}, stage, ka->layout)).value;
++    dev.destroyShaderModule(module);
++
++    vk::DescriptorPoolSize pool_size(vk::DescriptorType::eStorageBuffer, 1);
++    ka->dpool = dev.createDescriptorPool(vk::DescriptorPoolCreateInfo({}, 1, pool_size));
++    ka->dset = dev.allocateDescriptorSets(vk::DescriptorSetAllocateInfo(ka->dpool, ka->dsl)).front();
++    vk::DescriptorBufferInfo buf_info(ka->buf->buffer, 0, VK_WHOLE_SIZE);
++    dev.updateDescriptorSets({ vk::WriteDescriptorSet(ka->dset, 0, 0, 1, vk::DescriptorType::eStorageBuffer, nullptr, &buf_info) }, {});
++
++    ka->cpool = dev.createCommandPool(vk::CommandPoolCreateInfo(vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
++                                                                device->compute_queue->queue_family_index));
++    auto cbs = dev.allocateCommandBuffers(vk::CommandBufferAllocateInfo(ka->cpool, vk::CommandBufferLevel::ePrimary, vk_keepawake::ring));
++    for (uint32_t i = 0; i < vk_keepawake::ring; i++) {
++        ka->cbs[i] = cbs[i];
++        ka->fences[i] = dev.createFence(vk::FenceCreateInfo(vk::FenceCreateFlagBits::eSignaled));
++    }
++
++    // calibrate the poll count to ~max_us: per-poll time from a short and a long run with the counter left unchanged
++    // (the difference removes the submit and wake-up latency)
++    uint32_t max_us = 2000;
++    if (const char * env = getenv("GGML_VK_KEEPAWAKE_US")) {
++        max_us = (uint32_t) atoi(env);
++    }
++    vk_queue * q = device->compute_queue.get();
++    q->keepawake = ka.get();
++    auto time_polls = [&](uint32_t n) {
++        ka->max_iters = n;
++        const uint32_t k = ka->next;
++        const auto t0 = std::chrono::steady_clock::now();
++        ggml_vk_keepawake_submit(q);
++        (void) dev.waitForFences({ ka->fences[k] }, true, UINT64_MAX);
++        return std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
++    };
++    const uint32_t n_long = 20000;
++    time_polls(n_long); // warm up
++    const double t_short = time_polls(1);
++    const double t_long  = time_polls(n_long);
++    const double us_per_poll = std::max(t_long - t_short, 1.0) / n_long;
++    ka->max_iters = (uint32_t) std::min(1e9, std::max(1000.0, max_us / us_per_poll));
++    GGML_LOG_DEBUG("ggml_vulkan: keep-awake spinner: %.4f us per poll, %u polls for %u us\n", us_per_poll, ka->max_iters, max_us);
++    const double us = t_long;
++    if (getenv("GGML_VK_KA_DEBUG")) {
++        fprintf(stderr, "KA calibration: short %.0f us, %u polls %.0f us -> %.4f us/poll, max_iters %u\n", t_short, n_long, us, us_per_poll, ka->max_iters);
++        for (int rep = 0; rep < 3; rep++) {
++            const uint32_t k = ka->next;
++            const auto ta = std::chrono::steady_clock::now();
++            ggml_vk_keepawake_submit(q);
++            (void) dev.waitForFences({ ka->fences[k] }, true, UINT64_MAX);
++            volatile uint32_t * cp = (volatile uint32_t *) ka->buf->ptr;
++            fprintf(stderr, "KA natural duration %.0f us: iters %u\n", std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - ta).count(), cp[1]);
++        }
++        for (int rep = 0; rep < 5; rep++) {
++            const uint32_t k = ka->next;
++            ggml_vk_keepawake_submit(q);
++            std::this_thread::sleep_for(std::chrono::microseconds(500));
++            const auto tb = std::chrono::steady_clock::now();
++            ggml_vk_keepawake_bump(ka.get());
++            (void) dev.waitForFences({ ka->fences[k] }, true, UINT64_MAX);
++            fprintf(stderr, "KA exit latency %.0f us (max %u us), buffer flags %x\n",
++                std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - tb).count(), max_us, (uint32_t) ka->buf->memory_property_flags);
++        }
++    }
++    device->keepawake = std::move(ka);
++}
++
+ void ggml_vk_submit(vk_context& ctx, vk::Fence fence) {
++    // new work (or a fence) must not queue behind a keep-awake spinner
++    ggml_vk_keepawake_bump(ctx->p->q->keepawake);
+     if (ctx->seqs.empty()) {
+         if (fence) {
+             ctx->p->q->handle->submit({}, fence);
+@@ -1054,6 +1205,8 @@ void ggml_vk_submit(vk_context& ctx, vk::Fence fence) {
+     }
+ 
+     ctx->p->q->handle->submit(submit_infos, fence);
++    // the CPU may wait for this work next and then use its results: keep the GPU awake until the next submission
++    ggml_vk_keepawake_submit(ctx->p->q);
+ 
+     ctx->seqs.clear();
+ }
+@@ -5022,7 +5175,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     ggml_vk_create_pipeline(device, device->pipeline_conv2d_dw_cwhn_bf16_f32, "conv2d_dw_cwhn_bf16_f32", conv2d_dw_cwhn_bf16_f32_len, conv2d_dw_cwhn_bf16_f32_data, "main", 3, sizeof(vk_op_conv2d_dw_push_constants), {512, 1, 1}, {}, 1);
+ 
+     // one subgroup per row; SIMD16 is faster than the reported 32 on Alchemist (18.3 vs 22.0 us for Inkling's 128 experts)
+-    const uint32_t topk_sg = ggml_vk_alchemist_sg16(device) ? 16 : device->subgroup_size;
++    const uint32_t topk_sg = (ggml_vk_alchemist_sg16(device) && !getenv("GGML_VK_AB_TOPK32")) ? 16 : device->subgroup_size;
+     for (uint32_t use_push = 0; use_push < 2; ++use_push) {
+         for (uint32_t i = 0; i < num_topk_moe_pipelines; ++i) {
+             ggml_vk_create_pipeline2(device, device->pipeline_topk_moe[i][use_push], "topk_moe_f32_"+std::to_string(i), topk_moe_f32_len, topk_moe_f32_data, "main", 4, sizeof(vk_op_topk_moe_push_constants), {1, 1, 1}, {topk_sg, 1u<<i, use_push}, 1, true, true, topk_sg);
+@@ -6107,6 +6260,7 @@ vk_device ggml_vk_get_device(size_t idx) {
+                                   (ggml_vk_intel_alchemist(device) && device->add_rms_fusion_full_sg));
+ 
+         ggml_vk_load_shaders(device);
++        ggml_vk_keepawake_init(device);
+ 
+         // Prefer a dedicated transfer queue on AMD dGPUs (non-GCN) when graphics queue use is disabled.
+         const bool prefers_transfer_queue =
+@@ -16301,9 +16455,11 @@ void ggml_vk_synchronize(ggml_backend_vk_context * ctx) {
+                 0, nullptr,
+             };
+             si.setPNext(&tl_info);
++            ggml_vk_keepawake_bump(ctx->device->compute_queue->keepawake);
+             ctx->device->compute_queue->handle->submit({ si }, ctx->fence);
+             ctx->transfer_semaphore_last_submitted = ctx->transfer_semaphore.value;
+         } else {
++            ggml_vk_keepawake_bump(ctx->device->compute_queue->keepawake);
+             ctx->device->compute_queue->handle->submit({}, ctx->fence);
+         }
+         if (!ctx->device->serialize_submissions) {
+@@ -20142,6 +20298,8 @@ vk_device_struct::~vk_device_struct() {
+ 
+     VK_LOG_DEBUG("destroy device " << name);
+ 
++    ggml_vk_keepawake_destroy(this);
++
+     device.destroyFence(fence);
+ 
+     ggml_vk_destroy_buffer(sync_staging);
+diff --git i/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp w/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 38fc73fbf..9aea99bfd 100644
+--- i/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ w/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -1138,6 +1138,7 @@ void process_shaders() {
+     string_to_spv("cumsum_multipass1_f32", "cumsum_multipass1.comp", merge_maps(base_dict, {{"A_TYPE", "float"}, {"D_TYPE", "float"}}));
+     string_to_spv("cumsum_multipass2_f32", "cumsum_multipass2.comp", merge_maps(base_dict, {{"A_TYPE", "float"}, {"D_TYPE", "float"}}));
+ 
++    string_to_spv("keepawake", "keepawake.comp", {});
+     string_to_spv("count_experts", "count_experts.comp", merge_maps(base_dict, {{"A_TYPE", "uint"}, {"D_TYPE", "uint"}}));
+     string_to_spv("count_experts_subgroup", "count_experts.comp", merge_maps(base_dict, {{"A_TYPE", "uint"}, {"D_TYPE", "uint"}, {"USE_SUBGROUPS", "1"}}));
+ 

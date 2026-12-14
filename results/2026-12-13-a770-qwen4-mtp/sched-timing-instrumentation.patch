@@ -1,0 +1,62 @@
+diff --git i/ggml/src/ggml-backend.cpp w/ggml/src/ggml-backend.cpp
+index 560dc94d6..95e90e4d0 100644
+--- i/ggml/src/ggml-backend.cpp
++++ w/ggml/src/ggml-backend.cpp
+@@ -2350,9 +2350,13 @@ static void ggml_backend_sched_prefetch_inputs(ggml_backend_sched_t sched, int s
+     }
+ }
+ 
++// TEMP timing instrumentation (GGML_SCHED_TIMING)
++static double sched_t_copy[8], sched_t_comp[8], sched_t_total; static long sched_n_split[8], sched_n_eval;
+ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t sched) {
+     GGML_ASSERT(sched);
+     struct ggml_backend_sched_split * splits = sched->splits;
++    static const bool timing = getenv("GGML_SCHED_TIMING") != nullptr;
++    const int64_t t_eval0 = ggml_time_us();
+ 
+     int prev_backend_id = -1;
+ 
+@@ -2360,6 +2364,7 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         struct ggml_backend_sched_split * split = &splits[split_id];
+         int split_backend_id = split->backend_id;
+         ggml_backend_t split_backend = sched->backends[split_backend_id];
++        const int64_t t_s0 = ggml_time_us();
+ 
+         // ensure the previous split's async work has completed before we start
+         // this split, the allocator may have reused buffer regions across splits
+@@ -2394,11 +2399,16 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+             }
+         }
+ 
++        const int64_t t_s1 = ggml_time_us();
+         if (!sched->callback_eval) {
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
+             if (ec != GGML_STATUS_SUCCESS) {
+                 return ec;
+             }
++            if (timing && split_backend_id < 8) {
++                sched_t_copy[split_backend_id] += t_s1 - t_s0; sched_t_comp[split_backend_id] += ggml_time_us() - t_s1;
++                sched_n_split[split_backend_id]++;
++            }
+         } else {
+             // similar to ggml_backend_compare_graph_backend
+             for (int j0 = 0; j0 < split->graph.n_nodes; j0++) {
+@@ -2441,6 +2451,18 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         prev_backend_id = split_backend_id;
+     }
+ 
++    if (timing) {
++        sched_t_total += ggml_time_us() - t_eval0;
++        if (++sched_n_eval % 32 == 0) {
++            fprintf(stderr, "SCHED_TIMING evals %ld: per eval total %.0f us (until last submit)", sched_n_eval, sched_t_total / 32);
++            for (int b = 0; b < sched->n_backends && b < 8; b++) {
++                fprintf(stderr, " | %s: %.1f splits, copy/wait %.0f us, compute %.0f us", ggml_backend_name(sched->backends[b]),
++                    sched_n_split[b] / 32.0, sched_t_copy[b] / 32, sched_t_comp[b] / 32);
++                sched_t_copy[b] = sched_t_comp[b] = 0; sched_n_split[b] = 0;
++            }
++            fprintf(stderr, "\n"); sched_t_total = 0;
++        }
++    }
+     return GGML_STATUS_SUCCESS;
+ }
+ 

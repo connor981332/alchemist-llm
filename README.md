@@ -54,10 +54,12 @@ with the experts of 20 layers on the CPU):
 | Qwen4, 9K-token prompt: prompt / generation | 257 / 24.4 | 291 / 23.0 | +13% / none |
 | Qwen4, 62K-token prompt: prompt / generation | 169 / 24.8 | 202 / 22.6 | +20% / none |
 
-Qwen4's service generation did not gain: at 256K context `--fit` puts the experts of 28 of its 41 blocks on the CPU
-(identical placement in both builds), so the CPU dominates its token time. MTP also verifies 4-token batches, a path
-the fork's one-token kernel work may not help (not measured yet). Stock's two runs spread widely (22.7-26.2), so the
-fork is equal or a few percent slower; the next session looks into it.
+Qwen4's service generation did not gain, and [finding 19](docs/findings/19-qwen4-service-power-management.md)
+found why: at 256K context `--fit` puts the experts of 28 of its 41 blocks on the CPU, so the GPU idles while the CPU
+works, and the GPU's power management (i915/GuC) lowers its clock and pays a wake-up per round trip. The fork's faster
+kernels make the GPU idle more, so the clock drops further and the gain is lost. With the GPU held awake at full clock
+(a root setting, +37 W while held, not applied) the service generates 35.2-35.6 tok/s on the fork vs 33.3-33.8 on
+stock, against ~28 normally. MTP and its 4-token batches are not the cause.
 
 ### Where the gains came from
 **Configuration (no code changes)** decides what runs and how much context fits:

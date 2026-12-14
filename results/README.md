@@ -90,3 +90,16 @@ See `NOTES.md` there and finding 18.
 Official b13171 against the fork `fork-8ba597086`, same day: llama-bench at the benchmark settings (short and 16K
 context) and both services at their exact settings (short and deep prompts); Qwen4 `--fit` placement in both builds.
 The numbers behind the README's "Gains over stock llama.cpp". See `NOTES.md` there.
+
+## 2026-12-13-a770-qwen4-mtp
+Why the Qwen4 service doesn't gain from the fork: service runs (stock vs fork, with/without MTP, draft acceptance),
+llama-bench at the service placement and a CPU-block sweep, scheduler timing per split, GPU frequency, and the root
+experiments (minimum frequency, forcewake held); MTP small-batch shapes; draft-n-max sweep. The scheduler-timing and
+keep-awake patches are kept as files. See `NOTES.md` there and finding 19.
+
+## 2026-12-14-a770-inkling-fusions
+Depth mix + next norm fusion (kept, fork commit in `fork-patches/`), the SIGMOID sink (rejected), depth-mix workgroup
+sizes; A-B-B-A tg128/pp512 at short and 16K. See `NOTES.md` there and finding 19.
+
+## 2026-12-14-a770-ceiling
+Ceiling inputs after this session (perf-logger profiles and tg64 at 0/16K/32K, both models; `ceiling.sh`).
