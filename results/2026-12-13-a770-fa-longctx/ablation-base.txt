@@ -1,0 +1,12 @@
+== ABL=0
+31.49 us/run 52.75 us/run 253.69 us/run 495.10 us/run 968.67 us/run
+== ABL=4096
+27.99 us/run 42.75 us/run 164.21 us/run 322.15 us/run 630.26 us/run
+== ABL=8192
+22.18 us/run 32.60 us/run 144.64 us/run 286.80 us/run 556.73 us/run
+== ABL=16384
+27.80 us/run 46.94 us/run 213.74 us/run 415.86 us/run 820.62 us/run
+== ABL=12288
+17.89 us/run 21.87 us/run 42.13 us/run 70.68 us/run 126.89 us/run
+== ABL=28672
+15.29 us/run 17.04 us/run 23.94 us/run 34.11 us/run 54.42 us/run

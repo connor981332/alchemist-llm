@@ -16,6 +16,9 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   fixes land on a branch of the fork (connor981332/llama.cpp) and are measured there, and the services may run
   the fork build instead of the official prebuilt. Each fix that is ready for upstream goes on the
   **Upstream backlog** below; nothing is posted upstream (PR, issue, comment) without the maintainer's OK.
+- **Upstream only near capacity** (maintainer's decision, 2026-12-13): nothing goes upstream (PRs, issues, comments,
+  Mesa reports) until our gains have tapered off and the card runs at or near its theoretical capacity (judged with
+  the ceiling table in finding 17). Until then patches only collect in the Upstream backlog; don't propose posting them.
 - **Target layer: ggml-vulkan.** Not SYCL (finding 05). Driver/compiler problems (Mesa ANV, its Intel
   compiler) get a precise upstream bug report with a reproducer; we fix them ourselves only if small.
 - **Measure, don't guess** (`AGENTS.md`, `docs/methodology.md`). Kernel work: `test-backend-ops`
@@ -25,27 +28,35 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 
 ## Now (update this section at the end of every session)
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services run our
-  fork** (branch `alchemist`, on b13235, `fork-2682115d0` installed with `scripts/install-fork.sh`; rollback in finding 11).
+  fork** (branch `alchemist`, rebased onto b13253, `fork-8ba597086` installed with `scripts/install-fork.sh`; rollback
+  in finding 11; the pre-rebase branch is kept locally as `alchemist-b13235-backup`).
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
-- **Last session (2026-12-13, findings 15 and 16):**
-  - Mat-vec kernels (finding 15): Inkling tg128 27.49 -> 30.93, Qwen4 26.05 -> 28.45 (IQ grid tables out of shared
-    memory, NVFP4 word loads, q6_K MUL_MAT_ID workgroups, no MMVQ for small one-token q8_0).
-  - **Flash-attention decode (finding 16): Inkling tg128 30.92 -> 33.02 (+6.8%), at 16K depth 27.01 -> 30.16
-    (+11.7%); Qwen4 +2.8% / +5.6% at 16K; prompts unchanged.** The GQA-3 tile had all four rows in one thread and
-    spilled 251 registers (256 cells: 92 -> 20 µs); twice the KV splits took ~25% off at 4K-64K cells.
-  - Tried and dropped: wider MoE loads (NVFP4 table-free decode, IQ3_XXS 16-bit loads: 0.0%), the xe decode kernel on
-    Alchemist (slower at long context), Qwen4's q6_K output settings (already best). Lesson: check every fast
-    tile configuration against the CPU (`test-backend-ops test --test-file`); several were fast because they were wrong.
-- **Waiting on the maintainer:** nothing new. Upstream candidates are in the backlog below (nothing posted).
-- **Next session:** (1) Long-context decode attention: at 32K depth 8 global calls x 602 µs are 12.5% of an Inkling
-  token (~120 GB/s of q8_0 K/V; ~400 would save ~9%); the scalar shader is compute-bound (3,352 SIMD8 instructions per
-  32 cells). Ideas: dequantize K once per workgroup for all 3 query rows (the 4-row tile wastes one), a decode kernel
-  with a 3-row tile, or tune the xe kernel for decode. Measure at the services' depths (10-60K). (2) The 16 dynamic-tap
-  short convs (~2-3%): extend the Vulkan short-conv matcher to the per-lag CONT/MUL/ADD chain. (3) MoE mat-vecs nearer
-  bandwidth (NVFP4 ~125 GB/s, IQ3_XXS ~155 in the model): not load width; try more rows/experts in flight per
-  workgroup or a repacked layout. (4) Qwen4 q6_K output (1.4 ms, 2-byte-aligned blocks): repack at load. Rebase when a
-  new upstream release appears.
+- **Distance from capacity (finding 17; update every session with `scripts/decode_ceiling.py`):**
+
+  | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
+  |---|---|---|---|---|---|
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 33.24 / 30.59 / 28.96 | 27 / 28 / 29% | 20 / 21 / 21% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 28.46 / 24.65 / 25.47 | 30 / 27 / 29% | 25 / 22 / 24% |
+
+  Inkling's token (30 ms): weight mat-vecs 16.0 ms at 186 GB/s average (7.3 ms at 408), ~1,480 other dispatches
+  ~14 ms for almost no bytes. Not near capacity: the upstream gate stays closed.
+- **Last session (2026-12-13, findings 17 and 18):** rebased onto b13253 (26429/26429 tests); the ceiling table above;
+  a 3-row flash-attention decode tile above 8K cells (Inkling's global call at 32K 695 -> 580 µs; tg +1.8% at 32K,
+  +0.5% at 16K); the dynamic-tap short conv fused (2,222 -> 1,982 dispatches, tg +1.6%, +1.4% at 16K). Kernel
+  benchmarks had been missing Inkling's attention bias (graph-op export stops at the first null source); new perf
+  cases fix that. Full suite 26435/26435.
+- **Waiting on the maintainer:** nothing. Upstream candidates collect in the backlog (nothing posted, by decision).
+  Noticed, not investigated: Inkling on the service still reasons with `reasoning_effort: none` (same on the previous
+  build, so not a regression of this session).
+- **Next session:** the two halves of the gap in finding 17. (1) Dispatch count: ~1,480 non-mat-vec dispatches per
+  Inkling token cost ~14 ms (the largest: RMS_NORM+MUL 1.65 ms, depth-mix RMS_NORM 1.63, short conv 1.42, SET_ROWS
+  0.70, MoE routing 0.67); more fusion of the per-layer small ops, or revisit the megakernel prototype (phase 5) with
+  these numbers. (2) MoE mat-vecs at 137-177 GB/s (NVFP4, IQ3_XXS, IQ2_S; 8.1 ms of Inkling's token vs 3.0 at 408 GB/s):
+  more rows/experts in flight per workgroup or a repacked layout; dense q8_0 at 249 GB/s (4.5 ms vs 2.7). (3) Long-
+  context attention: a decode kernel reading the cache contiguously (one workgroup for all 8 KV heads of a cell range:
+  the contiguous layout is ~30% faster at 32K) and a cheaper end reduction so the 3-row tile also wins below 8K.
+  Qwen4: q8_0 dense at 192 GB/s is 34% of its GPU time, RMS_NORM+MUL and MoE routing next.
 
 ## Phases
 
@@ -84,8 +95,8 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 ### Phase 4: Decode and placement
 - [~] Op fusion for decode (findings 04, 12, 13, 14). Done: add+RMS-norm partials on Alchemist (+3.2% Inkling);
       Inkling row clip, SITU, depth mix, short conv (+15.8%); barrier placement checked (true dependencies, nothing
-      to gain from reordering); loop controller, rel bias, MUL_MAT_ID → MUL for NVFP4 (+9.5%). Left: dynamic-tap
-      short conv (~2%).
+      to gain from reordering); loop controller, rel bias, MUL_MAT_ID → MUL for NVFP4 (+9.5%); dynamic-tap short conv
+      (+1.6%, finding 18). Left: ~1,480 small dispatches per Inkling token (~14 ms, finding 17).
 - [x] SIMD16 for small reduction shaders on Alchemist (finding 14): rms_norm (+14.7% Inkling decode, +13.6% prompts,
       +7% Qwen4 decode), depth mix, topk_moe. Rest checked in finding 15: nothing large left (scalar FA already avoids
       subgroup ops on Intel).
@@ -93,9 +104,10 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [~] MoE mat-vec bandwidth (findings 14, 15): IQ grid tables out of shared memory (IQ2_S 2.6x), NVFP4 word loads,
       q6_K workgroups, no MMVQ for small one-token q8_0 (+12.5% Inkling, +9.2% Qwen4). Left: NVFP4/IQ3_XXS still
       ~125-155 GB/s in the model (needs more loads in flight). Wider loads alone gave nothing (finding 16).
-- [~] Flash-attention decode (finding 16): the 4-row GQA tile spilled registers (92 -> 20 µs at 256 cells), more KV
-      splits (+6.8% Inkling decode, +11.7% at 16K). Left: long context is compute-bound at ~110 GB/s (global calls
-      1.28 ms at 64K cells, 18% of an Inkling token at 32K); needs a kernel that dequantizes K once for all query rows.
+- [~] Flash-attention decode (findings 16, 18): the 4-row GQA tile spilled registers (92 -> 20 µs at 256 cells), more
+      KV splits (+6.8% Inkling decode, +11.7% at 16K); a 3-row tile above 8K cells (32K call 695 -> 580 µs, +1.8% at
+      32K). Left: still instruction-bound (~160 GB/s at 32K); the interleaved KV-cache layout costs ~30%.
+- [x] Decode ceiling table (finding 17, `scripts/decode_ceiling.py`): both models at 27-30% of 408 GB/s.
 - [x] Count the xe FA scratch in memory planning (finding 13): reserved in the compute buffer.
 - [ ] Loop-aware `--fit` / `--n-cpu-moe` (finding 03): small upstream patch.
 - [ ] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
@@ -150,6 +162,10 @@ post only with their OK.
   decode (the GQA-3 tile spilled 251 registers) and twice the KV splits. Patch in
   `results/2026-12-13-a770-fa-decode/fork-patches/`. Small and gated on Alchemist; the row-split part may help other
   Intel GPUs with GQA 3 (Xe2 untested).
+- **Vulkan: 3-row flash-attention decode tile for GQA 3 above 8K cells on Alchemist; Inkling 2 dynamic-tap short conv
+  fusion** (finding 18), with perf/eval cases for Inkling's biased attention in the KV-cache layout. Patches in
+  `results/2026-12-13-a770-fa-longctx/fork-patches/`. The short-conv one is a port of CUDA #33060 and vendor-neutral;
+  the tile is gated on Alchemist.
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:

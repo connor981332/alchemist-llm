@@ -1,0 +1,20 @@
+== test X=0
+  6108/6108 tests passed
+  11/11 tests passed
+== test GGML_VK_AB_BASE=1
+  6108/6108 tests passed
+  11/11 tests passed
+== perf GGML_VK_AB_BASE=1
+32.90 us/run 52.24 us/run 154.07 us/run 225.20 us/run 342.82 us/run 695.43 us/run 1338.93 us/run
+19.87 us/run 31.52 us/run 51.59 us/run 332.74 us/run 678.63 us/run 1276.73 us/run 103.27 us/run 125.12 us/run 309.30 us/run 563.27 us/run 1111.97 us/run
+== perf X=0
+31.55 us/run 52.07 us/run 151.32 us/run 203.43 us/run 295.68 us/run 579.59 us/run 1104.97 us/run
+19.87 us/run 31.53 us/run 51.72 us/run 288.13 us/run 562.01 us/run 1062.09 us/run 102.98 us/run 124.31 us/run 308.86 us/run 564.14 us/run 1114.38 us/run
+== perf X=0
+31.55 us/run 52.33 us/run 151.38 us/run 203.79 us/run 297.29 us/run 582.47 us/run 1077.39 us/run
+19.87 us/run 31.53 us/run 52.01 us/run 288.96 us/run 563.37 us/run 1061.01 us/run 103.03 us/run 124.35 us/run 309.29 us/run 566.12 us/run 1117.98 us/run
+== perf GGML_VK_AB_BASE=1
+31.91 us/run 53.03 us/run 154.84 us/run 227.25 us/run 343.53 us/run 695.44 us/run 1339.48 us/run
+19.86 us/run 31.55 us/run 52.19 us/run 332.86 us/run 678.69 us/run 1269.52 us/run 103.22 us/run 125.06 us/run 311.64 us/run 568.24 us/run 1118.17 us/run
+
+[exited with code 0]

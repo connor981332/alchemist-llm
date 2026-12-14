@@ -1,0 +1,28 @@
+== base
+kv=1536	31.19 us/run
+kv=4096	52.44 us/run
+kv=16384	258.17 us/run
+kv=32768	502.07 us/run
+kv=65536	994.71 us/run
+19.86 us/run 31.52 us/run 51.69 us/run 332.51 us/run 681.50 us/run 1271.39 us/run 103.23 us/run 125.07 us/run 310.09 us/run 564.76 us/run 1115.93 us/run
+== stage
+kv=1536	39.96 us/run
+kv=4096	68.13 us/run
+kv=16384	298.71 us/run
+kv=32768	570.67 us/run
+kv=65536	1109.58 us/run
+20.53 us/run 32.17 us/run 54.48 us/run 267.99 us/run 533.32 us/run 1016.87 us/run 102.20 us/run 168.15 us/run 403.30 us/run 650.91 us/run 1173.60 us/run
+== stage-rs4
+kv=1536	33.52 us/run
+kv=4096	61.53 us/run
+kv=16384	281.12 us/run
+kv=32768	544.50 us/run
+kv=65536	1084.48 us/run
+15.95 us/run 26.98 us/run 50.81 us/run 248.48 us/run 500.39 us/run 948.45 us/run 100.58 us/run 168.39 us/run 403.65 us/run 653.76 us/run 1157.67 us/run
+== rs4
+kv=1536	34.19 us/run
+kv=4096	66.20 us/run
+kv=16384	406.31 us/run
+kv=32768	807.08 us/run
+kv=65536	1595.04 us/run
+17.71 us/run 33.07 us/run 63.99 us/run 457.55 us/run 944.45 us/run 1810.40 us/run 106.40 us/run 126.71 us/run 314.05 us/run 572.02 us/run 1128.05 us/run

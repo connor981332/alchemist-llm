@@ -74,3 +74,14 @@ Fork `alchemist` on b13235: one-token flash attention at 256-64K cells for Inkli
 split, KV splits and other tile parameters with ISA spill counts), the fork commit with a tg128/pp512 A-B-B-A at
 short context and 16K depth, a 32K-depth profile; negative results for MoE load widths, the xe decode kernel and
 Qwen4's q6_K output projection. See `NOTES.md` there and finding 16.
+
+## 2026-12-13-a770-ceiling
+Fork `alchemist` rebased onto b13253 (full test suite); decode ceiling: weight and K/V bytes per token by tensor type
+(`scripts/decode_ceiling.py`), perf-logger profiles and tg64 at 0/16K/32K depth for Inkling and Qwen4, CPU DRAM read
+bandwidth. See `NOTES.md` there and finding 17.
+
+## 2026-12-13-a770-fa-longctx
+Fork `alchemist` on b13253: one-token flash attention for Inkling with its relative-position bias at 1.5K-64K cells
+(kernel sweeps, an ablation of the loop, the KV-cache layout), the 3-row tile commit and the dynamic-tap short-conv
+fusion commit, each with a tg128/pp512 A-B-B-A at short context and depth; full suite. Fork commits in `fork-patches/`.
+See `NOTES.md` there and finding 18.
