@@ -109,3 +109,9 @@ Rebase onto b13269; Inkling's critical path: rotation-chain fusion (kept, +4.7% 
 (rejected), tail values in registers (kept), graph_optimize window, MoE rows per workgroup (rejected); same-day stock vs
 fork for Inkling; ceiling inputs on the final build (`ceiling/`); deploy needle checks. Fork commits in
 `fork-patches/`. The power-knob measurements were prepared (`pm_ab.sh`) but not run. See `NOTES.md` and finding 20.
+
+## 2026-12-14-a770-power-moe
+Rebase onto b13298; GPU power knobs measured on both services (`pm/`: forcewake + 2400 MHz floor Qwen4 +25%, Inkling
++11%; floor alone +13%; idle power per state); NVFP4 mat-vec decoded with ALU ops (kept, +1.7% Inkling tg); rejected:
+IQ3_XXS 16-bit index loads, one-subgroup MoE workgroups, q8_0 rows per workgroup, short-conv workgroup size; ceiling
+inputs on the final build (`ceiling/`); deploy needle checks. Fork commit in `fork-patches/`. See `NOTES.md` and finding 21.

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Keep an Intel Arc GPU (i915) awake and clocked up while llama-server is working, and let it idle otherwise.
 #
-# Why (finding 19/20): with MoE experts on the CPU the GPU idles between graph splits; i915/GuC SLPC then lowers the
-# clock and the GPU drops into RC6, and every restart pays a wake-up. That costs the Qwen4 service ~20% of its
-# generation speed. Holding the GPU's forcewake (no RC6) and a frequency floor while the server computes wins it back.
-#
+# Why (findings 19 and 21): with MoE experts on the CPU the GPU idles between graph splits; i915/GuC SLPC then lowers
+# the clock, and every restart pays a wake-up. Measured on the services (finding 21, A770, fork build, MTP on):
+#   Qwen4 generation 28.3 -> 35.4 tok/s (+25%) with forcewake + 2400 MHz floor, board power 93 -> 132 W while generating;
+#   Inkling 20.0 -> 22.3 tok/s (+11%), 116 -> 143 W. Floor alone: Qwen4 +13% (2400) / +6% (1800); forcewake alone +16%.
+#   Held while idle, forcewake + floor costs +49 W (38 -> 87 W), so this helper holds them only while the server works.
+#   A floor alone costs nothing idle (the GPU still enters RC6): FORCEWAKE=0 MIN_FREQ=2400 is the cheap variant.
 # How: every POLL seconds, read the CPU time of all llama-server processes from /proc. When they used more than
 # BUSY_CPU cores over the last interval, hold the knobs; release them after IDLE_SECS without work.
 # Runs as root (writes sysfs, opens debugfs); see configs/systemd/llama-gpu-awake.service. Stop it and every knob is
@@ -12,6 +14,7 @@
 #
 # Settings (environment): CARD (card1), MIN_FREQ (MHz floor while busy; empty = don't touch), FORCEWAKE (1 = hold
 # forcewake while busy), BUSY_CPU (0.5), IDLE_SECS (2), POLL (0.25). DRY_RUN=1 only prints what it would do.
+# Turn it off: sudo systemctl disable --now llama-gpu-awake (every knob goes back to its value at start).
 set -euo pipefail
 
 card=${CARD:-card1}; min_freq=${MIN_FREQ-2400}; forcewake=${FORCEWAKE:-1}

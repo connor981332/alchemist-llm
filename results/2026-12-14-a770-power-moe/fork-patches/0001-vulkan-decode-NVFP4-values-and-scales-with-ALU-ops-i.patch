@@ -1,0 +1,115 @@
+From 66940d61131d8c838dfd00fac182a88dbaf01e43 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Mon, 14 Dec 2026 17:45:18 -0700
+Subject: [PATCH] vulkan: decode NVFP4 values and scales with ALU ops in the
+ mat-vec shaders on Intel Alchemist
+
+The NVFP4 mat-vec looked up every E2M1 value and every UE4M3 scale in shared-memory tables, and each workgroup
+filled the 256-entry scale table behind a barrier. Placed in fp16 bits, an E2M1 nibble is 2^-14 times its value and
+a UE4M3 byte 2^-8 times its value (subnormals included, exact where fp16 denormals are kept, which ANV always does),
+so a few ALU ops replace the tables. Enabled with a specialization constant on Alchemist without OCP FP4.
+
+Inkling 2 decode MUL_MAT_ID (8 experts, 2304x1152): 73 -> 58 us; tg128 +1.7% (also at 16K), pp512 level.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp               |  9 ++++++---
+ .../ggml-vulkan/vulkan-shaders/dequant_funcs.glsl  | 14 ++++++++++++++
+ .../ggml-vulkan/vulkan-shaders/mul_mat_vec.comp    | 10 ++++++++++
+ 3 files changed, 30 insertions(+), 3 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 00a997e3d..ecbb15045 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3623,6 +3623,9 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     // Inkling's shapes: IQ2_S 203 -> 78 us, IQ2_XS 107 -> 73, IQ2_XXS 84 -> 75, IQ3_S 126 -> 116; IQ3_XXS's 1 KB
+     // table is faster in shared memory (79 vs 90).
+     const bool iq_grid_from_buffer = ggml_vk_intel_alchemist(device);
++    // NVFP4 mat-vec on Intel Alchemist: decode values and scales with ALU ops instead of shared-memory tables
++    // (exact only with fp16 denormals kept, which ANV always does). Inkling MUL_MAT_ID decode 73 -> 58 us, tg +1.7%.
++    const uint32_t nvfp4_alu = (ggml_vk_intel_alchemist(device) && !device->ocp_fp4) ? 1u : 0u;
+     auto const iq_grid_sc = [&](uint32_t len, uint32_t entry_size) -> std::array<uint32_t, 2> {
+         const bool from_buffer = iq_grid_from_buffer && len * entry_size >= 2048;
+         return { from_buffer ? 1u : 0u, from_buffer ? 1u : len };
+@@ -3687,7 +3690,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f32_f32[w][GGML_TYPE_IQ4_XS][i],  "mul_mat_vec_iq4_xs_f32_f32",  arr_dmmv_iq4_xs_f32_f32_len[reduc16],  arr_dmmv_iq4_xs_f32_f32_data[reduc16],  "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f32_f32[w][GGML_TYPE_IQ4_NL][i],  "mul_mat_vec_iq4_nl_f32_f32",  arr_dmmv_iq4_nl_f32_f32_len[reduc16],  arr_dmmv_iq4_nl_f32_f32_data[reduc16],  "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f32_f32[w][GGML_TYPE_MXFP4][i],   "mul_mat_vec_mxfp4_f32_f32",   OCP_DMMV_LEN(arr_dmmv_mxfp4_f32_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_mxfp4_f32_f32, reduc16), "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+-            ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f32_f32[w][GGML_TYPE_NVFP4][i],   "mul_mat_vec_nvfp4_f32_f32",   OCP_DMMV_LEN(arr_dmmv_nvfp4_f32_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_nvfp4_f32_f32, reduc16), "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
++            ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f32_f32[w][GGML_TYPE_NVFP4][i],   "mul_mat_vec_nvfp4_f32_f32",   OCP_DMMV_LEN(arr_dmmv_nvfp4_f32_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_nvfp4_f32_f32, reduc16), "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1, nvfp4_alu}, 1, true, use_subgroups16, force_subgroup_size16);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f32_f32[w][GGML_TYPE_F8_E4M3][i],   "mul_mat_vec_f8_e4m3_f32_f32",   arr_dmmv_f8_e4m3_f32_f32_len[reduc16], arr_dmmv_f8_e4m3_f32_f32_data[reduc16], "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+ 
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_F32 ][i], "mul_mat_vec_f32_f16_f32",  arr_dmmv_f32_f16_f32_len[reduc],  arr_dmmv_f32_f16_f32_data[reduc],  "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {1, 1, 1}, {wg_size_subgroup, 1, i+1}, 1, false, use_subgroups, force_subgroup_size);
+@@ -3717,7 +3720,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_IQ4_XS][i],  "mul_mat_vec_iq4_xs_f16_f32",  arr_dmmv_iq4_xs_f16_f32_len[reduc16],  arr_dmmv_iq4_xs_f16_f32_data[reduc16],  "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_IQ4_NL][i],  "mul_mat_vec_iq4_nl_f16_f32",  arr_dmmv_iq4_nl_f16_f32_len[reduc16],  arr_dmmv_iq4_nl_f16_f32_data[reduc16],  "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_MXFP4][i],   "mul_mat_vec_mxfp4_f16_f32",   OCP_DMMV_LEN(arr_dmmv_mxfp4_f16_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_mxfp4_f16_f32, reduc16), "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+-            ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_NVFP4][i],   "mul_mat_vec_nvfp4_f16_f32",   OCP_DMMV_LEN(arr_dmmv_nvfp4_f16_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_nvfp4_f16_f32, reduc16), "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
++            ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_NVFP4][i],   "mul_mat_vec_nvfp4_f16_f32",   OCP_DMMV_LEN(arr_dmmv_nvfp4_f16_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_nvfp4_f16_f32, reduc16), "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1, nvfp4_alu}, 1, true, use_subgroups16, force_subgroup_size16);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_f16_f32[w][GGML_TYPE_F8_E4M3][i],   "mul_mat_vec_f8_e4m3_f16_f32",   arr_dmmv_f8_e4m3_f16_f32_len[reduc16], arr_dmmv_f8_e4m3_f16_f32_data[reduc16], "main", mul_mat_vec_num_bindings, sizeof(vk_mat_vec_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, i+1}, 1, true, use_subgroups16, force_subgroup_size16);
+ 
+             if (device->integer_dot_product) {
+@@ -3791,7 +3794,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_f32[w][GGML_TYPE_IQ4_XS],  "mul_mat_vec_id_iq4_xs_f32",  arr_dmmv_id_iq4_xs_f32_f32_len[reduc16],  arr_dmmv_id_iq4_xs_f32_f32_data[reduc16],  "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq}, 1, true, use_subgroups16, force_subgroup_size16);
+         ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_f32[w][GGML_TYPE_IQ4_NL],  "mul_mat_vec_id_iq4_nl_f32",  arr_dmmv_id_iq4_nl_f32_f32_len[reduc16],  arr_dmmv_id_iq4_nl_f32_f32_data[reduc16],  "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq}, 1, true, use_subgroups16, force_subgroup_size16);
+         ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_f32[w][GGML_TYPE_MXFP4],   "mul_mat_vec_id_mxfp4_f32",   OCP_DMMV_LEN(arr_dmmv_id_mxfp4_f32_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_id_mxfp4_f32_f32, reduc16), "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq}, 1, true, use_subgroups16, force_subgroup_size16);
+-        ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_f32[w][GGML_TYPE_NVFP4],   "mul_mat_vec_id_nvfp4_f32",   OCP_DMMV_LEN(arr_dmmv_id_nvfp4_f32_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_id_nvfp4_f32_f32, reduc16), "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq}, 1, true, use_subgroups16, force_subgroup_size16);
++        ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_f32[w][GGML_TYPE_NVFP4],   "mul_mat_vec_id_nvfp4_f32",   OCP_DMMV_LEN(arr_dmmv_id_nvfp4_f32_f32, reduc16), OCP_DMMV_DATA(arr_dmmv_id_nvfp4_f32_f32, reduc16), "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq, 1u, nvfp4_alu}, 1, true, use_subgroups16, force_subgroup_size16);
+         ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_f32[w][GGML_TYPE_F8_E4M3],   "mul_mat_vec_id_f8_e4m3_f32",   arr_dmmv_id_f8_e4m3_f32_f32_len[reduc16], arr_dmmv_id_f8_e4m3_f32_f32_data[reduc16], "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_iq, 1, 1}, {wg_size_subgroup16, rm_iq}, 1, true, use_subgroups16, force_subgroup_size16);
+ 
+         if (device->integer_dot_product) {
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/dequant_funcs.glsl b/ggml/src/ggml-vulkan/vulkan-shaders/dequant_funcs.glsl
+index fe4ae8d49..a72aee774 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/dequant_funcs.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/dequant_funcs.glsl
+@@ -541,6 +541,20 @@ vec4 dequantize4(uint ib, uint iqs, uint a_offset) {
+     // iqs is a multiple of 4: the four values are one nibble of each byte of one 32-bit word, so load the word
+     // once instead of four single bytes (byte loads are slow on Intel: MUL_MAT_ID decode 89 -> 74 us on an A770)
+     const uint sub = iqs >> 4;
++#ifdef NVFP4_ALU_DECODE_SC
++    if (NVFP4_ALU_DECODE) {
++        // Placed in fp16 bits, an E2M1 nibble s.e.m reads as 2^-14 times its value ((n & 7) << 9 for e and m, sign
++        // bit 3 -> 15; e = 0 lands on fp16 subnormals, exact as long as fp16 denormals are kept), and a UE4M3 scale
++        // (u & 0x7F) << 7 as 2^-8 times its value (subnormal scales included). 0x7F is NaN and counts as 0.
++        const uint du = (data_a_packed32[a_offset + ib].d[0] >> (sub * 8u)) & 0xFFu;
++        const float d = du == 0x7Fu ? 0.0 : unpackHalf2x16((du & 0x7Fu) << 7).x * 4194304.0; // 2^(8+14)
++        const uint x = (data_a_packed32[a_offset + ib].qs[(sub * 8u + (iqs & 7)) / 4u] >> ((iqs & 8) >> 1)) & 0x0F0F0F0Fu;
++        const uint y = x >> 16;
++        const uint h01 = ((x & 0x7u) << 9) | ((x & 0x8u) << 12) | ((x & 0x700u) << 17) | ((x & 0x800u) << 20);
++        const uint h23 = ((y & 0x7u) << 9) | ((y & 0x8u) << 12) | ((y & 0x700u) << 17) | ((y & 0x800u) << 20);
++        return vec4(unpackHalf2x16(h01), unpackHalf2x16(h23)) * d;
++    }
++#endif
+     const float d = ue4m3_to_fp32(data_a[a_offset + ib].d[sub]);
+     const uint shift = (iqs & 8) >> 1; // 0 or 4
+     const uint vui = data_a_packed32[a_offset + ib].qs[(sub * 8u + (iqs & 7)) / 4u] >> shift;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec.comp
+index 6a32538df..25a99339a 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec.comp
+@@ -6,6 +6,13 @@
+ 
+ #if defined(DATA_A_NVFP4)
+ #define NVFP4_PACKED32_LOADS
++#if !defined(USE_OCP_FP4)
++// Decode the E2M1 values and UE4M3 scales with a few ALU ops instead of the shared-memory tables (set on Intel
++// Alchemist). Drops the per-workgroup table fill and its barrier, and one shared-memory load per value.
++// Exact only where fp16 denormals are kept (ANV can't flush them: shaderDenormFlushToZeroFloat16 = false).
++layout (constant_id = 3) const bool NVFP4_ALU_DECODE = false;
++#define NVFP4_ALU_DECODE_SC
++#endif
+ #endif
+ #include "dequant_funcs.glsl"
+ 
+@@ -256,6 +263,9 @@ void main() {
+     const uint first_row = NUM_ROWS * (gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z);
+ 
+ #ifdef NEEDS_INIT_IQ_SHMEM
++#ifdef NVFP4_ALU_DECODE_SC
++    if (!NVFP4_ALU_DECODE)
++#endif
+     init_iq_shmem(gl_WorkGroupSize);
+ #endif
+ 
+-- 
+2.56.1
+

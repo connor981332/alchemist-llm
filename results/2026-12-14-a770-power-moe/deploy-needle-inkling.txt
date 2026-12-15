@@ -1,0 +1,3 @@
+prompt 28987 tok @ 359.2 t/s | gen 686 tok @ 19.0 t/s | wall 116.9s | finish stop | needle FOUND
+answer: 1. The codename is **MARMALADE-42**.  2. These files are a set of engineering tuning and benchmark findings for running large open models (Qwen4-35B-A3B and Inkling 2 Mini) with llama.cpp on an Intel 
+{"label": "deploy-inkling", "prompt_tokens": 28987, "prompt_tps": 359.2, "gen_tokens": 686, "gen_tps": 19.0, "wall_s": 116.9, "finish": "stop", "reasoning_chars": 1868, "needle_found": true, "draft_n": null, "draft_accepted": null}

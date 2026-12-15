@@ -1,0 +1,4 @@
+# base: TMP_Q8_ROWS=2
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         36.28 ± 0.08 |
+# base: TMP_Q8_ROWS=2
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         36.28 ± 0.08 |

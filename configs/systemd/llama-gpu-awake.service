@@ -9,7 +9,8 @@ After=sys-kernel-debug.mount
 
 [Service]
 Type=simple
-# Settings: see the script's header. The floor/forcewake choice comes from finding 20.
+# Settings: see the script's header. Forcewake + 2400 MHz floor while busy (finding 21: Qwen4 +25%, Inkling +11%,
+# +27-39 W only while generating). Cheap variant without idle-time risk: FORCEWAKE=0 (Qwen4 +13%).
 Environment=CARD=card1 MIN_FREQ=2400 FORCEWAKE=1 BUSY_CPU=0.5 IDLE_SECS=2 POLL=0.25
 ExecStart=/usr/local/sbin/llama-gpu-awake
 Restart=on-failure

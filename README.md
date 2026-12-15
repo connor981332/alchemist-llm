@@ -59,9 +59,11 @@ with the experts of 20 layers on the CPU):
 Qwen4's service generation did not gain, and [finding 19](docs/findings/19-qwen4-service-power-management.md)
 found why: at 256K context `--fit` puts the experts of 28 of its 41 blocks on the CPU, so the GPU idles while the CPU
 works, and the GPU's power management (i915/GuC) lowers its clock and pays a wake-up per round trip. The fork's faster
-kernels make the GPU idle more, so the clock drops further and the gain is lost. With the GPU held awake at full clock
-(a root setting, +37 W while held, not applied) the service generates 35.2-35.6 tok/s on the fork vs 33.3-33.8 on
-stock, against ~28 normally. MTP and its 4-token batches are not the cause.
+kernels make the GPU idle more, so the clock drops further and the gain is lost. Measured on the services
+([finding 21](docs/findings/21-power-knobs-and-nvfp4-alu-decode.md)): holding the GPU awake (forcewake) with a 2400 MHz
+clock floor takes Qwen4's service from 28.3 to 35.4 tok/s (+25%) and Inkling's from 20.0 to 22.3 (+11%), for +27-39 W
+while generating; a floor alone gives Qwen4 +13% and costs nothing at idle. A root helper that holds them only while
+llama-server works is in `scripts/llama-gpu-awake.sh` (not installed by default). MTP and its 4-token batches are not the cause.
 
 ### Where the gains came from
 **Configuration (no code changes)** decides what runs and how much context fits:
@@ -87,6 +89,8 @@ stock, against ~28 normally. MTP and its 4-token batches are not the cause.
 | mat-vec kernels: lookup tables out of shared memory, NVFP4 word loads, workgroup sizes | +12.5% | +9.2% | [15](docs/findings/15-moe-matvec-occupancy-and-placement.md) |
 | flash-attention decode: a tile that spilled registers, more KV splits | +6.8% (+11.7% at 16K) | +3-6% | [16](docs/findings/16-flash-attention-decode-spills.md) |
 | long-context attention tile; dynamic-tap short conv fused | +1.6% (+1.8% more at 32K) | = | [18](docs/findings/18-fa-long-context-and-dynamic-short-conv.md) |
+| depth mix + next norm fused; KV rotation chains fused | +0.5%, +4.7% | = | [19](docs/findings/19-qwen4-service-power-management.md), [20](docs/findings/20-inkling-rotation-fusion-and-critical-path.md) |
+| NVFP4 mat-vec: values and scales decoded with ALU ops instead of shared-memory tables | +1.7% | = (no NVFP4) | [21](docs/findings/21-power-knobs-and-nvfp4-alu-decode.md) |
 
 Most of what was lost came from the driver and the code mismatching on Alchemist, not from weak hardware:
 subgroup sizes (ANV picks SIMD8/16/32 per shader unless told), register spills, shared-memory tables that capped

@@ -1,0 +1,6 @@
+gpu_pm: state default, 20.0 s, act_freq mean 0 MHz (awake samples 0 MHz, 0% awake), rc6 100.0%, power 38.1 W
+gpu_pm: state forcewake, 20.0 s, act_freq mean 1400 MHz (awake samples 1400 MHz, 100% awake), rc6 0.0%, power 68.6 W
+gpu_pm: state floor2400, 20.0 s, act_freq mean 0 MHz (awake samples 0 MHz, 0% awake), rc6 100.0%, power 38.1 W
+gpu_pm: state fw_floor2400, 20.0 s, act_freq mean 2400 MHz (awake samples 2400 MHz, 100% awake), rc6 0.0%, power 87.0 W
+gpu_pm: state floor1800, 20.0 s, act_freq mean 0 MHz (awake samples 0 MHz, 0% awake), rc6 100.0%, power 38.1 W
+gpu_pm: state default, 20.0 s, act_freq mean 0 MHz (awake samples 0 MHz, 0% awake), rc6 100.0%, power 38.0 W
