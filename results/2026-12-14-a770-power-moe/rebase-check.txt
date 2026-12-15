@@ -1,0 +1,8 @@
+# old $HOME/.local/opt/llama.cpp/fork-26b13f2d0
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         35.53 ± 0.10 |
+# new $HOME/Work/llama.cpp/build/bin
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         35.64 ± 0.08 |
+# new $HOME/Work/llama.cpp/build/bin
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         35.63 ± 0.07 |
+# old $HOME/.local/opt/llama.cpp/fork-26b13f2d0
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |  99 |   q8_0 |   q8_0 |   1 |           tg128 |         35.53 ± 0.09 |

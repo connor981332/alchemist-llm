@@ -1,0 +1,582 @@
+CMAKE_BUILD_TYPE=Release
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(ggml-vulkan-shaderc-build) uses the default configure
+  command without a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the
+  external project's install prefix at the CMake default; the NEW behavior
+  sets it to <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/share/cmake/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/share/cmake/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  ggml/src/ggml-vulkan/cmake/shaderc.cmake:41 (ExternalProject_Add)
+  ggml/src/ggml-vulkan/CMakeLists.txt:19 (ggml_vk_add_shaderc)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+[  1%] Performing build step for 'vulkan-shaders-gen'
+[  1%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  3%] Building CXX object common/CMakeFiles/llama-common-base.dir/build-info.cpp.o
+[  4%] Provisioning UI assets
+[  6%] Built target vendor-hash
+[  7%] Built target vendor-wuffs
+[  7%] Built target cpp-httplib
+[  7%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[  9%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+[  9%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[  9%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[ 10%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[ 10%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[ 10%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[ 10%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[ 12%] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+-- UI: downloading from b13324: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b13324/dist.tar.gz
+[ 50%] Building CXX object CMakeFiles/vulkan-shaders-gen.dir/vulkan-shaders-gen.cpp.o
+[  0%] Built target spirv-tools-tables
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-header-DebugInfo
+[  0%] Built target core_tables
+[  0%] Built target extinst_tables
+[ 30%] Built target SPIRV-Tools-static
+-- UI: download dist.tar.gz.sha256 from b13324 failed: "HTTP response code said error"
+-- UI: downloading from latest: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/latest/dist.tar.gz
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 12%] No install step for 'ggml-vulkan-shaderc-build'
+[ 13%] Completed 'ggml-vulkan-shaderc-build'
+[ 13%] Linking CXX static library libllama-common-base.a
+[ 16%] Built target ggml-vulkan-shaderc-build
+-- UI: local dist.tar.gz matches checksum from latest, skipping download
+[ 16%] Built target llama-common-base
+-- UI: archive verified and extracted
+-- UI: HF download succeeded, stamp updated (ggml-org/llama-ui|b13324, resolved: latest)
+-- UI: assets unchanged, skipping embedding
+[ 16%] Built target llama-ui-assets
+[ 16%] Built target llama-ui
+[ 16%] Linking CXX shared library ../../bin/libggml-base.so
+[ 16%] Built target ggml-base
+[ 16%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[ 16%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[ 18%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[ 18%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[ 18%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[ 19%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
+[ 19%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[ 21%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[ 22%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[ 22%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[ 22%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+[ 22%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[ 24%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+[ 24%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[ 24%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.o
+[ 24%] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.o
+[100%] Linking CXX executable vulkan-shaders-gen
+[100%] Built target vulkan-shaders-gen
+[ 25%] Performing install step for 'vulkan-shaders-gen'
+-- Installing: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 25%] Completed 'vulkan-shaders-gen'
+[ 27%] Built target vulkan-shaders-gen
+[ 28%] Generate Vulkan shader variant definitions
+[ 28%] Embed Vulkan shader sources
+[ 28%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan.cpp.o
+[ 30%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-buffers.cpp.o
+[ 30%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-comm.cpp.o
+[ 30%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-debug.cpp.o
+[ 31%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-shader-variants.cpp.o
+[ 31%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-shader-sources.cpp.o
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14320:6: warning: no previous declaration for ‘void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14320 | void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14353:6: warning: no previous declaration for ‘void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14353 | void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14386:6: warning: no previous declaration for ‘void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14386 | void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14448:6: warning: no previous declaration for ‘void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14448 | void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14500:6: warning: no previous declaration for ‘void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14500 | void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14535:6: warning: no previous declaration for ‘void ggml_vk_loop_ctrl_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14535 | void ggml_vk_loop_ctrl_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:15152:6: warning: no previous declaration for ‘void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+15152 | void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 31%] Linking CXX shared library ../../bin/libggml-cpu.so
+[ 31%] Built target ggml-cpu
+In file included from /usr/include/c++/16/algorithm:62,
+                 from /usr/include/vulkan/vulkan.hpp:15,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-types.h:26,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:2,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-common.h:2,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:1:
+In function ‘_OutIter std::__copy_move_a2(_InIter, _Sent, _OutIter) [with bool _IsMove = false; _InIter = const unsigned int*; _Sent = const unsigned int*; _OutIter = unsigned int*]’,
+    inlined from ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:490:42,
+    inlined from ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:498:31,
+    inlined from ‘_OI std::copy(_II, _II, _OI) [with _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:640:7,
+    inlined from ‘void std::vector<_Tp, _Alloc>::_M_assign_aux(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const unsigned int*; _Tp = unsigned int; _Alloc = std::allocator<unsigned int>]’ at /usr/include/c++/16/bits/vector.tcc:347:19:
+/usr/include/c++/16/bits/stl_algobase.h:424:32: warning: argument 1 null where non-null expected because argument 3 is nonzero [-Wnonnull]
+  424 |               __builtin_memmove(_GLIBCXX_TO_ADDR(__result),
+      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  425 |                                 _GLIBCXX_TO_ADDR(__first),
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~
+  426 |                                 __n * sizeof(*__first));
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/c++/16/bits/stl_algobase.h:424:32: note: in a call to built-in function ‘void* __builtin_memmove(void*, const void*, long unsigned int)’
+[ 31%] Linking CXX shared library ../../../bin/libggml-vulkan.so
+[ 31%] Built target ggml-vulkan
+[ 33%] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[ 33%] Linking CXX shared library ../../bin/libggml.so
+[ 33%] Built target ggml
+[ 33%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_4_cxx.cxx.o
+[ 33%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_12_cxx.cxx.o
+[ 33%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_3_cxx.cxx.o
+[ 34%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_11_cxx.cxx.o
+[ 34%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_2_cxx.cxx.o
+[ 34%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o
+[ 34%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_9_cxx.cxx.o
+[ 36%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_8_cxx.cxx.o
+[ 37%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_0_cxx.cxx.o
+[ 39%] Building CXX object src/CMakeFiles/llama.dir/llama-adapter.cpp.o
+[ 39%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_1_cxx.cxx.o
+[ 39%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_7_cxx.cxx.o
+[ 39%] Building CXX object src/CMakeFiles/llama.dir/llama.cpp.o
+[ 39%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_6_cxx.cxx.o
+[ 40%] Building CXX object src/CMakeFiles/llama.dir/Unity/unity_5_cxx.cxx.o
+[ 40%] Building CXX object src/CMakeFiles/llama.dir/llama-cparams.cpp.o
+[ 40%] Building CXX object src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[ 42%] Building CXX object src/CMakeFiles/llama.dir/llama-graph.cpp.o
+[ 42%] Building CXX object src/CMakeFiles/llama.dir/llama-hparams.cpp.o
+[ 42%] Building CXX object src/CMakeFiles/llama.dir/llama-arch.cpp.o
+[ 42%] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
+[ 42%] Building CXX object src/CMakeFiles/llama.dir/llama-batch.cpp.o
+[ 43%] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
+[ 45%] Building CXX object src/CMakeFiles/llama.dir/llama-chat.cpp.o
+[ 45%] Building CXX object src/CMakeFiles/llama.dir/llama-context.cpp.o
+[ 45%] Building CXX object src/CMakeFiles/llama.dir/llama-impl.cpp.o
+[ 45%] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
+[ 45%] Building CXX object src/CMakeFiles/llama.dir/llama-moe-cache.cpp.o
+[ 45%] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.o
+[ 46%] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.o
+[ 46%] Building CXX object src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.o
+[ 46%] Building CXX object src/CMakeFiles/llama.dir/llama-memory.cpp.o
+[ 46%] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
+[ 48%] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
+[ 48%] Building CXX object src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
+[ 48%] Building CXX object src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.o
+[ 50%] Building CXX object src/CMakeFiles/llama.dir/llama-mmap.cpp.o
+[ 50%] Building CXX object src/CMakeFiles/llama.dir/llama-model-loader.cpp.o
+[ 50%] Building CXX object src/CMakeFiles/llama.dir/llama-model-saver.cpp.o
+[ 51%] Building CXX object src/CMakeFiles/llama.dir/llama-model.cpp.o
+[ 51%] Building CXX object src/CMakeFiles/llama.dir/llama-quant.cpp.o
+[ 51%] Building CXX object src/CMakeFiles/llama.dir/llama-sampler.cpp.o
+[ 51%] Building CXX object src/CMakeFiles/llama.dir/llama-vocab.cpp.o
+[ 51%] Linking CXX shared library ../bin/libllama.so
+[ 54%] Built target llama
+[ 54%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper.cpp.o
+[ 54%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper-gen.cpp.o
+[ 56%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-model.cpp.o
+[ 56%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-subcontext.cpp.o
+[ 57%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_4_cxx.cxx.o
+[ 57%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-graph.cpp.o
+[ 57%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_3_cxx.cxx.o
+[ 57%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper-video-ffmpeg.cpp.o
+[ 57%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_2_cxx.cxx.o
+[ 57%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_1_cxx.cxx.o
+[ 59%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_0_cxx.cxx.o
+[ 59%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd.cpp.o
+[ 60%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-image.cpp.o
+[ 60%] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-audio.cpp.o
+[ 60%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/harmony-xml.cpp.o
+[ 60%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/apertus.cpp.o
+[ 62%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/gigachat-v3.cpp.o
+[ 62%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/gpt-oss.cpp.o
+[ 63%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/parsers.cpp.o
+[ 63%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/cohere2moe.cpp.o
+[ 63%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/functionary-v3-2.cpp.o
+[ 63%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/gemma4.cpp.o
+[ 65%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/inkling.cpp.o
+[ 65%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/kimi-k2.cpp.o
+[ 65%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/ling3.cpp.o
+[ 65%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/lfm2.cpp.o
+[ 65%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/llm-jp-harmony.cpp.o
+[ 65%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/deepseek.cpp.o
+[ 66%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/minicpm5.cpp.o
+[ 68%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/kimi-k3.cpp.o
+[ 68%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/k2-horizon.cpp.o
+[ 68%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/minimax-m3.cpp.o
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/models/hy-v4.cpp:1,
+                 from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_1_cxx.cxx:4:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/mtmd-subcontext.cpp:2:
+$HOME/Work/llama.cpp/tools/mtmd/mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/models/fish-s2-spkenc.cpp:1,
+                 from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_3_cxx.cxx:4:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_3_cxx.cxx:43:
+$HOME/Work/llama.cpp/tools/mtmd/models/soprano.cpp: In member function ‘virtual ggml_cgraph* mtmd_graph_soprano::build()’:
+$HOME/Work/llama.cpp/tools/mtmd/models/soprano.cpp:14:83: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   14 |     cur = ggml_interpolate(ctx0, cur, n_up, n_inp, 1, 1, GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ALIGN_CORNERS);
+      |                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/mtmd.cpp:2:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/models/qwen2vl.cpp:1,
+                 from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_2_cxx.cxx:4:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/mtmd-model.cpp:3:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_2_cxx.cxx:13:
+$HOME/Work/llama.cpp/tools/mtmd/models/qwen3vl.cpp: In member function ‘virtual ggml_cgraph* mtmd_graph_qwen3vl::build()’:
+$HOME/Work/llama.cpp/tools/mtmd/models/qwen3vl.cpp:40:90: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   40 |     ggml_tensor * learned_pos_embd = resize_position_embeddings(GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ALIGN_CORNERS);
+      |                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_2_cxx.cxx:28:
+$HOME/Work/llama.cpp/tools/mtmd/models/ling3vl.cpp: In member function ‘virtual ggml_cgraph* mtmd_graph_ling3vl::build()’:
+$HOME/Work/llama.cpp/tools/mtmd/models/ling3vl.cpp:41:90: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   41 |     ggml_tensor * learned_pos_embd = resize_position_embeddings(GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ALIGN_CORNERS);
+      |                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/models/step3vl.cpp:1,
+                 from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_4_cxx.cxx:4:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/mtmd-graph.cpp:1:
+$HOME/Work/llama.cpp/tools/mtmd/mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/models/chatterbox-gen.cpp:1,
+                 from $HOME/Work/llama.cpp/build-deploy/tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_0_cxx.cxx:4:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from $HOME/Work/llama.cpp/tools/mtmd/models/models.h:3,
+                 from $HOME/Work/llama.cpp/tools/mtmd/mtmd-audio.cpp:3:
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:12:62: warning: bitwise operation between different enumeration types ‘ggml_scale_mode’ and ‘ggml_scale_flag’ is deprecated [-Wdeprecated-enum-enum-conversion]
+   12 | #define DEFAULT_INTERPOLATION_MODE (GGML_SCALE_MODE_BILINEAR | GGML_SCALE_FLAG_ANTIALIAS)
+      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/tools/mtmd/models/../mtmd-graph.h:84:76: note: in expansion of macro ‘DEFAULT_INTERPOLATION_MODE’
+   84 |     ggml_tensor * resize_position_embeddings(uint32_t interpolation_mode = DEFAULT_INTERPOLATION_MODE);
+      |                                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 68%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/ministral3.cpp.o
+[ 69%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/muse-glimmer.cpp.o
+[ 69%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/muse-spark.cpp.o
+[ 69%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/olala.cpp.o
+[ 71%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/qwen3-coder.cpp.o
+[ 71%] Building CXX object common/CMakeFiles/llama-common.dir/parsers/translate-gemma.cpp.o
+[ 71%] Building CXX object common/CMakeFiles/llama-common.dir/arg.cpp.o
+[ 71%] Building CXX object common/CMakeFiles/llama-common.dir/chat-auto-parser-generator.cpp.o
+[ 72%] Building CXX object common/CMakeFiles/llama-common.dir/chat-auto-parser-helpers.cpp.o
+[ 72%] Building CXX object common/CMakeFiles/llama-common.dir/chat-diff-analyzer.cpp.o
+[ 72%] Building CXX object common/CMakeFiles/llama-common.dir/chat-peg-parser.cpp.o
+[ 72%] Building CXX object common/CMakeFiles/llama-common.dir/chat.cpp.o
+[ 72%] Building CXX object common/CMakeFiles/llama-common.dir/common.cpp.o
+[ 74%] Building CXX object common/CMakeFiles/llama-common.dir/console.cpp.o
+[ 74%] Building CXX object common/CMakeFiles/llama-common.dir/debug.cpp.o
+[ 74%] Building CXX object common/CMakeFiles/llama-common.dir/download.cpp.o
+[ 74%] Building CXX object common/CMakeFiles/llama-common.dir/fit.cpp.o
+[ 74%] Building CXX object common/CMakeFiles/llama-common.dir/hf-cache.cpp.o
+[ 75%] Building CXX object common/CMakeFiles/llama-common.dir/file-lock.cpp.o
+[ 75%] Building CXX object common/CMakeFiles/llama-common.dir/imatrix-loader.cpp.o
+[ 77%] Building CXX object common/CMakeFiles/llama-common.dir/json-schema-to-grammar.cpp.o
+[ 77%] Building CXX object common/CMakeFiles/llama-common.dir/json-schema.cpp.o
+[ 77%] Building CXX object common/CMakeFiles/llama-common.dir/json.cpp.o
+[ 78%] Building CXX object common/CMakeFiles/llama-common.dir/llguidance.cpp.o
+[ 78%] Building CXX object common/CMakeFiles/llama-common.dir/log.cpp.o
+[ 78%] Building CXX object common/CMakeFiles/llama-common.dir/ngram-cache.cpp.o
+[ 80%] Building CXX object common/CMakeFiles/llama-common.dir/ngram-map.cpp.o
+[ 80%] Building CXX object common/CMakeFiles/llama-common.dir/peg-parser.cpp.o
+[ 80%] Building CXX object common/CMakeFiles/llama-common.dir/preset.cpp.o
+[ 81%] Building CXX object common/CMakeFiles/llama-common.dir/reasoning-budget.cpp.o
+[ 81%] Building CXX object common/CMakeFiles/llama-common.dir/sampling.cpp.o
+[ 81%] Building CXX object common/CMakeFiles/llama-common.dir/speculative.cpp.o
+[ 81%] Building CXX object common/CMakeFiles/llama-common.dir/jinja/value.cpp.o
+[ 83%] Linking CXX shared library ../../bin/libmtmd.so
+[ 83%] Built target mtmd
+[ 83%] Linking CXX shared library ../bin/libllama-common.so
+[ 89%] Built target llama-common
+[ 89%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-tools.cpp.o
+[ 90%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-mcp.cpp.o
+[ 90%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-chat.cpp.o
+[ 90%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-schema.cpp.o
+[ 90%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-slot-sched.cpp.o
+[ 90%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-task.cpp.o
+[ 92%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-queue.cpp.o
+[ 92%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-common.cpp.o
+[ 92%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-decision.cpp.o
+[ 93%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-context.cpp.o
+[ 93%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-realtime.cpp.o
+[ 93%] Building CXX object tools/server/CMakeFiles/server-context.dir/server-stream.cpp.o
+[ 95%] Linking CXX static library libserver-context.a
+[ 95%] Built target server-context
+[ 96%] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-connect.cpp.o
+[ 96%] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-http.cpp.o
+[ 98%] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-models-sched.cpp.o
+[ 98%] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-models.cpp.o
+[ 98%] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-service.cpp.o
+[ 98%] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server.cpp.o
+$HOME/Work/llama.cpp/tools/server/server-service.cpp: In member function ‘bool server_service::init(const common_params&, server_models_routes&, const std::function<void(server_http_context&)>&, const wrap_t&, std::function<void()>)’:
+$HOME/Work/llama.cpp/tools/server/server-service.cpp:177:52: warning: ‘std::filesystem::__cxx11::path std::filesystem::__cxx11::u8path(const _Source&) [with _Source = std::__cxx11::basic_string<char>; _Require = path; _CharT = char]’ is deprecated: use 'path((const char8_t*)&*source)' instead [-Wdeprecated-declarations]
+  177 |     std::filesystem::remove(std::filesystem::u8path(sock), ec); // left by a service that died
+      |                             ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+In file included from /usr/include/c++/16/filesystem:55,
+                 from $HOME/Work/llama.cpp/common/./common.h:20,
+                 from $HOME/Work/llama.cpp/tools/server/server-service.h:3,
+                 from $HOME/Work/llama.cpp/tools/server/server-service.cpp:1:
+/usr/include/c++/16/bits/fs_path.h:847:5: note: declared here
+  847 |     u8path(const _Source& __source)
+      |     ^~~~~~
+$HOME/Work/llama.cpp/tools/server/server-service.cpp: In member function ‘void server_service::shutdown()’:
+$HOME/Work/llama.cpp/tools/server/server-service.cpp:326:52: warning: ‘std::filesystem::__cxx11::path std::filesystem::__cxx11::u8path(const _Source&) [with _Source = std::__cxx11::basic_string<char>; _Require = path; _CharT = char]’ is deprecated: use 'path((const char8_t*)&*source)' instead [-Wdeprecated-declarations]
+  326 |     std::filesystem::remove(std::filesystem::u8path(sock), ec);
+      |                             ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/usr/include/c++/16/bits/fs_path.h:847:5: note: declared here
+  847 |     u8path(const _Source& __source)
+      |     ^~~~~~
+$HOME/Work/llama.cpp/tools/server/server-models.cpp: In member function ‘std::string server_models::spawn(const spawn_options&)’:
+$HOME/Work/llama.cpp/tools/server/server-models.cpp:1463:87: warning: ‘std::filesystem::__cxx11::path std::filesystem::__cxx11::u8path(const _Source&) [with _Source = std::__cxx11::basic_string<char>; _Require = path; _CharT = char]’ is deprecated: use 'path((const char8_t*)&*source)' instead [-Wdeprecated-declarations]
+ 1463 |             if (preset.get_option(key, val) && !val.empty() && std::filesystem::u8path(val).is_relative()) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+In file included from /usr/include/c++/16/filesystem:55,
+                 from $HOME/Work/llama.cpp/common/./common.h:20,
+                 from $HOME/Work/llama.cpp/tools/server/server-common.h:3,
+                 from $HOME/Work/llama.cpp/tools/server/server-models.cpp:1:
+/usr/include/c++/16/bits/fs_path.h:847:5: note: declared here
+  847 |     u8path(const _Source& __source)
+      |     ^~~~~~
+$HOME/Work/llama.cpp/tools/server/server-models.cpp:1464:76: warning: ‘std::filesystem::__cxx11::path std::filesystem::__cxx11::u8path(const _Source&) [with _Source = std::__cxx11::basic_string<char>; _Require = path; _CharT = char]’ is deprecated: use 'path((const char8_t*)&*source)' instead [-Wdeprecated-declarations]
+ 1464 |                 preset.set_option(ctx_preset, key, (std::filesystem::u8path(opts.cwd) / std::filesystem::u8path(val)).string());
+      |                                                     ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+/usr/include/c++/16/bits/fs_path.h:847:5: note: declared here
+  847 |     u8path(const _Source& __source)
+      |     ^~~~~~
+$HOME/Work/llama.cpp/tools/server/server-models.cpp:1464:112: warning: ‘std::filesystem::__cxx11::path std::filesystem::__cxx11::u8path(const _Source&) [with _Source = std::__cxx11::basic_string<char>; _Require = path; _CharT = char]’ is deprecated: use 'path((const char8_t*)&*source)' instead [-Wdeprecated-declarations]
+ 1464 |                 preset.set_option(ctx_preset, key, (std::filesystem::u8path(opts.cwd) / std::filesystem::u8path(val)).string());
+      |                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/usr/include/c++/16/bits/fs_path.h:847:5: note: declared here
+  847 |     u8path(const _Source& __source)
+      |     ^~~~~~
+$HOME/Work/llama.cpp/tools/server/server-models.cpp:1493:43: warning: ‘std::filesystem::__cxx11::path std::filesystem::__cxx11::u8path(const _Source&) [with _Source = std::__cxx11::basic_string<char>; _Require = path; _CharT = char]’ is deprecated: use 'path((const char8_t*)&*source)' instead [-Wdeprecated-declarations]
+ 1493 |             name = std::filesystem::u8path(p.model.path).stem().string();
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/usr/include/c++/16/bits/fs_path.h:847:5: note: declared here
+  847 |     u8path(const _Source& __source)
+      |     ^~~~~~
+[ 98%] Linking CXX shared library ../../bin/libllama-server-impl.so
+[ 98%] Built target llama-server-impl
+[ 98%] Linking CXX executable ../../bin/llama-server
+[100%] Built target llama-server
+[  1%] Built target llama-common-base
+[  1%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  3%] Performing build step for 'vulkan-shaders-gen'
+[  3%] Built target cpp-httplib
+[  9%] Built target ggml-base
+[ 19%] Built target ggml-cpu
+[  0%] Built target spirv-tools-tables
+[  0%] Built target spirv-tools-header-DebugInfo
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target core_tables
+[ 21%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target extinst_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 21%] Completed 'vulkan-shaders-gen'
+[ 30%] Built target SPIRV-Tools-static
+[ 23%] Built target vulkan-shaders-gen
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 23%] No install step for 'ggml-vulkan-shaderc-build'
+[ 25%] Completed 'ggml-vulkan-shaderc-build'
+[ 28%] Built target ggml-vulkan-shaderc-build
+[ 34%] Built target ggml-vulkan
+[ 36%] Built target ggml
+[ 63%] Built target llama
+[ 98%] Built target llama-common
+[100%] Building CXX object tools/llama-bench/CMakeFiles/llama-bench-impl.dir/llama-bench.cpp.o
+[100%] Linking CXX shared library ../../bin/libllama-bench-impl.so
+[100%] Built target llama-bench-impl
+[100%] Linking CXX executable ../../bin/llama-bench
+[100%] Built target llama-bench
+[  1%] Performing build step for 'vulkan-shaders-gen'
+[  1%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  2%] Built target vendor-wuffs
+[  4%] Provisioning UI assets
+[  7%] Built target llama-common-base
+[  7%] Built target vendor-hash
+[  7%] Built target cpp-httplib
+[ 11%] Built target ggml-base
+-- UI: HF stamp matches 'ggml-org/llama-ui|b13324', skipping HF fetch
+-- UI: assets unchanged, skipping embedding
+[ 11%] Built target llama-ui-assets
+[ 19%] Built target ggml-cpu
+[100%] Built target vulkan-shaders-gen
+[ 19%] Built target llama-ui
+[  0%] Built target spirv-tools-header-DebugInfo
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-tables
+[ 20%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target core_tables
+[  0%] Built target extinst_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 20%] Completed 'vulkan-shaders-gen'
+[ 22%] Built target vulkan-shaders-gen
+[ 30%] Built target SPIRV-Tools-static
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 22%] No install step for 'ggml-vulkan-shaderc-build'
+[ 23%] Completed 'ggml-vulkan-shaderc-build'
+[ 26%] Built target ggml-vulkan-shaderc-build
+[ 31%] Built target ggml-vulkan
+[ 32%] Built target ggml
+[ 53%] Built target llama
+[ 61%] Built target mtmd
+[ 88%] Built target llama-common
+[ 94%] Built target server-context
+[ 97%] Built target llama-server-impl
+[ 97%] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli-context.cpp.o
+[ 97%] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli-client.cpp.o
+[ 98%] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli.cpp.o
+[100%] Linking CXX shared library ../../bin/libllama-cli-impl.so
+[100%] Built target llama-cli-impl
+[100%] Linking CXX executable ../../bin/llama-cli
+[100%] Built target llama-cli
+[  1%] Performing build step for 'vulkan-shaders-gen'
+[  1%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  3%] Built target llama-common-base
+[  3%] Built target cpp-httplib
+[  9%] Built target ggml-base
+[ 19%] Built target ggml-cpu
+[  0%] Built target spirv-tools-header-DebugInfo
+[  0%] Built target spirv-tools-tables
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[ 21%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target core_tables
+[  0%] Built target extinst_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 21%] Completed 'vulkan-shaders-gen'
+[ 30%] Built target SPIRV-Tools-static
+[ 23%] Built target vulkan-shaders-gen
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 23%] No install step for 'ggml-vulkan-shaderc-build'
+[ 25%] Completed 'ggml-vulkan-shaderc-build'
+[ 28%] Built target ggml-vulkan-shaderc-build
+[ 34%] Built target ggml-vulkan
+[ 36%] Built target ggml
+[ 63%] Built target llama
+[ 98%] Built target llama-common
+[100%] Building CXX object tools/perplexity/CMakeFiles/llama-perplexity-impl.dir/perplexity.cpp.o
+[100%] Linking CXX shared library ../../bin/libllama-perplexity-impl.so
+[100%] Built target llama-perplexity-impl
+[100%] Linking CXX executable ../../bin/llama-perplexity
+[100%] Built target llama-perplexity
+[  1%] Performing build step for 'vulkan-shaders-gen'
+[  1%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  3%] Built target llama-common-base
+[  3%] Built target cpp-httplib
+[  9%] Built target ggml-base
+[ 19%] Built target ggml-cpu
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-header-DebugInfo
+[  0%] Built target spirv-tools-tables
+[ 21%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target core_tables
+[  0%] Built target extinst_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 21%] Completed 'vulkan-shaders-gen'
+[ 30%] Built target SPIRV-Tools-static
+[ 23%] Built target vulkan-shaders-gen
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 23%] No install step for 'ggml-vulkan-shaderc-build'
+[ 25%] Completed 'ggml-vulkan-shaderc-build'
+[ 28%] Built target ggml-vulkan-shaderc-build
+[ 34%] Built target ggml-vulkan
+[ 36%] Built target ggml
+[ 63%] Built target llama
+[ 98%] Built target llama-common
+[ 98%] Building CXX object tools/fit-params/CMakeFiles/llama-fit-params-impl.dir/fit-params.cpp.o
+[100%] Linking CXX shared library ../../bin/libllama-fit-params-impl.so
+[100%] Built target llama-fit-params-impl
+[100%] Linking CXX executable ../../bin/llama-fit-params
+[100%] Built target llama-fit-params
+Installing $HOME/Work/llama.cpp/build-deploy/bin -> $HOME/.local/opt/llama.cpp/fork-66940d611
+Active: fork-66940d611 (restart the running service to use it)

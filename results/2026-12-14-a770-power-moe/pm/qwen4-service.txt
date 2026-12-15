@@ -1,0 +1,99 @@
+# qwen4-service 2026-12-14T23:22:24Z bindir $HOME/.local/opt/llama.cpp/fork-26b13f2d0
+# llama-server --model $HOME/.local/share/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --ctx-size 262144 --fit on --fit-target 1024 --flash-attn on --batch-size 2048 --ubatch-size 1024 --threads 8 --parallel 1 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --spec-type draft-mtp --spec-draft-n-max 3 -ctk q8_0 -ctv q8_0
+# build b13294-26b13f2d0
+0.02.723.017 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+== state default
+gpu_pm: state default, 37.0 s, act_freq mean 1499 MHz (awake samples 1511 MHz, 99% awake), rc6 0.9%, power 82.1 W
+prompt 1752 tok @ 245.9 t/s | gen 735 tok @ 24.6 t/s | wall 36.9s | finish stop | draft 478/771
+gpu_pm: state default, 32.7 s, act_freq mean 1819 MHz (awake samples 1825 MHz, 100% awake), rc6 0.2%, power 92.2 W
+prompt 1752 tok @ 264.5 t/s | gen 735 tok @ 28.2 t/s | wall 32.7s | finish stop | draft 479/768
+== state ignore_eff
+gpu_pm: state ignore_eff, 32.4 s, act_freq mean 1832 MHz (awake samples 1837 MHz, 100% awake), rc6 0.3%, power 91.8 W
+prompt 1752 tok @ 256.1 t/s | gen 735 tok @ 28.8 t/s | wall 32.4s | finish stop | draft 479/768
+gpu_pm: state ignore_eff, 32.4 s, act_freq mean 1865 MHz (awake samples 1871 MHz, 100% awake), rc6 0.2%, power 94.2 W
+prompt 1752 tok @ 265.3 t/s | gen 735 tok @ 28.5 t/s | wall 32.4s | finish stop | draft 479/768
+== state ignore_eff
+gpu_pm: state ignore_eff, 33.6 s, act_freq mean 1765 MHz (awake samples 1771 MHz, 100% awake), rc6 0.3%, power 89.6 W
+prompt 1752 tok @ 255.5 t/s | gen 735 tok @ 27.6 t/s | wall 33.5s | finish stop | draft 479/768
+gpu_pm: state ignore_eff, 33.2 s, act_freq mean 1757 MHz (awake samples 1768 MHz, 99% awake), rc6 0.3%, power 90.1 W
+prompt 1752 tok @ 257.5 t/s | gen 735 tok @ 27.9 t/s | wall 33.1s | finish stop | draft 479/768
+== state default
+gpu_pm: state default, 31.9 s, act_freq mean 1897 MHz (awake samples 1909 MHz, 99% awake), rc6 0.4%, power 95.5 W
+prompt 1752 tok @ 255.7 t/s | gen 735 tok @ 29.3 t/s | wall 31.9s | finish stop | draft 479/768
+gpu_pm: state default, 32.9 s, act_freq mean 1808 MHz (awake samples 1814 MHz, 100% awake), rc6 0.2%, power 89.7 W
+prompt 1752 tok @ 250.0 t/s | gen 735 tok @ 28.5 t/s | wall 32.8s | finish stop | draft 479/768
+== state powersave
+gpu_pm: state powersave, 50.9 s, act_freq mean 759 MHz (awake samples 761 MHz, 100% awake), rc6 0.2%, power 63.1 W
+prompt 1752 tok @ 204.0 t/s | gen 735 tok @ 17.4 t/s | wall 50.9s | finish stop | draft 479/768
+gpu_pm: state powersave, 50.2 s, act_freq mean 823 MHz (awake samples 824 MHz, 100% awake), rc6 0.1%, power 65.2 W
+prompt 1752 tok @ 210.0 t/s | gen 735 tok @ 17.6 t/s | wall 50.1s | finish stop | draft 479/768
+== state powersave
+gpu_pm: state powersave, 49.9 s, act_freq mean 820 MHz (awake samples 821 MHz, 100% awake), rc6 0.2%, power 64.7 W
+prompt 1752 tok @ 204.6 t/s | gen 735 tok @ 17.8 t/s | wall 49.9s | finish stop | draft 479/768
+gpu_pm: state powersave, 50.4 s, act_freq mean 813 MHz (awake samples 816 MHz, 100% awake), rc6 0.1%, power 64.9 W
+prompt 1752 tok @ 214.0 t/s | gen 735 tok @ 17.4 t/s | wall 50.3s | finish stop | draft 479/768
+== state default
+gpu_pm: state default, 32.5 s, act_freq mean 1854 MHz (awake samples 1860 MHz, 100% awake), rc6 0.3%, power 93.1 W
+prompt 1752 tok @ 261.8 t/s | gen 735 tok @ 28.5 t/s | wall 32.5s | finish stop | draft 479/768
+gpu_pm: state default, 33.1 s, act_freq mean 1808 MHz (awake samples 1814 MHz, 100% awake), rc6 0.2%, power 90.6 W
+prompt 1752 tok @ 250.1 t/s | gen 735 tok @ 28.2 t/s | wall 33.0s | finish stop | draft 479/768
+== state floor1800
+gpu_pm: state floor1800, 31.2 s, act_freq mean 1980 MHz (awake samples 1993 MHz, 99% awake), rc6 0.3%, power 98.1 W
+prompt 1752 tok @ 261.5 t/s | gen 735 tok @ 30.1 t/s | wall 31.1s | finish stop | draft 479/768
+gpu_pm: state floor1800, 30.9 s, act_freq mean 2024 MHz (awake samples 2031 MHz, 100% awake), rc6 0.3%, power 100.4 W
+prompt 1752 tok @ 264.6 t/s | gen 735 tok @ 30.3 t/s | wall 30.8s | finish stop | draft 479/768
+== state floor1800
+gpu_pm: state floor1800, 31.3 s, act_freq mean 2025 MHz (awake samples 2032 MHz, 100% awake), rc6 0.3%, power 100.0 W
+prompt 1752 tok @ 264.6 t/s | gen 735 tok @ 29.9 t/s | wall 31.2s | finish stop | draft 479/768
+gpu_pm: state floor1800, 31.3 s, act_freq mean 2010 MHz (awake samples 2017 MHz, 100% awake), rc6 0.3%, power 98.8 W
+prompt 1752 tok @ 258.2 t/s | gen 735 tok @ 30.1 t/s | wall 31.2s | finish stop | draft 479/768
+== state default
+gpu_pm: state default, 33.1 s, act_freq mean 1793 MHz (awake samples 1799 MHz, 100% awake), rc6 0.3%, power 92.4 W
+prompt 1752 tok @ 264.6 t/s | gen 735 tok @ 27.8 t/s | wall 33.0s | finish stop | draft 479/768
+gpu_pm: state default, 32.7 s, act_freq mean 1811 MHz (awake samples 1834 MHz, 99% awake), rc6 0.3%, power 93.0 W
+prompt 1752 tok @ 256.6 t/s | gen 735 tok @ 28.4 t/s | wall 32.7s | finish stop | draft 479/768
+== state floor2400
+gpu_pm: state floor2400, 29.6 s, act_freq mean 2387 MHz (awake samples 2396 MHz, 100% awake), rc6 0.4%, power 119.6 W
+prompt 1752 tok @ 262.6 t/s | gen 735 tok @ 32.1 t/s | wall 29.5s | finish stop | draft 479/768
+gpu_pm: state floor2400, 29.9 s, act_freq mean 2387 MHz (awake samples 2395 MHz, 100% awake), rc6 0.3%, power 119.3 W
+prompt 1752 tok @ 261.2 t/s | gen 735 tok @ 31.7 t/s | wall 29.9s | finish stop | draft 479/768
+== state floor2400
+gpu_pm: state floor2400, 29.6 s, act_freq mean 2380 MHz (awake samples 2388 MHz, 100% awake), rc6 0.4%, power 120.3 W
+prompt 1752 tok @ 259.5 t/s | gen 735 tok @ 32.2 t/s | wall 29.5s | finish stop | draft 479/768
+gpu_pm: state floor2400, 29.7 s, act_freq mean 2387 MHz (awake samples 2396 MHz, 100% awake), rc6 0.3%, power 120.4 W
+prompt 1752 tok @ 265.5 t/s | gen 735 tok @ 31.9 t/s | wall 29.6s | finish stop | draft 479/768
+== state default
+gpu_pm: state default, 32.2 s, act_freq mean 1918 MHz (awake samples 1924 MHz, 100% awake), rc6 0.3%, power 96.3 W
+prompt 1752 tok @ 259.7 t/s | gen 735 tok @ 28.9 t/s | wall 32.2s | finish stop | draft 479/768
+gpu_pm: state default, 33.5 s, act_freq mean 1741 MHz (awake samples 1757 MHz, 99% awake), rc6 0.2%, power 92.0 W
+prompt 1752 tok @ 259.1 t/s | gen 735 tok @ 27.5 t/s | wall 33.5s | finish stop | draft 479/768
+== state forcewake
+gpu_pm: state forcewake, 28.7 s, act_freq mean 2062 MHz (awake samples 2062 MHz, 100% awake), rc6 0.0%, power 117.6 W
+prompt 1752 tok @ 272.4 t/s | gen 735 tok @ 33.0 t/s | wall 28.6s | finish stop | draft 479/768
+gpu_pm: state forcewake, 29.0 s, act_freq mean 2018 MHz (awake samples 2018 MHz, 100% awake), rc6 0.0%, power 115.9 W
+prompt 1752 tok @ 269.9 t/s | gen 735 tok @ 32.7 t/s | wall 29.0s | finish stop | draft 479/768
+== state forcewake
+gpu_pm: state forcewake, 29.4 s, act_freq mean 1946 MHz (awake samples 1946 MHz, 100% awake), rc6 0.0%, power 114.2 W
+prompt 1752 tok @ 271.9 t/s | gen 735 tok @ 32.1 t/s | wall 29.3s | finish stop | draft 479/768
+gpu_pm: state forcewake, 28.8 s, act_freq mean 2043 MHz (awake samples 2043 MHz, 100% awake), rc6 0.0%, power 116.4 W
+prompt 1752 tok @ 265.7 t/s | gen 735 tok @ 33.2 t/s | wall 28.7s | finish stop | draft 479/768
+== state default
+gpu_pm: state default, 32.0 s, act_freq mean 1910 MHz (awake samples 1916 MHz, 100% awake), rc6 0.4%, power 96.5 W
+prompt 1752 tok @ 261.7 t/s | gen 735 tok @ 29.1 t/s | wall 32.0s | finish stop | draft 479/768
+gpu_pm: state default, 32.7 s, act_freq mean 1850 MHz (awake samples 1856 MHz, 100% awake), rc6 0.3%, power 94.1 W
+prompt 1752 tok @ 258.8 t/s | gen 735 tok @ 28.3 t/s | wall 32.7s | finish stop | draft 479/768
+== state fw_floor2400
+gpu_pm: state fw_floor2400, 27.1 s, act_freq mean 2388 MHz (awake samples 2388 MHz, 100% awake), rc6 0.0%, power 131.6 W
+prompt 1752 tok @ 273.4 t/s | gen 735 tok @ 35.6 t/s | wall 27.1s | finish stop | draft 479/768
+gpu_pm: state fw_floor2400, 27.2 s, act_freq mean 2387 MHz (awake samples 2387 MHz, 100% awake), rc6 0.0%, power 132.0 W
+prompt 1752 tok @ 274.0 t/s | gen 735 tok @ 35.4 t/s | wall 27.1s | finish stop | draft 479/768
+== state fw_floor2400
+gpu_pm: state fw_floor2400, 27.2 s, act_freq mean 2387 MHz (awake samples 2387 MHz, 100% awake), rc6 0.0%, power 132.2 W
+prompt 1752 tok @ 273.5 t/s | gen 735 tok @ 35.4 t/s | wall 27.1s | finish stop | draft 479/768
+gpu_pm: state fw_floor2400, 27.3 s, act_freq mean 2390 MHz (awake samples 2390 MHz, 100% awake), rc6 0.0%, power 132.4 W
+prompt 1752 tok @ 273.3 t/s | gen 735 tok @ 35.3 t/s | wall 27.2s | finish stop | draft 479/768
+== state default
+gpu_pm: state default, 33.1 s, act_freq mean 1803 MHz (awake samples 1809 MHz, 100% awake), rc6 0.3%, power 93.5 W
+prompt 1752 tok @ 264.5 t/s | gen 735 tok @ 27.8 t/s | wall 33.0s | finish stop | draft 479/768
+gpu_pm: state default, 33.1 s, act_freq mean 1801 MHz (awake samples 1807 MHz, 100% awake), rc6 0.3%, power 93.6 W
+prompt 1752 tok @ 265.7 t/s | gen 735 tok @ 27.7 t/s | wall 33.1s | finish stop | draft 479/768
