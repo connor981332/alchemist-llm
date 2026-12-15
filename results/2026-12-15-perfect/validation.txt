@@ -1,0 +1,3 @@
+512 exact through tested prefix. (proposed, committed) and one serial tail [(3, 3), (3, 1), (3, 4), (3, 3), (3, 1), (3, 4), (3, 2), (3, 1), (3, 4)]
+16384 exact through tested prefix. (proposed, committed) and one serial tail [(3, 3), (3, 1), (3, 2), (3, 3), (3, 1), (3, 2), (3, 3), (3, 4), (3, 4)]
+32768 exact through tested prefix. (proposed, committed) and one serial tail [(3, 3), (3, 1), (3, 4), (3, 1), (3, 1), (3, 1), (3, 4), (3, 4), (3, 4)]

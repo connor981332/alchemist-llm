@@ -33,7 +33,8 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
-  `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`). Shaders compile at first use
+  `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
+  `alchemist-b13326-backup`). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
@@ -41,12 +42,12 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
 - **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
-  inputs in `results/2026-12-15-a770-stream/`):**
+  new tg64 and GGUF counts in `results/2026-12-15-turns/`, graph shapes reused from finding 23):**
 
   | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.78 / 34.03 / 31.56 | 31 / 31 / 31% | 23 / 23 / 23% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 23.55 (± 3.76) / 25.16 / 26.90 | 25 / 28 / 31% | 20 / 23 / 25% |
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.78 / 34.06 / 31.58 | 31 / 31 / 31% | 23 / 23 / 23% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 25.30 (± 5.04) / 27.00 / 25.60 | 27 / 30 / 29% | 22 / 25 / 24% |
 
   Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 311, NVFP4 3.3 at 159, IQ3_XXS
   2.7 at 174, IQ2_S 1.5 at 153), 944 other dispatches 8.3 ms (depth mix 1.77 + 0.49, short conv 1.26, RMS_NORM+MUL
@@ -59,15 +60,25 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   `results/2026-12-15-a770-repack/repack/DESIGN.md`). IQ3_XXS isn't LUT-bound. **Lean one-token q8_0 mat-vec: Inkling
   +4.2%, Qwen4 +3.0% (+4.8% at 16K).** **KV Hadamard rotations as a fast transform: Inkling +1.8%.** Depth mix
   (3 µs alone, 21.5 in the model) and MoE routing are waiting/serialization costs, not kernels to tune.
-- **Latest session, [finding 23](findings/23-a770-stream.md).** Local alchemist now on b13326
-  (1390232b5, 26719/26719 tests). Production unchanged. Sustained Vulkan reads reached 421 GB/s,
-  Inkling output 408. Keep 408 for historical comparison. Physical traffic remains unknown.
-  Both servers left stopped as found. No system update pending from the local package check.
-- **Next research session** follows the [Qwen4 perfect-draft protocol](moonshot.md#second-experiment--perfect-drafts).
-  Freeze prompt IDs and greedy output, compare serial, deployed MTP and free replay at widths 1–16,
-  validate rollback and bonus tokens, then measure the drafting budget including CPU experts.
-  Capture clocks throughout and repeat noisy controls. Defer engine selection and native code generation.
-  No deployment planned.
+- **Moonshot Session 2, [finding 24](findings/24-perfect-draft.md).** On the deployed b13312 revision,
+  perfect width-seven replay reached 76–78 tok/s over the first 24 timed commits at short/16K/32K,
+  versus 24–26 serial and 30–31 MTP. Free proposals at MTP's actual acceptance lengths reached 35–37.
+  Dense mat-vec through nine rows raised width eight from 32.12 to 63.36 tok/s in an isolated build
+  (26717/26717 tests). Seven still wins. No production patch. At 16K a longer greedy replay diverged at token index 28. See the matched controls and logits in
+  [the session archive](../results/2026-12-15-perfect/NOTES.md). The helper was active for server runs.
+  The current ceiling table uses separate b13338 llama-bench controls with Qwen4 -ncmoe 20.
+- **Moonshot Session 3, [finding 25](findings/25-coding-turns.md).** Phase 4 continues alongside phase 3.
+  Preserved the prior research. Fork rebased onto b13338 (901d3e0c7, 26744 Vulkan tests).
+  No clear tg128 loss. No relevant upgrade listed locally. Installed b13312 remains unchanged.
+  Hybrid copying after six matches lost on twelve short tasks. A stricter selector helped a held-out
+  32K cached file edit (4.47 to 3.33 s), barely changing cold time (118.99 to 117.90).
+  Returning a unique replacement instead of a file cut one short cold request from 6.39 to 2.95 s.
+  See [traces and scripts](../results/2026-12-15-turns/NOTES.md). Both user units inactive as found,
+  helper active. No deployment pending. Maintainer review before commit or push.
+- **Session 4** follows the [prefix reuse and edit experiment](moonshot.md#fourth-experiment--prefix-reuse-and-validated-edits).
+  Compare actual multi-step tasks with retries, stable prefixes, changed tool output and validated edits.
+  Profile the 32K MTP prompt penalty, then isolate checkpoint boundaries and the cost of short extensions.
+  Keep deployed three-proposal MTP as control. Defer a new engine and drafter.
 - **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
   same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
   k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
@@ -143,7 +154,9 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 ### Project Moonshot feasibility experiments
 
 - [x] Measure sustained VRAM reads and Q5_K stages (finding 23).
-- [ ] Bound verification throughput with perfect Qwen4 drafts.
+- [x] Bound verification throughput on a matched Qwen4 prefix with perfect drafts (finding 24).
+- [x] Measure proposal coverage and end-to-end gains on synthetic coding turns (finding 25).
+- [ ] Measure validated multi-step edits, prompt reuse, recovery and latency through passing tests.
 
 ### Phase 5: A decode megakernel
 One persistent GPU program for one model on one card instead of thousands of dispatches. Shows the

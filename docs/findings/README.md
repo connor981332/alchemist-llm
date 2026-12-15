@@ -28,3 +28,5 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 21 | [GPU power knobs on both services (forcewake + 2400 MHz floor: Qwen4 +25%, Inkling +11%); NVFP4 decoded with ALU ops (+1.7% Inkling)](21-power-knobs-and-nvfp4-alu-decode.md) | phase 4 continues; helper ready for the maintainer to install |
 | 22 | [Dense q8_0 mat-vec rewritten lean (+4.2% Inkling, +3% Qwen4); Hadamard rotations as a fast transform (+1.8% Inkling); repacked weights measured, not worth it yet](22-lean-q8-matvec-fwht-and-repack-measure.md) | phase 4 continues; next: Qwen4's narrow q8_0 mat-vecs, dispatch count |
 | 23 | [Sustained A770 reads reach 421 GB/s, Inkling Q5_K reaches 408](23-a770-stream.md) | next is Qwen4 perfect-draft verification |
+| 24 | [Qwen4 perfect drafts and the eight-row boundary](24-perfect-draft.md) | seven perfect proposals reached 76–78 tok/s on a short answer prefix. Test real edit reuse next |
+| 25 | [Coding turns, selective copying and validated replacements](25-coding-turns.md) | cached 32K edit 4.47 to 3.33 s. Prioritize prompt reuse and smaller edits |

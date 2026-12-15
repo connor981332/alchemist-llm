@@ -1,0 +1,4 @@
+{"label": "serial-1", "prompt_tokens": 532, "prompt_tps": 180.2, "gen_tokens": 96, "gen_tps": 25.6, "wall_s": 6.7, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": null, "draft_accepted": null}
+{"label": "serial-2", "prompt_tokens": 532, "prompt_tps": 191.9, "gen_tokens": 96, "gen_tps": 26.2, "wall_s": 6.4, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": null, "draft_accepted": null}
+{"label": "mtp-1", "prompt_tokens": 532, "prompt_tps": 163.5, "gen_tokens": 96, "gen_tps": 38.6, "wall_s": 5.7, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 91, "draft_accepted": 64}
+{"label": "mtp-2", "prompt_tokens": 532, "prompt_tps": 178.5, "gen_tokens": 96, "gen_tps": 38.1, "wall_s": 5.5, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 93, "draft_accepted": 63}

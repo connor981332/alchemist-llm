@@ -56,7 +56,7 @@ enough warmup to reach stable clocks before comparing shaders.
 
 ### Handoff for the first session
 
-Completed in finding 23. The active handoff is the second experiment below.
+Completed in finding 23. The active handoff is the fourth experiment below.
 
 Use the existing checkout. Inspect local changes first and preserve the planning edits.
 Start from `repack.cpp` and `build.sh` in the linked harness. Copy what you need to
@@ -72,6 +72,16 @@ and llama-bench baseline alongside it. Explain which stage deserves the next exp
 and what remains unresolved. Finish the roadmap's session checklist before moving on.
 
 ## Second experiment — perfect drafts
+
+[Finding 24](findings/24-perfect-draft.md) completed the first sweep. Seven perfect
+proposals gave 76–78 tok/s on the opening of a single answer at 512, 16K and 32K.
+Nine input rows crossed a costly kernel boundary. Extending the dense mat-vec
+path by one row nearly doubled width-eight throughput but still lost to seven. Removing drafting cost while
+retaining MTP acceptance lengths left only 17–20% decode headroom over MTP.
+At 32K, doubling matched MTP leaves about 32 ms for seven perfect proposals and
+no reliable spare time when the seventh fails. This moves acceptance by position
+and the fraction of a turn spent decoding ahead of engine selection. Preserve
+the following protocol for replication.
 
 Use the deployed fork as control and isolate replay instrumentation in a research build.
 First match width one against serial outputs including state after a rejected token.
@@ -98,6 +108,54 @@ Exercise partial rejection and state rollback separately before testing real dra
 - If perfect replay cannot beat deployed MTP beyond run variability, profile verification
   before building a drafter. Otherwise test the cheapest real proposal source that fits
   the budget, including reuse of code already present in the prompt.
+
+## Third experiment — useful proposals on real coding turns
+
+[Finding 25](findings/25-coding-turns.md) measured this on synthetic Qwen4 tasks. Copying
+after a six-token match lost to deployed MTP on the original suite. Requiring sixteen
+and seven available proposals helped a held-out file edit. Cached 32K took 3.33 instead
+of 4.47 seconds. Cold prefill alone took 114.68 seconds. Changing the output to one
+validated replacement more than halved short cold latency on this edit. Wider verification
+alone cannot double these turns at the measured cost. Retain the protocol below.
+
+Freeze paired new-code, patch, repeated-file and tool-output turns. Record uncached and
+cached timing, prompt and answer IDs, acceptance lengths, time to first token, memory,
+clocks and total wall time. Use serial and deployed MTP controls throughout. Start with
+16K and 32K and extend to 60K. Report generation divergences by position. At 16K in
+finding 24 even a greedy bonus could differ, so keep matched-prefix and free-running
+measurements separate. Compare longest matching spans from context and earlier responses,
+with MTP fallback. Charge lookup time. Record coverage and correct-prefix survival
+through seven proposals. Test whether avoiding low-confidence blocks beats always-on MTP.
+
+Seek the smallest change that saves time over whole turns. If long matches are rare,
+measure how much a cheaper verifier would have to save before designing a draft model
+or scheduler. If prompt time dominates, address prefill and prompt reuse first.
+Keep physical DRAM traffic, driver behavior and native code generation open questions.
+
+## Fourth experiment — prefix reuse and validated edits
+
+Measure time from receiving a coding task to a passing working tree. Separate inference
+from tool, validation and retry time. A minimal replacement can fail when an anchor is
+stale or duplicated. A cache hit can disappear when a tool rewrites the start of a prompt.
+Both affect the value of a faster decoder. Keep the engine stages below conditional.
+
+### Suggested Session 4 prompt
+
+> Continue Project Moonshot from finding 25 and the turns archive. Read AGENTS.md and
+> the roadmap first, inspect both working trees and preserve uncommitted research.
+> Build a synthetic multi-turn edit and test loop. Hold out files and include ambiguous
+> anchors, multiple edits, genuinely new code, stale reads and test failures. Compare
+> complete file, diff and unique old/new replacements on identical tasks. Apply only
+> validated edits in disposable repositories. Charge failures, retries, fallback, test
+> execution and every model request. Score correctness before latency. Cross stable
+> append-only histories with regenerated prompts and log the longest common prefix,
+> actual cache reuse, checkpoint restores and prompt work. Sweep small extensions
+> around checkpoint boundaries at 16K and 32K, then 60K. Recheck the cold MTP versus
+> serial prefill gap with identical placement and repeated reversed-order controls.
+> Profile CPU experts, copies, attention and MTP processing before choosing an
+> optimization. Test a working improvement against installed three-token MTP. Keep
+> inference and protocol gains separate. Follow the session checklist and ask before
+> committing or pushing.
 
 ## Build in stages
 

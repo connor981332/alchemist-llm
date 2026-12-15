@@ -125,3 +125,12 @@ installed. Fork commits in `fork-patches/`. See `NOTES.md` and finding 22.
 [2026-12-15-a770-stream](2026-12-15-a770-stream/NOTES.md) — finding 23.
 Vulkan stream sweep, Q5_K stages, power and native shader diagnostics, b13326
 rebase check, both models' depth profiles and llama-bench controls.
+
+## [2026-12-15-perfect](2026-12-15-perfect/NOTES.md)
+[Finding 24](../docs/findings/24-perfect-draft.md) covers Qwen4 target verification, rollback,
+acceptance traces, kernel controls and drafting budgets. See the [matched budgets](2026-12-15-perfect/budgets.csv).
+
+## [2026-12-15-turns](2026-12-15-turns/NOTES.md)
+[Finding 25](../docs/findings/25-coding-turns.md) covers the Qwen4 coding suite, serial and MTP
+controls, incremental lookup, adaptive verification, teacher forcing and an edit protocol comparison.
+See [requests](2026-12-15-turns/requests.csv) and [budgets](2026-12-15-turns/budgets.csv).
