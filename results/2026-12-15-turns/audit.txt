@@ -1,0 +1,68 @@
+serial min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 266 0 4834 12563 21416
+  passing short cold 7 wall pp decode ms, commits 34918.01 14623.22 20186.13 519.0
+  passing short cached 7 wall pp decode ms, commits 20776.86 703.98 20044.01 519.0
+  adapt cached tps ['25.802']
+mtp min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 312 0 3821 13792 21588
+  passing short cold 7 wall pp decode ms, commits 26531.39 15596.11 10810.65 519.0
+  passing short cached 7 wall pp decode ms, commits 11692.07 757.69 10901.69 519.0
+  adapt cached tps ['46.585']
+hybrid min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 10 0 1936 13662 21500
+  passing short cold 7 wall pp decode ms, commits 28129.52 15621.42 12373.35 519.0
+  passing short cached 21 wall pp decode ms, commits 39607.57 2341.66 37189.44 1557.0
+  adapt cached tps ['60.188', '61.889', '61.139']
+  copy 0 width, accepted histogram Counter({('3', '3'): 866, ('3', '0'): 124, ('3', '1'): 116, ('3', '2'): 88}) us/proposal 3238.77 commits/block 3.42
+  copy 1 width, accepted histogram Counter({('7', '7'): 244, ('4', '0'): 88, ('4', '4'): 70, ('4', '1'): 60, ('4', '3'): 22, ('4', '2'): 16, ('7', '4'): 16, ('7', '2'): 12, ('7', '6'): 12, ('7', '3'): 12, ('7', '5'): 8, ('7', '1'): 8, ('5', '5'): 4, ('7', '0'): 2}) us/proposal 0.64 commits/block 5.199
+span min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 10 0 651 12377 21192
+  passing short cold 7 wall pp decode ms, commits 29322.55 14512.62 14661.43 519.0
+  copy 1 width, accepted histogram Counter({('7', '7'): 57, ('7', '0'): 31, ('7', '5'): 15, ('7', '6'): 15, ('7', '1'): 13, ('7', '3'): 11, ('7', '4'): 9, ('7', '2'): 7, ('6', '0'): 2, ('3', '0'): 1, ('4', '0'): 1}) us/proposal 0.54 commits/block 5.074
+lookup min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 4 0 400 12377 20912
+  passing short cold 2 wall pp decode ms, commits 7829.73 4638.58 3161.76 142.0
+  copy 0 width, accepted histogram Counter({('7', '7'): 67, ('7', '0'): 40, ('7', '1'): 20, ('7', '2'): 11, ('7', '4'): 9, ('7', '5'): 7, ('7', '3'): 7, ('7', '6'): 3, ('3', '3'): 1, ('3', '1'): 1, ('5', '5'): 1, ('4', '0'): 1, ('6', '0'): 1}) us/proposal 0.22 commits/block 4.728
+map min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 4 0 408 12377 20918
+  passing short cold 2 wall pp decode ms, commits 7880.6 4623.74 3227.84 142.0
+  copy 0 width, accepted histogram Counter({('7', '7'): 59, ('7', '0'): 20, ('7', '1'): 13, ('1', '1'): 10, ('7', '2'): 7, ('7', '4'): 6, ('7', '5'): 4, ('7', '3'): 4, ('2', '2'): 4, ('7', '6'): 3, ('5', '5'): 2, ('2', '0'): 2, ('6', '6'): 1, ('5', '2'): 1, ('4', '1'): 1, ('4', '0'): 1, ('1', '0'): 1, ('3', '3'): 1, ('6', '5'): 1}) us/proposal 0.29 commits/block 4.965
+trace min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 0 0 0 1633 13799 21683
+  passing short cached 14 wall pp decode ms, commits 23283.41 1563.86 21702.13 1038.0
+  adapt cached tps ['47.285', '46.675']
+  copy 0 width, accepted histogram Counter({('3', '3'): 836, ('3', '1'): 34, ('3', '2'): 32, ('3', '0'): 24, ('2', '2'): 2}) us/proposal 3234.3 commits/block 3.812
+  failed blocks 90 cross-source wins 2 lookup>=7 0 draft ms failed 871.616
+gate min/median clock, median floor, PL1/PL2/thermal, samples, max VRAM/RSS 2400.0 2400.0 2400.0 1 294 0 3050 13799 21680
+gate 0 build median us 33.0 update median us 1 lookup median, p99 us 0 1.0 copy outcomes Counter({7: 60, 0: 6})
+gate 16384 build median us 213 update median us 1.0 lookup median, p99 us 0 1.0 copy outcomes Counter({7: 60, 3: 3, 2: 3})
+gate 32768 build median us 325 update median us 1.0 lookup median, p99 us 0 1.0 copy outcomes Counter({7: 60, 3: 3, 2: 3})
+teacher new [['383', '198', '49823', '0.38478']]
+teacher edit []
+teacher rewrite []
+teacher fix []
+teacher refactor []
+teacher diff [['23', '21', '22', '1.30513']]
+teacher boiler []
+teacher failure [['25', '7946', '16', '0.16499']]
+teacher tool [['2', '763', '3147', '0.02469']]
+teacher conversation []
+teacher adapt []
+teacher json []
+index 0 ['SPAN', '1', '0', '0', '0', '41', '0', '240', '313']
+index 16384 ['SPAN', '1', '0', '0', '0', '192', '0', '1701', '16411']
+index 32768 ['SPAN', '1', '0', '0', '0', '342', '0', '2047', '33223']
+novel 1037 ge7 retrospective causal practical, ambiguous 805 408 400 148
+mixed 286 ge7 retrospective causal practical, ambiguous 104 64 58 41
+copy 441 ge7 retrospective causal practical, ambiguous 339 316 316 74
+all 1764 ge7 retrospective causal practical, ambiguous 1248 788 774 263
+passing 526 ge7 retrospective causal practical, ambiguous 206 123 118 84
+new ge7 first/second half 0.065 0.977
+rewrite ge7 first/second half 0.889 0.941
+adapt ge7 first/second half 0.737 0.897
+merge ge7 first/second half 0.0 0.0
+snapshot ge7 first/second half 0.97 0.8
+boiler ge7 first/second half 0.0 0.0
+matched teacher cases, commits, ms, rate 8 784.0 10056.283 77.96121091659812
+fix cached plus incremental serial 5523.639999999999
+fix cached plus incremental mtp 6284.3
+fix cached plus incremental hybrid 4152.49
+snapshot MTP depth,phase,wall,decode,pp,render pct,cores 0 cold 6314.72 3939.006 2374.403 53.71 1.91
+snapshot MTP depth,phase,wall,decode,pp,render pct,cores 0 cached 4061.75 3951.07 109.484 52.91 2.51
+snapshot MTP depth,phase,wall,decode,pp,render pct,cores 16384 cold 59005.74 4263.551 54698.735 68.27 0.79
+snapshot MTP depth,phase,wall,decode,pp,render pct,cores 16384 cached 4370.5 4254.816 111.268 53.8 2.47
+snapshot MTP depth,phase,wall,decode,pp,render pct,cores 32768 cold 118985.99 4303.876 114677.268 70.73 0.69
+snapshot MTP depth,phase,wall,decode,pp,render pct,cores 32768 cached 4468.65 4346.706 114.51 53.71 2.42

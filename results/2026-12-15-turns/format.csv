@@ -1,0 +1,15 @@
+case,positions,raw_7,ignore_whitespace_7,additional
+adapt,108,100,100,0
+boiler,209,44,44,0
+conversation,30,19,20,1
+diff,84,18,33,15
+edit,76,38,41,3
+failure,54,12,12,0
+fix,22,12,12,0
+json,20,0,0,0
+merge,342,6,11,5
+new,761,441,444,3
+refactor,69,24,24,0
+rewrite,228,220,220,0
+snapshot,192,181,181,0
+tool,19,0,7,7
