@@ -1,0 +1,7 @@
+gpu_pm: 13.3 s, act_freq mean 1907 MHz (awake samples 2117 MHz, 90% awake), rc6 10.6%, power 117.5 W
+gpu_pm: 13.1 s, act_freq mean 1897 MHz (awake samples 2128 MHz, 89% awake), rc6 9.8%, power 119.3 W
+gpu_pm: 12.9 s, act_freq mean 1983 MHz (awake samples 2228 MHz, 89% awake), rc6 9.8%, power 122.1 W
+gpu_pm: 4.4 s, act_freq mean 1672 MHz (awake samples 2397 MHz, 70% awake), rc6 29.6%, power 126.3 W
+gpu_pm: 28.1 s, act_freq mean 2235 MHz (awake samples 2345 MHz, 95% awake), rc6 4.6%, power 156.9 W
+gpu_pm: 28.1 s, act_freq mean 2230 MHz (awake samples 2348 MHz, 95% awake), rc6 4.6%, power 158.3 W
+gpu_pm: 28.2 s, act_freq mean 2233 MHz (awake samples 2343 MHz, 95% awake), rc6 4.6%, power 158.9 W

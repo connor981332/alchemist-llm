@@ -1,0 +1,35 @@
+SIMD16 shader: 87 instructions. 2 loops. 6424 cycles. 0:0 spills:fills, 9 sends, scheduled with mode top-down. Promoted 0 constants. GRF registers: 128. Compacted 1776 to 1424 bytes (20%)
+        send.ugm (16)             r1      r59    null:0  0x00000000  0x64803500   {$2}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r82     r63    null:0  0x00000000  0x64803500   {$3}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r17     r73    null:0  0x00000000  0x64803500   {$4}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r25     r77    null:0  0x00000000  0x64803500   {$5}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r9      r80    null:0  0x00000000  0x64803500   {$6}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+SIMD16 shader: 92 instructions. 1 loops. 2768 cycles. 0:0 spills:fills, 5 sends, scheduled with mode top-down. Promoted 0 constants. GRF registers: 128. Compacted 1696 to 1360 bytes (20%)
+        send.ugm (16)             r52     r50    null:0  0x00000000  0x64803500   {$3}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+SIMD16 shader: 123 instructions. 2 loops. 5808 cycles. 0:0 spills:fills, 9 sends, scheduled with mode top-down. Promoted 0 constants. GRF registers: 128. Compacted 2336 to 1776 bytes (24%)
+        send.ugm (16)             r86     r84    null:0  0x00000000  0x64803500   {$3}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r1      r102   null:0  0x00000000  0x64803500   {$4}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r9      r110   null:0  0x00000000  0x64803500   {$6}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r17     r118   null:0  0x00000000  0x64803500   {$5}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+        send.ugm (16)             r1      r121   null:0  0x00000000  0x64803500   {$7}  // wr:2+0, rd:8; load.ugm.d32x4.a32.bti[0]
+SIMD8 shader: 966 instructions. 8 loops. 391270 cycles. 0:0 spills:fills, 59 sends, scheduled with mode top-down. Promoted 0 constants. GRF registers: 128. Compacted 20336 to 15088 bytes (26%)
+(W)     send.ugm (1)              r32     r56    null:0  0x00000000  0x62108500   {$10}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r41     r57    null:0  0x00000000  0x62108500   {$11}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r39     r60    null:0  0x00000000  0x62108500   {$15}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r49     r61    null:0  0x00000000  0x62108500   {$13}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r71     r63    null:0  0x00000000  0x62108500   {$1}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r77     r64    null:0  0x00000000  0x62108500   {$3}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+SIMD8 shader: 1604 instructions. 8 loops. 398391 cycles. 0:0 spills:fills, 59 sends, scheduled with mode top-down. Promoted 0 constants. GRF registers: 128. Compacted 32800 to 24128 bytes (26%)
+(W)     send.ugm (1)              r34     r104   null:0  0x00000000  0x62108500   {$12}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r25     r29    null:0  0x00000000  0x62108500   {$13}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r124    r32    null:0  0x00000000  0x62108500   {$7}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r5      r33    null:0  0x00000000  0x62108500   {$8}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r30     r84    null:0  0x00000000  0x62108500   {$11}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r85     r85    null:0  0x00000000  0x62108500   {$12}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+SIMD8 shader: 1826 instructions. 8 loops. 527113 cycles. 0:0 spills:fills, 81 sends, scheduled with mode top-down. Promoted 0 constants. GRF registers: 128. Compacted 38192 to 27792 bytes (27%)
+(W)     send.ugm (1)              r108    r96    null:0  0x00000000  0x62108500   {$9}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r53     r97    null:0  0x00000000  0x62108500   {$10}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r92     r100   null:0  0x00000000  0x62108500   {$7}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r100    r101   null:0  0x00000000  0x62108500   {$8}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r120    r37    null:0  0x00000000  0x62108500   {$3}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]
+(W)     send.ugm (1)              r126    r104   null:0  0x00000000  0x62108500   {$11}  // wr:1+0, rd:1; load.ugm.d32x1t.a32.bti[0]

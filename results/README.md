@@ -121,3 +121,7 @@ and verdict in `repack/DESIGN.md`: ~0.7 ms per token, not implemented); lean one
 Inkling tg, +3% Qwen4) and the KV Hadamard rotations as a fast transform (kept, +1.8% Inkling), A-B-B-A in `abba/`;
 ceiling inputs (`ceiling/`); stock vs previous vs new fork (`stock-vs-fork/`); deploy needle checks with the GPU helper
 installed. Fork commits in `fork-patches/`. See `NOTES.md` and finding 22.
+
+[2026-12-15-a770-stream](2026-12-15-a770-stream/NOTES.md) — finding 23.
+Vulkan stream sweep, Q5_K stages, power and native shader diagnostics, b13326
+rebase check, both models' depth profiles and llama-bench controls.

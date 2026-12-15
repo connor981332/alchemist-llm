@@ -1,0 +1,151 @@
+# Project Moonshot
+
+How fast could a 16 GB Intel Arc A770 run a modern large language model if we
+designed the entire inference system specifically for it? A model compiler is
+one candidate. We’ll choose the architecture based on measured results.
+
+Research proposal, 2026-12-15. The [roadmap](roadmap.md) tracks active work.
+No speedup from the proposed engine has been measured.
+
+## The bet
+
+Can we shorten a complete coding turn by compiling a known model for one 16 GB A770?
+Pay preparation costs once. Keep the current llama.cpp fork as the production service,
+correctness reference and moving baseline. Start with its Vulkan backend and reuse
+its GGUF loader, tokenizer, sampling and server.
+
+Aim for **2× faster representative agent turns** as a research goal. Record cold prompt
+processing, cached follow-up turns, time to first token, accepted tokens/s, peak VRAM,
+context capacity and total latency separately. Freeze prompts, output lengths, cache
+state, sampling settings and model quality for comparisons. Cover both models at 16K
+and 32K, then check 60K and the deployed context limits. A kernel win alone cannot
+meet the goal. If half a turn is prompt processing, even free decode only reaches 2×.
+
+## First experiment — establish the memory baseline
+
+[Intel's specification](https://www.intel.com/content/www/us/en/products/sku/229151/intel-arc-a770-graphics-16gb/specifications.html)
+gives 17.5 Gbit/s per pin × 256 pins ÷ 8 = 560 GB/s. That counts raw transfers.
+[Finding 14](findings/14-inkling-fusions-simd16-and-megakernel-measure.md) counts useful weight
+bytes per elapsed kernel second. Inkling's Q5_K output has 201024 × 2304 / 256 blocks
+of 176 bytes each. Dividing 318,422,016 bytes by 781 µs gives about 408 GB/s.
+The [later trace](../results/2026-12-15-a770-repack/perf-inkling-d0.txt) also contains
+calls around 781 µs. Neither measurement counts physical DRAM transactions.
+Keep 408 as a historical reference. [Finding 23](findings/23-a770-stream.md) measured 420.85 GB/s at tensor size
+and 420.25 GB/s at 1 GiB. Use 420 GB/s as an achieved sustained reference.
+The in-model output reached 408.36 GB/s. Substituting the best reader would
+save only about 23 µs/token. The physical ceiling remains unknown. Preserve
+the following protocol for replication. Record power-limit flags and allow
+enough warmup to reach stable clocks before comparing shaders.
+
+1. Follow [methodology](methodology.md). Capture sysinfo, build, power state and clocks.
+   Record the helper state explicitly because llama-bench does not trigger the server helper.
+   Stop competing GPU workloads and restore services afterwards.
+2. Adapt the [standalone repack harness](../results/2026-12-15-a770-repack/repack/)
+   to read aligned device-local buffers larger than cache. Start at the output tensor
+   size and repeat at 1 GiB. Rotate buffers, warm up, use GPU timestamps, consume every
+   word in a checked reduction and return only small partial sums. Exclude uploads.
+   Sweep independent reads per thread and workgroup size separately. Report median and
+   spread over repeated runs and count each input byte once.
+3. Compare the best reader with a reader following the Q5_K kernel's access order,
+   then the complete projection under matched conditions. Verify outputs. Compare with
+   the in-model profile and same-session llama-bench. Keep raw traces and calculation.
+4. If the simple reader wins substantially, isolate access order, unpacking and reduction
+   costs in turn. If both plateau together, verify clocks, counters where available and
+   a second independent implementation before attributing a limit to the driver.
+   Hold hardware and workload fixed for any later driver A/B.
+
+### Handoff for the first session
+
+Completed in finding 23. The active handoff is the second experiment below.
+
+Use the existing checkout. Inspect local changes first and preserve the planning edits.
+Start from `repack.cpp` and `build.sh` in the linked harness. Copy what you need to
+a new session directory so the historical experiment remains reproducible. The old
+shaders cover Q8_0 and IQ3_XXS. Use the fork's actual Q5_K output path as the reference
+for the new test. Check that the compiler keeps the loads in the read-only variants.
+
+Deliver a table with rows for contiguous reads, Q5_K access order, unpacking with
+a checked output, and full matrix-vector multiplication. Include useful input bytes,
+GPU time, effective GB/s, variability and correctness for each. Document any extra
+work needed to prevent compiler elimination. Keep the same-session in-model timing
+and llama-bench baseline alongside it. Explain which stage deserves the next experiment
+and what remains unresolved. Finish the roadmap's session checklist before moving on.
+
+## Second experiment — perfect drafts
+
+Use the deployed fork as control and isolate replay instrumentation in a research build.
+First match width one against serial outputs including state after a rejected token.
+Save token IDs and time blocks after the same prefix, with an untimed warmup.
+Run short, 16K and 32K controls interleaved. Finding 23 saw Qwen4 short tg64
+at 23.55 ± 3.76 tok/s without the server helper. Log helper state, GPU clocks
+and throttle flags separately for each arm. Repeat until differences exceed
+the observed noise or report an inconclusive result.
+
+Start with Qwen4 because its [MTP baseline](findings/01-qwen4-hybrid-moe-tuning.md)
+already exists. Record a greedy continuation, then replay its token IDs as free,
+perfect proposals through the real verification path. Require logits for every position.
+Compare with serial greedy decoding including the next token after each block.
+Exercise partial rejection and state rollback separately before testing real drafts.
+
+- Compare widths 1, 2, 4, 8 and 16 where supported. Count actual committed tokens
+  including any bonus token exactly once. Measure verification, state updates, CPU
+  expert time, distinct experts touched and peak memory. Compare against both serial
+  and deployed MTP service baselines. Keep the prompt and cache state identical.
+- For a block committing C tokens against a baseline of R tokens/s, the time available
+  for drafting and other extra work is C/R minus measured block time. Repeat with real
+  acceptance traces and rejection costs. Perfect replay is an optimistic bound for
+  this path. It cannot establish real speculative throughput.
+- If perfect replay cannot beat deployed MTP beyond run variability, profile verification
+  before building a drafter. Otherwise test the cheapest real proposal source that fits
+  the budget, including reuse of code already present in the prompt.
+
+## Build in stages
+
+1. **Compile one Inkling layer.** Capture representative inputs, routing and recurrent
+   state. Compare identical math with the fork. Choose temporary lifetimes, fusion
+   boundaries and synchronization across operators. Check state across all three loop
+   passes. [Finding 14](findings/14-inkling-fusions-simd16-and-megakernel-measure.md)
+   limits the case for barrier removal alone. Test persistent execution only when it
+   also removes measurable work or traffic.
+2. **Generate kernels.** Start with exact shapes in Vulkan. Search SIMD widths, tiles,
+   load patterns and XMX schedules. Inspect spills and benchmark winners inside the
+   layer. Cache choices by hardware, software versions and shape. Measure representative
+   XMX shapes before choosing a compiler project.
+3. **Compile a model.** Generate a local artifact with losslessly packed weights,
+   scratch allocation and schedules for decode, verification and prefill. Keep dynamic
+   routing and cache state in a small runtime. Avoid duplicate VRAM copies. The
+   [first repack study](findings/22-lean-q8-matvec-fwht-and-repack-measure.md)
+   estimated only ~0.7 ms/token for two formats. Defer general repacking until a
+   specific consumer demonstrates a larger opportunity.
+4. **Extend to Qwen4.** Trace expert locality and dependencies. Compare static placement
+   with per-expert placement and concurrent CPU/GPU evaluation. Charge migration,
+   synchronization and PCIe traffic to the turn.
+5. **Go lower only with a reproducer.** Try a targeted Mesa change before native
+   instruction generation. Require a measured runtime or driver bottleneck before
+   replacing either. Preserve the working stack as a fallback.
+
+At each stage run Vulkan backend correctness tests for backend changes, compare logits
+and state against the reference, then measure kernels, llama-bench and server turns
+with same-session baselines. Archive results per the roadmap. Expand a prototype only
+when measured time saved can materially affect a turn. Keep useful fork fixes even if
+the independent engine stops here.
+
+## Risk register
+
+Risk means spending substantial effort without a maintainable, correct end-to-end win.
+Hardware and operating-system hazards are a separate consideration.
+
+| Project | Risk | Main way the investment fails |
+|---|---|---|
+| Model compiler | High | Specialization wins disappear as shapes, models and upstream kernels change |
+| Speculation | High | Verification, expert fan-out and rollback consume the savings |
+| Native code generator | Very high | Correct scheduling, register allocation and integration cost more than the few kernels that benefit |
+| CPU/GPU expert scheduler | High | Dependencies serialize work or migration outweighs reuse |
+| New compressed formats | High | Unpacking costs or quality loss erase bandwidth gains |
+| Vulkan runtime replacement | Very high | The time attributed to submission is actually GPU dependency time |
+| SYCL rewrite | Extreme | Rebuilding a programming stack leaves the active Vulkan path unchanged |
+| xe rewrite | Extreme | Kernel maintenance and system instability arrive before evidence that a driver change helps |
+
+Keep initial work in userspace. Kernel experiments need a recovery plan and a known-good
+boot option. Firmware flashing and changes to electrical or thermal limits are outside
+this proposal.

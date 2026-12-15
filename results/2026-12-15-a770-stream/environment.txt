@@ -1,0 +1,63 @@
+mesa 1:26.3.1-3
+vulkan-intel 1:26.3.1-3
+vulkan-headers 1:1.4.363.0-1
+vulkan-icd-loader 1.4.363.0-1
+shaderc 2026.4-1
+active
+  llama-gpu-awake.service loaded active running Hold the Arc GPU awake while llama-server computes
+300
+2400
+actual-frequency
+actual-frequency.unit
+bcs0-busy
+bcs0-busy.unit
+bcs0-sema
+bcs0-sema.unit
+bcs0-wait
+bcs0-wait.unit
+ccs0-busy
+ccs0-busy.unit
+ccs0-sema
+ccs0-sema.unit
+ccs0-wait
+ccs0-wait.unit
+interrupts
+rc6-residency
+rc6-residency.unit
+rcs0-busy
+rcs0-busy.unit
+rcs0-sema
+rcs0-sema.unit
+rcs0-wait
+rcs0-wait.unit
+requested-frequency
+requested-frequency.unit
+software-gt-awake-time
+software-gt-awake-time.unit
+vcs0-busy
+vcs0-busy.unit
+vcs0-sema
+vcs0-sema.unit
+vcs0-wait
+vcs0-wait.unit
+vcs1-busy
+vcs1-busy.unit
+vcs1-sema
+vcs1-sema.unit
+vcs1-wait
+vcs1-wait.unit
+vecs0-busy
+vecs0-busy.unit
+vecs0-sema
+vecs0-sema.unit
+vecs0-wait
+vecs0-wait.unit
+vecs1-busy
+vecs1-busy.unit
+vecs1-sema
+vecs1-sema.unit
+vecs1-wait
+vecs1-wait.unit
+1
+	maxStorageBufferRange                           = 4294967295
+	minSubgroupSize                                                               = 8
