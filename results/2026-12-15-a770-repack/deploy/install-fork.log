@@ -1,0 +1,281 @@
+CMAKE_BUILD_TYPE=Release
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(ggml-vulkan-shaderc-build) uses the default configure
+  command without a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the
+  external project's install prefix at the CMake default; the NEW behavior
+  sets it to <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/share/cmake/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/share/cmake/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  ggml/src/ggml-vulkan/cmake/shaderc.cmake:41 (ExternalProject_Add)
+  ggml/src/ggml-vulkan/CMakeLists.txt:19 (ggml_vk_add_shaderc)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+[  1%] Provisioning UI assets
+[  3%] Performing build step for 'vulkan-shaders-gen'
+[  4%] Building CXX object common/CMakeFiles/llama-common-base.dir/build-info.cpp.o
+[  6%] Built target vendor-wuffs
+[  6%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  7%] Built target vendor-hash
+[  7%] Built target cpp-httplib
+-- UI: downloading from b13340: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b13340/dist.tar.gz
+[  7%] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[ 50%] Building CXX object CMakeFiles/vulkan-shaders-gen.dir/vulkan-shaders-gen.cpp.o
+[  0%] Built target spirv-tools-tables
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-header-DebugInfo
+[  0%] Built target extinst_tables
+[  0%] Built target core_tables
+[ 30%] Built target SPIRV-Tools-static
+-- UI: download dist.tar.gz.sha256 from b13340 failed: "HTTP response code said error"
+-- UI: downloading from latest: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/latest/dist.tar.gz
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[  7%] Linking CXX static library libllama-common-base.a
+[  7%] No install step for 'ggml-vulkan-shaderc-build'
+[  9%] Completed 'ggml-vulkan-shaderc-build'
+[  9%] Built target llama-common-base
+[ 12%] Built target ggml-vulkan-shaderc-build
+-- UI: local dist.tar.gz matches checksum from latest, skipping download
+-- UI: archive verified and extracted
+-- UI: HF download succeeded, stamp updated (ggml-org/llama-ui|b13340, resolved: latest)
+-- UI: assets unchanged, skipping embedding
+[ 12%] Built target llama-ui-assets
+[ 12%] Built target llama-ui
+[ 12%] Linking CXX shared library ../../bin/libggml-base.so
+[ 16%] Built target ggml-base
+[ 16%] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[ 16%] Linking CXX shared library ../../bin/libggml-cpu.so
+[ 24%] Built target ggml-cpu
+[100%] Linking CXX executable vulkan-shaders-gen
+[100%] Built target vulkan-shaders-gen
+[ 25%] Performing install step for 'vulkan-shaders-gen'
+-- Installing: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 25%] Completed 'vulkan-shaders-gen'
+[ 27%] Built target vulkan-shaders-gen
+[ 28%] Generate Vulkan shader variant definitions
+[ 28%] Embed Vulkan shader sources
+[ 28%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan.cpp.o
+[ 30%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-buffers.cpp.o
+[ 30%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-comm.cpp.o
+[ 30%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-debug.cpp.o
+[ 31%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-shader-variants.cpp.o
+[ 31%] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-shader-sources.cpp.o
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14463:6: warning: no previous declaration for ‘void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14463 | void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14496:6: warning: no previous declaration for ‘void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14496 | void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14529:6: warning: no previous declaration for ‘void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14529 | void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14591:6: warning: no previous declaration for ‘void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14591 | void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14643:6: warning: no previous declaration for ‘void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14643 | void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14678:6: warning: no previous declaration for ‘void ggml_vk_loop_ctrl_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14678 | void ggml_vk_loop_ctrl_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:15352:6: warning: no previous declaration for ‘void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+15352 | void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/16/algorithm:62,
+                 from /usr/include/vulkan/vulkan.hpp:15,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-types.h:26,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:2,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-common.h:2,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:1:
+In function ‘_OutIter std::__copy_move_a2(_InIter, _Sent, _OutIter) [with bool _IsMove = false; _InIter = const unsigned int*; _Sent = const unsigned int*; _OutIter = unsigned int*]’,
+    inlined from ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:490:42,
+    inlined from ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:498:31,
+    inlined from ‘_OI std::copy(_II, _II, _OI) [with _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:640:7,
+    inlined from ‘void std::vector<_Tp, _Alloc>::_M_assign_aux(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const unsigned int*; _Tp = unsigned int; _Alloc = std::allocator<unsigned int>]’ at /usr/include/c++/16/bits/vector.tcc:347:19:
+/usr/include/c++/16/bits/stl_algobase.h:424:32: warning: argument 1 null where non-null expected because argument 3 is nonzero [-Wnonnull]
+  424 |               __builtin_memmove(_GLIBCXX_TO_ADDR(__result),
+      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  425 |                                 _GLIBCXX_TO_ADDR(__first),
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~
+  426 |                                 __n * sizeof(*__first));
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/c++/16/bits/stl_algobase.h:424:32: note: in a call to built-in function ‘void* __builtin_memmove(void*, const void*, long unsigned int)’
+[ 31%] Linking CXX shared library ../../../bin/libggml-vulkan.so
+[ 31%] Built target ggml-vulkan
+[ 31%] Linking CXX shared library ../../bin/libggml.so
+[ 33%] Built target ggml
+[ 33%] Building CXX object src/CMakeFiles/llama.dir/llama.cpp.o
+[ 33%] Linking CXX shared library ../bin/libllama.so
+[ 54%] Built target llama
+[ 56%] Linking CXX shared library ../../bin/libmtmd.so
+[ 56%] Linking CXX shared library ../bin/libllama-common.so
+[ 62%] Built target mtmd
+[ 89%] Built target llama-common
+[ 95%] Built target server-context
+[ 95%] Linking CXX shared library ../../bin/libllama-server-impl.so
+[ 98%] Built target llama-server-impl
+[ 98%] Linking CXX executable ../../bin/llama-server
+[100%] Built target llama-server
+[  1%] Performing build step for 'vulkan-shaders-gen'
+[  1%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  3%] Built target cpp-httplib
+[  3%] Built target llama-common-base
+[  9%] Built target ggml-base
+[ 19%] Built target ggml-cpu
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-tables
+[  0%] Built target spirv-tools-header-DebugInfo
+[ 21%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target core_tables
+[  0%] Built target extinst_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 21%] Completed 'vulkan-shaders-gen'
+[ 23%] Built target vulkan-shaders-gen
+[ 30%] Built target SPIRV-Tools-static
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 23%] No install step for 'ggml-vulkan-shaderc-build'
+[ 25%] Completed 'ggml-vulkan-shaderc-build'
+[ 28%] Built target ggml-vulkan-shaderc-build
+[ 34%] Built target ggml-vulkan
+[ 36%] Built target ggml
+[ 63%] Built target llama
+[ 98%] Built target llama-common
+[ 98%] Linking CXX shared library ../../bin/libllama-bench-impl.so
+[100%] Built target llama-bench-impl
+[100%] Linking CXX executable ../../bin/llama-bench
+[100%] Built target llama-bench
+[  1%] Built target vendor-wuffs
+[  2%] Performing build step for 'vulkan-shaders-gen'
+[  2%] Built target cpp-httplib
+[  2%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  4%] Provisioning UI assets
+[  5%] Built target llama-common-base
+[  7%] Built target vendor-hash
+[ 11%] Built target ggml-base
+-- UI: HF stamp matches 'ggml-org/llama-ui|b13340', skipping HF fetch
+-- UI: assets unchanged, skipping embedding
+[ 19%] Built target ggml-cpu
+[ 19%] Built target llama-ui-assets
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-tables
+[ 19%] Built target llama-ui
+[  0%] Built target spirv-tools-header-DebugInfo
+[ 20%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target extinst_tables
+[  0%] Built target core_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 20%] Completed 'vulkan-shaders-gen'
+[ 30%] Built target SPIRV-Tools-static
+[ 22%] Built target vulkan-shaders-gen
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 22%] No install step for 'ggml-vulkan-shaderc-build'
+[ 23%] Completed 'ggml-vulkan-shaderc-build'
+[ 26%] Built target ggml-vulkan-shaderc-build
+[ 31%] Built target ggml-vulkan
+[ 32%] Built target ggml
+[ 53%] Built target llama
+[ 61%] Built target mtmd
+[ 88%] Built target llama-common
+[ 94%] Built target server-context
+[ 97%] Built target llama-server-impl
+[ 98%] Linking CXX shared library ../../bin/libllama-cli-impl.so
+[100%] Built target llama-cli-impl
+[100%] Linking CXX executable ../../bin/llama-cli
+[100%] Built target llama-cli
+[  1%] Performing build step for 'vulkan-shaders-gen'
+[  3%] Built target llama-common-base
+[  3%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  3%] Built target cpp-httplib
+[  9%] Built target ggml-base
+[ 19%] Built target ggml-cpu
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[  0%] Built target spirv-tools-tables
+[  0%] Built target spirv-tools-header-DebugInfo
+[ 21%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target core_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[  0%] Built target extinst_tables
+[ 21%] Completed 'vulkan-shaders-gen'
+[ 23%] Built target vulkan-shaders-gen
+[ 30%] Built target SPIRV-Tools-static
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 23%] No install step for 'ggml-vulkan-shaderc-build'
+[ 25%] Completed 'ggml-vulkan-shaderc-build'
+[ 28%] Built target ggml-vulkan-shaderc-build
+[ 34%] Built target ggml-vulkan
+[ 36%] Built target ggml
+[ 63%] Built target llama
+[ 98%] Built target llama-common
+[ 98%] Linking CXX shared library ../../bin/libllama-perplexity-impl.so
+[100%] Built target llama-perplexity-impl
+[100%] Linking CXX executable ../../bin/llama-perplexity
+[100%] Built target llama-perplexity
+[  0%] Performing build step for 'ggml-vulkan-shaderc-build'
+[  1%] Built target llama-common-base
+[  3%] Performing build step for 'vulkan-shaders-gen'
+[  3%] Built target cpp-httplib
+[  9%] Built target ggml-base
+[ 19%] Built target ggml-cpu
+[  0%] Built target spirv-tools-header-OpenCLDebugInfo100
+[100%] Built target vulkan-shaders-gen
+[  0%] Built target spirv-tools-tables
+[  0%] Built target spirv-tools-header-DebugInfo
+[ 21%] Performing install step for 'vulkan-shaders-gen'
+[  0%] Built target core_tables
+[  0%] Built target extinst_tables
+-- Up-to-date: $HOME/Work/llama.cpp/build-deploy/Release/vulkan-shaders-gen
+[ 21%] Completed 'vulkan-shaders-gen'
+[ 30%] Built target SPIRV-Tools-static
+[ 23%] Built target vulkan-shaders-gen
+[ 78%] Built target SPIRV-Tools-opt
+[ 78%] Built target SPIRV
+[ 94%] Built target glslang
+[ 98%] Built target shaderc_util
+[100%] Built target shaderc
+[100%] Built target shaderc_combined
+[100%] Built target ggml-vulkan-shaderc
+[ 23%] No install step for 'ggml-vulkan-shaderc-build'
+[ 25%] Completed 'ggml-vulkan-shaderc-build'
+[ 28%] Built target ggml-vulkan-shaderc-build
+[ 34%] Built target ggml-vulkan
+[ 36%] Built target ggml
+[ 63%] Built target llama
+[ 98%] Built target llama-common
+[100%] Linking CXX shared library ../../bin/libllama-fit-params-impl.so
+[100%] Built target llama-fit-params-impl
+[100%] Linking CXX executable ../../bin/llama-fit-params
+[100%] Built target llama-fit-params
+Installing $HOME/Work/llama.cpp/build-deploy/bin -> $HOME/.local/opt/llama.cpp/fork-e22e09ea4
+Active: fork-e22e09ea4 (restart the running service to use it)

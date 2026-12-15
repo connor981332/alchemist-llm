@@ -1,0 +1,122 @@
+#version 450
+// Dense q8_0 mat-vec (one token), original 34-byte blocks vs a repacked layout (int8 values contiguous per row,
+// 16-byte aligned; fp16 scales in a separate array). 64 threads (4 subgroups of 16), NUM_ROWS rows per workgroup.
+// Defines: ORIG (llama.cpp's access pattern: 8 values per thread, four 16-bit loads + the scale)
+//          REPACK with VPT = 8 (uvec2), 16 (uvec4), 32 (2x uvec4) values per thread per iteration
+//          BW: the repacked loads only, no math (bandwidth ceiling for these bytes)
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int16 : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_EXT_control_flow_attributes : require
+
+#if defined(SPEC_ROWS)
+layout (constant_id = 1) const uint NUM_ROWS = 2;
+#elif !defined(NUM_ROWS)
+#define NUM_ROWS 2
+#endif
+#define WG 64
+
+layout(local_size_x = WG) in;
+
+layout(binding = 0) readonly buffer A16 { uint16_t a16[]; };
+layout(binding = 0) readonly buffer A32 { uint a32[]; };
+layout(binding = 0) readonly buffer A64 { uvec2 a64[]; };
+layout(binding = 0) readonly buffer A128 { uvec4 a128[]; };
+layout(binding = 1) readonly buffer B { vec4 b4[]; };
+layout(binding = 2) writeonly buffer D { float d_out[]; };
+
+layout(push_constant) uniform PC { uint m, k, a_off, s_off; } p; // offsets in bytes
+
+shared float red[NUM_ROWS][WG / 16];
+
+float dot4i(uint w, vec4 b) {
+    return dot(vec4(bitfieldExtract(int(w), 0, 8), bitfieldExtract(int(w), 8, 8),
+                    bitfieldExtract(int(w), 16, 8), bitfieldExtract(int(w), 24, 8)), b);
+}
+
+void main() {
+    const uint tid = gl_LocalInvocationID.x;
+    const uint first_row = gl_WorkGroupID.x * NUM_ROWS;
+    float acc[NUM_ROWS];
+    uint bwacc = 0;
+    [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) acc[n] = 0.0;
+
+#if defined(ORIG)
+#ifndef OVPT
+#define OVPT 8
+#endif
+    // OVPT values per thread per iteration (8: llama.cpp's K_PER_ITER), as 16-bit loads from the 34-byte blocks
+    for (uint col = OVPT * tid; col < p.k; col += WG * OVPT) {
+        vec4 bb[OVPT / 4];
+        [[unroll]] for (uint t = 0; t < OVPT / 4; ++t) bb[t] = b4[col / 4 + t];
+        [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
+            const uint ib = ((first_row + n) * p.k + col) / 32;
+            const uint iqs = col % 32;
+            const uint base = (p.a_off + ib * 34) / 2;
+            const float d = unpackHalf2x16(uint(a16[base])).x;
+            float s = 0.0;
+            [[unroll]] for (uint t = 0; t < OVPT / 4; ++t) {
+                const uint w = uint(a16[base + 1 + iqs / 2 + 2 * t]) | (uint(a16[base + 2 + iqs / 2 + 2 * t]) << 16);
+                s += dot4i(w, bb[t]);
+            }
+            acc[n] += d * s;
+        }
+    }
+#else
+    for (uint col = VPT * tid; col < p.k; col += WG * VPT) {
+#if !defined(BW)
+#if VPT == 8
+        const vec4 b0 = b4[col / 4], b1 = b4[col / 4 + 1];
+#elif VPT == 16
+        const vec4 b0 = b4[col / 4], b1 = b4[col / 4 + 1], b2 = b4[col / 4 + 2], b3 = b4[col / 4 + 3];
+#else
+        vec4 bb[8];
+        [[unroll]] for (uint t = 0; t < 8; ++t) bb[t] = b4[col / 4 + t];
+#endif
+#endif
+        [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
+            const uint e = (first_row + n) * p.k + col; // element index = byte index in the qs array
+#if VPT == 8
+            const uvec2 w = a64[(p.a_off + e) / 8];
+#elif VPT == 16
+            const uvec4 w = a128[(p.a_off + e) / 16];
+#else
+            const uvec4 w = a128[(p.a_off + e) / 16];
+            const uvec4 v = a128[(p.a_off + e) / 16 + 1];
+#endif
+#if defined(BW)
+#if VPT == 8
+            bwacc ^= w.x ^ w.y;
+#elif VPT == 16
+            bwacc ^= w.x ^ w.y ^ w.z ^ w.w;
+#else
+            bwacc ^= w.x ^ w.y ^ w.z ^ w.w ^ v.x ^ v.y ^ v.z ^ v.w;
+#endif
+#else
+            const float d = unpackHalf2x16(uint(a16[(p.s_off + (e / 32) * 2) / 2])).x;
+#if VPT == 8
+            acc[n] += d * (dot4i(w.x, b0) + dot4i(w.y, b1));
+#elif VPT == 16
+            acc[n] += d * (dot4i(w.x, b0) + dot4i(w.y, b1) + dot4i(w.z, b2) + dot4i(w.w, b3));
+#else
+            acc[n] += d * (dot4i(w.x, bb[0]) + dot4i(w.y, bb[1]) + dot4i(w.z, bb[2]) + dot4i(w.w, bb[3]) +
+                           dot4i(v.x, bb[4]) + dot4i(v.y, bb[5]) + dot4i(v.z, bb[6]) + dot4i(v.w, bb[7]));
+#endif
+#endif
+        }
+    }
+#endif
+#if defined(BW)
+    acc[0] = float(bwacc & 1u);
+#endif
+    [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
+        const float s = subgroupAdd(acc[n]);
+        if (gl_SubgroupInvocationID == 0) red[n][gl_SubgroupID] = s;
+    }
+    barrier();
+    if (tid < NUM_ROWS) {
+        float s = 0.0;
+        [[unroll]] for (uint i = 0; i < WG / 16; ++i) s += red[tid][i];
+        if (first_row + tid < p.m) d_out[first_row + tid] = s;
+    }
+}

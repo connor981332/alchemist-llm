@@ -1,0 +1,119 @@
+device: Intel(R) Arc(tm) A770 Graphics (DG2)
+weights in device-local memory
+
+== dense q8_0 mat-vec, 256 dependent calls, median of 9 (us per call, GB/s of weight bytes)
+m 1024 k 2304 (2.51 MB, 86 calls/token)
+  real_r2      17.36 us   144.4 GB/s  (copies 125)  max rel err 0.000000
+  real_r1      14.46 us   173.4 GB/s  (copies 125)  max rel err 0.000000
+  real_r4      17.26 us   145.2 GB/s  (copies 125)  max rel err 0.000000
+  lean_r2      10.54 us   237.9 GB/s  (copies 125)  max rel err 0.000000
+  lean_r4      10.95 us   228.9 GB/s  (copies 125)  max rel err 0.000000
+  orig_r2       9.46 us   265.1 GB/s  (copies 125)  max rel err 0.000000
+  orig_r1      16.92 us   148.1 GB/s  (copies 125)  max rel err 0.000000
+  orig_r4       8.72 us   287.4 GB/s  (copies 125)  max rel err 0.000000
+  orig_r8      20.51 us   122.2 GB/s  (copies 125)  max rel err 0.000000
+  ospec_r4      8.70 us   288.1 GB/s  (copies 125)  max rel err 0.000000
+  ospec_r2      9.41 us   266.3 GB/s  (copies 125)  max rel err 0.000000
+  o16_r2       10.43 us   240.3 GB/s  (copies 125)  max rel err 0.000000
+  o16_r4       11.49 us   218.1 GB/s  (copies 125)  max rel err 0.000000
+  o32_r2       13.06 us   192.0 GB/s  (copies 125)  max rel err 0.000000
+  o32_r4       12.71 us   197.2 GB/s  (copies 125)  max rel err 0.000000
+  rp8_r2        8.36 us   299.8 GB/s  (copies 125)  max rel err 0.000000
+  rp16_r1       9.25 us   271.0 GB/s  (copies 125)  max rel err 0.000000
+  rp16_r2       8.52 us   294.3 GB/s  (copies 125)  max rel err 0.000000
+  rp16_r4       9.70 us   258.5 GB/s  (copies 125)  max rel err 0.000000
+  rp32_r1      11.54 us   217.2 GB/s  (copies 125)  max rel err 0.000000
+  rp32_r2       9.57 us   262.1 GB/s  (copies 125)  max rel err 0.000000
+  bw16_r2       7.97 us   314.6 GB/s  (copies 125)  max rel err n/a
+m 3072 k 2304 (7.52 MB, 72 calls/token)
+  real_r2      43.04 us   174.7 GB/s  (copies 41)  max rel err 0.000000
+  real_r1      31.33 us   240.0 GB/s  (copies 41)  max rel err 0.000000
+  real_r4      33.81 us   222.4 GB/s  (copies 41)  max rel err 0.000000
+  lean_r2      29.74 us   252.8 GB/s  (copies 41)  max rel err 0.000000
+  lean_r4      23.81 us   315.8 GB/s  (copies 41)  max rel err 0.000000
+  orig_r2      27.33 us   275.2 GB/s  (copies 41)  max rel err 0.000000
+  orig_r1      40.28 us   186.7 GB/s  (copies 41)  max rel err 0.000000
+  orig_r4      22.17 us   339.2 GB/s  (copies 41)  max rel err 0.000000
+  orig_r8      40.73 us   184.6 GB/s  (copies 41)  max rel err 0.000000
+  ospec_r4     22.13 us   339.8 GB/s  (copies 41)  max rel err 0.000000
+  ospec_r2     27.33 us   275.2 GB/s  (copies 41)  max rel err 0.000000
+  o16_r2       26.31 us   285.8 GB/s  (copies 41)  max rel err 0.000000
+  o16_r4       29.52 us   254.7 GB/s  (copies 41)  max rel err 0.000000
+  o32_r2       33.35 us   225.5 GB/s  (copies 41)  max rel err 0.000000
+  o32_r4       34.29 us   219.3 GB/s  (copies 41)  max rel err 0.000000
+  rp8_r2       21.97 us   342.4 GB/s  (copies 41)  max rel err 0.000000
+  rp16_r1      20.81 us   361.3 GB/s  (copies 41)  max rel err 0.000000
+  rp16_r2      21.70 us   346.6 GB/s  (copies 41)  max rel err 0.000000
+  rp16_r4      22.13 us   339.9 GB/s  (copies 41)  max rel err 0.000000
+  rp32_r1      24.56 us   306.2 GB/s  (copies 41)  max rel err 0.000000
+  rp32_r2      23.68 us   317.6 GB/s  (copies 41)  max rel err 0.000000
+  bw16_r2      20.19 us   372.4 GB/s  (copies 41)  max rel err n/a
+m 2304 k 3072 (7.52 MB, 43 calls/token)
+  real_r2      44.89 us   167.5 GB/s  (copies 41)  max rel err 0.000000
+  real_r1      30.25 us   248.6 GB/s  (copies 41)  max rel err 0.000000
+  real_r4      35.40 us   212.5 GB/s  (copies 41)  max rel err 0.000000
+  lean_r2      30.51 us   246.5 GB/s  (copies 41)  max rel err 0.000000
+  lean_r4      24.20 us   310.7 GB/s  (copies 41)  max rel err 0.000000
+  orig_r2      28.56 us   263.3 GB/s  (copies 41)  max rel err 0.000000
+  orig_r1      40.03 us   187.9 GB/s  (copies 41)  max rel err 0.000000
+  orig_r4      23.96 us   313.9 GB/s  (copies 41)  max rel err 0.000000
+  orig_r8      41.51 us   181.1 GB/s  (copies 41)  max rel err 0.000000
+  ospec_r4     23.91 us   314.6 GB/s  (copies 41)  max rel err 0.000000
+  ospec_r2     28.60 us   262.9 GB/s  (copies 41)  max rel err 0.000000
+  o16_r2       27.00 us   278.6 GB/s  (copies 41)  max rel err 0.000000
+  o16_r4       26.84 us   280.2 GB/s  (copies 41)  max rel err 0.000000
+  o32_r2       35.62 us   211.1 GB/s  (copies 41)  max rel err 0.000000
+  o32_r4       33.92 us   221.7 GB/s  (copies 41)  max rel err 0.000000
+  rp8_r2       22.15 us   339.5 GB/s  (copies 41)  max rel err 0.000000
+  rp16_r1      20.52 us   366.4 GB/s  (copies 41)  max rel err 0.000000
+  rp16_r2      21.75 us   345.8 GB/s  (copies 41)  max rel err 0.000000
+  rp16_r4      23.98 us   313.6 GB/s  (copies 41)  max rel err 0.000000
+  rp32_r1      24.84 us   302.7 GB/s  (copies 41)  max rel err 0.000000
+  rp32_r2      24.32 us   309.2 GB/s  (copies 41)  max rel err 0.000000
+  bw16_r2      19.90 us   377.8 GB/s  (copies 41)  max rel err n/a
+m 384 k 2304 (0.94 MB, 33 calls/token)
+  real_r2       9.46 us    99.4 GB/s  (copies 256)  max rel err 0.000000
+  real_r1       6.52 us   144.1 GB/s  (copies 256)  max rel err 0.000000
+  real_r4      12.87 us    73.0 GB/s  (copies 256)  max rel err 0.000000
+  lean_r2       7.46 us   126.0 GB/s  (copies 256)  max rel err 0.000000
+  lean_r4       7.50 us   125.3 GB/s  (copies 256)  max rel err 0.000000
+  orig_r2       6.56 us   143.3 GB/s  (copies 256)  max rel err 0.000000
+  orig_r1       7.19 us   130.8 GB/s  (copies 256)  max rel err 0.000000
+  orig_r4       6.22 us   151.2 GB/s  (copies 256)  max rel err 0.000000
+  orig_r8      21.20 us    44.4 GB/s  (copies 256)  max rel err 0.000000
+  ospec_r4      6.20 us   151.7 GB/s  (copies 256)  max rel err 0.000000
+  ospec_r2      6.48 us   145.0 GB/s  (copies 256)  max rel err 0.000000
+  o16_r2        6.06 us   155.0 GB/s  (copies 256)  max rel err 0.000000
+  o16_r4        6.95 us   135.3 GB/s  (copies 256)  max rel err 0.000000
+  o32_r2        7.34 us   128.1 GB/s  (copies 256)  max rel err 0.000000
+  o32_r4        7.37 us   127.5 GB/s  (copies 256)  max rel err 0.000000
+  rp8_r2        4.72 us   199.0 GB/s  (copies 256)  max rel err 0.000000
+  rp16_r1       4.39 us   214.1 GB/s  (copies 256)  max rel err 0.000000
+  rp16_r2       4.74 us   198.2 GB/s  (copies 256)  max rel err 0.000000
+  rp16_r4       6.38 us   147.3 GB/s  (copies 256)  max rel err 0.000000
+  rp32_r1       5.22 us   180.0 GB/s  (copies 256)  max rel err 0.000000
+  rp32_r2       5.56 us   169.1 GB/s  (copies 256)  max rel err 0.000000
+  bw16_r2       4.23 us   222.1 GB/s  (copies 256)  max rel err n/a
+per token (Inkling's 234 dense q8_0 calls):
+  real_r2    6.834 ms
+  real_r1    5.015 ms
+  real_r4    5.866 ms
+  lean_r2    4.605 ms
+  lean_r4    3.945 ms
+  orig_r2    4.225 ms
+  orig_r1    6.314 ms
+  orig_r4    3.581 ms
+  orig_r8    7.181 ms
+  ospec_r4   3.574 ms
+  ospec_r2   4.221 ms
+  o16_r2     4.153 ms
+  o16_r4     4.498 ms
+  o32_r2     5.298 ms
+  o32_r4     5.264 ms
+  rp8_r2     3.409 ms
+  rp16_r1    3.322 ms
+  rp16_r2    3.386 ms
+  rp16_r4    3.669 ms
+  rp32_r1    4.001 ms
+  rp32_r2    3.756 ms
+  bw16_r2    3.135 ms

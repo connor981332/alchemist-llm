@@ -1,0 +1,317 @@
+From e22e09ea4fd1d08660272fbf2b76397a06f4b0ca Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Mon, 14 Dec 2026 20:42:49 -0700
+Subject: [PATCH 2/2] vulkan: apply the KV-cache Walsh-Hadamard rotations as a
+ fast transform in the fused rotation kernel
+
+The KV-cache rotation matrices are the orthonormal Sylvester Walsh-Hadamard
+matrix (llama-kv-cache.cpp ggml_gen_hadamard). set_tensor recognizes a whole
+f32 n x n upload with exactly that content and records its buffer range; any
+other write to it, a buffer clear or free forgets it. rot_fused.comp then
+computes y = H x / sqrt(D) in log2(D) butterfly stages (subgroup shuffles,
+then shared memory) instead of D loads of R and D FMAs per thread.
+
+Inkling 2 per call (perf logger): K 13.0 -> 8.5 us, Q 16.2 -> 7.4, V 10.0 ->
+7.5, after attention 7.5 -> 5.4. tg128 36.95 -> 37.60 (+1.8%), at 16K 33.39 ->
+33.85 (+1.4%), pp512 level. ROT_FUSED tests with the exact matrix and with one
+entry changed (must not take the fast path).
+---
+ .../ggml-vulkan/ggml-vulkan-push-constants.h  |  1 +
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |  4 ++
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          | 71 +++++++++++++++++++
+ .../ggml-vulkan/vulkan-shaders/rot_fused.comp | 22 +++++-
+ tests/test-backend-ops.cpp                    | 35 ++++++---
+ 5 files changed, 123 insertions(+), 10 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+index b78a09226..1fa4410d8 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h
+@@ -810,6 +810,7 @@ struct vk_op_rot_fused_push_constants {
+     uint32_t d_off, d_s1;
+     uint32_t g_off, g_s2;
+     uint32_t rows;
++    uint32_t fwht;  // R is the orthonormal Walsh-Hadamard matrix: apply it as a fast transform, don't read it
+ };
+ 
+ struct vk_op_short_conv_push_constants {
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index e069e6877..56c197acd 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -863,6 +863,10 @@ struct vk_device_struct {
+     bool subgroup_basic;
+     bool subgroup_arithmetic;
+     bool subgroup_shuffle;
++    // f32 tensors whose content is exactly the orthonormal Sylvester Walsh-Hadamard matrix (the KV-cache rotations),
++    // found on upload: VkBuffer handle -> {offset, size, n}. The fused rotation kernel applies them as a fast transform.
++    std::mutex hadamard_mutex;
++    std::multimap<uint64_t, std::array<uint64_t, 3>> hadamard_tensors;
+     bool subgroup_ballot;
+     bool subgroup_clustered;
+     bool subgroup_vote;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e669ae840..c2be005ea 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -15292,6 +15292,63 @@ static int ggml_vk_can_fuse_rot(ggml_backend_vk_context * ctx, const struct ggml
+     return n;
+ }
+ 
++// Walsh-Hadamard rotation matrices (llama-kv-cache.cpp ggml_gen_hadamard: entries +-(float)(1.0/sqrtf(n)), the sign of
++// (i, j) is the parity of popcount(i & j)). Recognized when a whole f32 n x n tensor is uploaded with exactly that
++// content; forgotten when anything else writes to it, or its buffer is cleared or freed. Inkling 2: the four rotation
++// kernels 2.12 -> 1.32 ms per token (perf logger), tg128 +1.8% (+1.4% at 16K).
++static void ggml_vk_hadamard_forget(const vk_buffer & buf, uint64_t lo, uint64_t hi) {
++    vk_device device = buf->device;
++    std::lock_guard<std::mutex> guard(device->hadamard_mutex);
++    auto range = device->hadamard_tensors.equal_range((uint64_t) (VkBuffer) buf->buffer);
++    for (auto it = range.first; it != range.second;) {
++        const auto & e = it->second;
++        if (e[0] < hi && lo < e[0] + e[1]) {
++            it = device->hadamard_tensors.erase(it);
++        } else {
++            ++it;
++        }
++    }
++}
++
++static void ggml_vk_hadamard_note(const vk_buffer & buf, const ggml_tensor * tensor, const void * data, size_t offset, size_t size) {
++    const uint64_t base = vk_tensor_offset(tensor) + tensor->view_offs;
++    ggml_vk_hadamard_forget(buf, base + offset, base + offset + size);
++    const int64_t n = tensor->ne[0];
++    if (tensor->type != GGML_TYPE_F32 || offset != 0 || size != ggml_nbytes(tensor) || tensor->ne[1] != n ||
++        tensor->ne[2] != 1 || tensor->ne[3] != 1 || !ggml_is_contiguous(tensor) || n < 16 || n > 256 || (n & (n - 1)) != 0) {
++        return;
++    }
++    const float v = 1.0 / sqrtf(n);
++    const float * h = (const float *) data;
++    for (int64_t i = 0; i < n; ++i) {
++        for (int64_t j = 0; j < n; ++j) {
++            if (h[i*n + j] != ((__builtin_popcountll(i & j) & 1) ? -v : v)) {
++                return;
++            }
++        }
++    }
++    vk_device device = buf->device;
++    std::lock_guard<std::mutex> guard(device->hadamard_mutex);
++    device->hadamard_tensors.insert({(uint64_t) (VkBuffer) buf->buffer, {base, (uint64_t) size, (uint64_t) n}});
++}
++
++static bool ggml_vk_is_hadamard(const ggml_tensor * t, uint32_t n) {
++    if (t->buffer == nullptr || t->type != GGML_TYPE_F32) {
++        return false;
++    }
++    const vk_buffer & buf = ((ggml_backend_vk_buffer_context *) t->buffer->context)->dev_buffer;
++    const uint64_t base = vk_tensor_offset(t) + t->view_offs;
++    vk_device device = buf->device;
++    std::lock_guard<std::mutex> guard(device->hadamard_mutex);
++    auto range = device->hadamard_tensors.equal_range((uint64_t) (VkBuffer) buf->buffer);
++    for (auto it = range.first; it != range.second; ++it) {
++        if (it->second[0] == base && it->second[2] == n) {
++            return true;
++        }
++    }
++    return false;
++}
++
+ void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+     vk_rot_chain c;
+     GGML_ASSERT(ggml_vk_parse_rot_chain(cgraph, node_idx, true, nullptr, c));
+@@ -15333,6 +15390,7 @@ void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subct
+         pc.g_off = c.g ? get_misalign_bytes(ctx, c.g) / sizeof(float) : 0;
+         pc.g_s2  = c.N * c.rows;
+     }
++    pc.fwht  = ctx->device->subgroup_shuffle && ggml_vk_is_hadamard(c.mm->src[0], c.D) ? 1 : 0;
+     std::array<uint32_t, 3> elements = { c.rows, c.T, 1 };
+     ggml_vk_dispatch_pipeline(ctx, subctx, pipeline, { x_buf, r_buf, w_buf, i_buf, d_buf, g_buf }, pc, elements);
+ }
+@@ -16128,6 +16186,9 @@ bool ggml_backend_buffer_is_vk(ggml_backend_buffer_t buffer) {
+ void ggml_backend_vk_buffer_free_buffer(ggml_backend_buffer_t buffer) {
+     VK_LOG_MEMORY("ggml_backend_vk_buffer_free_buffer()");
+     ggml_backend_vk_buffer_context * ctx = (ggml_backend_vk_buffer_context *)buffer->context;
++    if (ctx->dev_buffer) {
++        ggml_vk_hadamard_forget(ctx->dev_buffer, 0, UINT64_MAX);
++    }
+     ggml_vk_destroy_buffer(ctx->dev_buffer);
+     delete ctx;
+ }
+@@ -16157,6 +16218,7 @@ void ggml_backend_vk_buffer_memset_tensor(ggml_backend_buffer_t buffer, ggml_ten
+ 
+     uint32_t val32 = (uint32_t)value * 0x01010101;
+     ggml_vk_buffer_memset(buf, vk_tensor_offset(tensor) + tensor->view_offs + offset, val32, size);
++    ggml_vk_hadamard_forget(buf, vk_tensor_offset(tensor) + tensor->view_offs + offset, vk_tensor_offset(tensor) + tensor->view_offs + offset + size);
+ }
+ 
+ void ggml_backend_vk_buffer_set_tensor(ggml_backend_buffer_t buffer, ggml_tensor * tensor, const void * data, size_t offset, size_t size) {
+@@ -16169,6 +16231,7 @@ void ggml_backend_vk_buffer_set_tensor(ggml_backend_buffer_t buffer, ggml_tensor
+     }
+ 
+     ggml_vk_buffer_write(buf, vk_tensor_offset(tensor) + tensor->view_offs + offset, data, size);
++    ggml_vk_hadamard_note(buf, tensor, data, offset, size);
+ }
+ 
+ void ggml_backend_vk_buffer_set_tensor_2d(ggml_backend_buffer_t buffer, ggml_tensor * tensor, const void * data, size_t offset,
+@@ -16183,6 +16246,7 @@ void ggml_backend_vk_buffer_set_tensor_2d(ggml_backend_buffer_t buffer, ggml_ten
+     }
+ 
+     ggml_vk_buffer_write_2d(buf, vk_tensor_offset(tensor) + tensor->view_offs + offset, data, stride_data, stride_tensor, size, n_copies);
++    ggml_vk_hadamard_forget(buf, vk_tensor_offset(tensor) + tensor->view_offs + offset, vk_tensor_offset(tensor) + tensor->view_offs + offset + stride_tensor * (n_copies - 1) + size);
+ }
+ 
+ void ggml_backend_vk_buffer_get_tensor(ggml_backend_buffer_t buffer, const ggml_tensor * tensor, void * data, size_t offset, size_t size) {
+@@ -16226,6 +16290,7 @@ bool ggml_backend_vk_buffer_cpy_tensor(ggml_backend_buffer_t buffer, const ggml_
+         vk_buffer dst_buf = dst_buf_ctx->dev_buffer;
+ 
+         ggml_vk_buffer_copy(dst_buf, vk_tensor_offset(dst) + dst->view_offs, src_buf, vk_tensor_offset(src) + src->view_offs, ggml_nbytes(src));
++        ggml_vk_hadamard_forget(dst_buf, vk_tensor_offset(dst) + dst->view_offs, vk_tensor_offset(dst) + dst->view_offs + ggml_nbytes(src));
+ 
+         return true;
+     }
+@@ -16277,6 +16342,9 @@ bool ggml_backend_vk_buffer_cpy_tensor_n(ggml_backend_buffer_t buffer, const ggm
+                        ggml_vk_tensor_dev_buffer(srcs[i]), vk_tensor_offset(srcs[i]) + srcs[i]->view_offs, ggml_nbytes(srcs[i]) };
+     }
+     ggml_vk_buffer_copy_n(regions.data(), n_tensors);
++    for (size_t i = 0; i < n_tensors; i++) {
++        ggml_vk_hadamard_forget(regions[i].dst, regions[i].dst_offset, regions[i].dst_offset + regions[i].size);
++    }
+     return true;
+ 
+     UNUSED(buffer);
+@@ -16288,6 +16356,7 @@ void ggml_backend_vk_buffer_clear(ggml_backend_buffer_t buffer, uint8_t value) {
+     // set all bytes of a u32 to the same 1 byte value
+     uint32_t val32 = (uint32_t)value * 0x01010101;
+     ggml_vk_buffer_memset(ctx->dev_buffer, 0, val32, buffer->size);
++    ggml_vk_hadamard_forget(ctx->dev_buffer, 0, UINT64_MAX);
+ }
+ 
+ const char * ggml_backend_vk_buffer_type_name(ggml_backend_buffer_type_t buft) {
+@@ -16436,6 +16505,8 @@ static void ggml_backend_vk_set_tensor_2d_async(ggml_backend_t backend, ggml_ten
+     }
+ 
+     ggml_backend_vk_buffer_context * buf_ctx = (ggml_backend_vk_buffer_context *)tensor->buffer->context;
++    ggml_vk_hadamard_forget(buf_ctx->dev_buffer, vk_tensor_offset(tensor) + tensor->view_offs + offset,
++                            vk_tensor_offset(tensor) + tensor->view_offs + offset + stride_tensor * (n_copies - 1) + size);
+ 
+     vk_context cpy_ctx;
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/rot_fused.comp b/ggml/src/ggml-vulkan/vulkan-shaders/rot_fused.comp
+index 8cd4097ae..3b4d6234d 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/rot_fused.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/rot_fused.comp
+@@ -11,6 +11,7 @@
+ #extension GL_EXT_control_flow_attributes : enable
+ #extension GL_KHR_shader_subgroup_basic : enable
+ #extension GL_KHR_shader_subgroup_arithmetic : enable
++#extension GL_KHR_shader_subgroup_shuffle : enable
+ 
+ #define BLOCK_SIZE 128
+ 
+@@ -48,6 +49,7 @@ layout (push_constant) uniform parameter {
+     uint g_off;
+     uint g_s2;     // token stride of g
+     uint rows;     // rows per token
++    uint fwht;     // R is the orthonormal Sylvester Walsh-Hadamard matrix (checked on upload): fast transform, R unread
+ } p;
+ 
+ shared float xs[BLOCK_SIZE];
+@@ -85,7 +87,25 @@ void main() {
+     barrier();
+ 
+     float y = 0.0f;
+-    if (act) {
++    if (p.fwht != 0) {
++        // y = H x / sqrt(D) in log2(D) butterfly stages, within each D-block (stages never cross a block boundary);
++        // inactive threads hold 0 and their blocks are discarded. Stages below the subgroup size use shuffles, the
++        // rest shared memory. Replaces D loads of R and D FMAs per thread (the 128x128 matrix load of Q and K).
++        float h = v;
++        for (uint s = 1; s < p.D; s <<= 1) {
++            float o;
++            if (s < gl_SubgroupSize) {
++                o = subgroupShuffleXor(h, s);
++            } else {
++                barrier();
++                xs[tid] = h;
++                barrier();
++                o = xs[tid ^ s];
++            }
++            h = (tid & s) != 0 ? o - h : h + o;
++        }
++        y = h * inversesqrt(float(p.D));
++    } else if (act) {
+         const uint b = tid / p.D;
+         const uint i = tid - b*p.D;
+         const uint rb = p.r_off + i*p.D;
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index cc899a55e..97102ccb9 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -5131,6 +5131,7 @@ struct test_rot_fused : public test_case {
+     const int mode;
+     const int64_t hd, nh, T, D;
+     const ggml_type type_dst;
++    const int hadamard; // R: 0 random, 1 the orthonormal Walsh-Hadamard matrix (as the KV cache), 2 that with one entry changed
+ 
+     std::string op_desc(ggml_tensor * t) override {
+         GGML_UNUSED(t);
+@@ -5140,11 +5141,12 @@ struct test_rot_fused : public test_case {
+     bool run_whole_graph() override { return true; }
+ 
+     std::string vars() override {
+-        return VARS_TO_STR6(mode, hd, nh, T, D, type_dst);
++        return VARS_TO_STR7(mode, hd, nh, T, D, type_dst, hadamard);
+     }
+ 
+-    test_rot_fused(int mode = 0, int64_t hd = 128, int64_t nh = 8, int64_t T = 1, int64_t D = 128, ggml_type type_dst = GGML_TYPE_Q8_0)
+-        : mode(mode), hd(hd), nh(nh), T(T), D(D), type_dst(type_dst) {}
++    test_rot_fused(int mode = 0, int64_t hd = 128, int64_t nh = 8, int64_t T = 1, int64_t D = 128, ggml_type type_dst = GGML_TYPE_Q8_0,
++                   int hadamard = 0)
++        : mode(mode), hd(hd), nh(nh), T(T), D(D), type_dst(type_dst), hadamard(hadamard) {}
+ 
+     double max_nmse_err() override {
+         return type_dst == GGML_TYPE_Q8_0 ? 1e-3 : 1e-5;
+@@ -5198,6 +5200,19 @@ struct test_rot_fused : public test_case {
+                 }
+                 std::shuffle(cells.begin(), cells.end(), rng);
+                 ggml_backend_tensor_set(t, cells.data(), 0, ggml_nbytes(t));
++            } else if (t->type == GGML_TYPE_F32 && strcmp(t->name, "rot") == 0 && hadamard != 0) {
++                // as llama-kv-cache.cpp's ggml_gen_hadamard
++                std::vector<float> h(D*D);
++                const float v = 1.0 / sqrtf(D);
++                for (int64_t i = 0; i < D; ++i) {
++                    for (int64_t j = 0; j < D; ++j) {
++                        h[i*D + j] = (__builtin_popcountll(i & j) & 1) ? -v : v;
++                    }
++                }
++                if (hadamard == 2) {
++                    h[D + 3] *= 0.5f;
++                }
++                ggml_backend_tensor_set(t, h.data(), 0, ggml_nbytes(t));
+             } else if (t->type == GGML_TYPE_F32 && strcmp(t->name, "rot") == 0) {
+                 init_tensor_uniform(t, -0.2f, 0.2f);
+             } else {
+@@ -13356,13 +13371,15 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+     }
+     test_cases.emplace_back(new test_depth_mix(2304, 4, 1, 1, true));
+     for (int64_t T : { 1, 3 }) {
+-        for (ggml_type t : { GGML_TYPE_Q8_0, GGML_TYPE_F16, GGML_TYPE_F32 }) {
+-            test_cases.emplace_back(new test_rot_fused(0, 128, 8, T, 128, t));
+-            test_cases.emplace_back(new test_rot_fused(1, 128, 8, T, 64, t));
++        for (int had : { 0, 1, 2 }) {
++            for (ggml_type t : { GGML_TYPE_Q8_0, GGML_TYPE_F16, GGML_TYPE_F32 }) {
++                test_cases.emplace_back(new test_rot_fused(0, 128, 8, T, 128, t, had));
++                test_cases.emplace_back(new test_rot_fused(1, 128, 8, T, 64, t, had));
++            }
++            test_cases.emplace_back(new test_rot_fused(2, 128, 24, T, 128, GGML_TYPE_Q8_0, had));
++            test_cases.emplace_back(new test_rot_fused(3, 128, 24, T, 64, GGML_TYPE_Q8_0, had));
++            test_cases.emplace_back(new test_rot_fused(1, 64, 4, T, 32, GGML_TYPE_Q8_0, had));
+         }
+-        test_cases.emplace_back(new test_rot_fused(2, 128, 24, T, 128));
+-        test_cases.emplace_back(new test_rot_fused(3, 128, 24, T, 64));
+-        test_cases.emplace_back(new test_rot_fused(1, 64, 4, T, 32));
+     }
+     // with the next sublayer's norm fused
+     for (int tail : {1, 2}) {
+-- 
+2.56.1
+

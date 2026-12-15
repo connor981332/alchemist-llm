@@ -1,0 +1,20 @@
+device: Intel(R) Arc(tm) A770 Graphics (DG2)
+weights in device-local memory
+
+== IQ3_XXS MUL_MAT_ID mat-vec, 8 of 128 experts, m 2304 k 2304, 256 dependent calls with random experts, median of 9
+  orig_r4        98.30 us   165.4 GB/s  max rel err 0.000000   (29 calls/token: 2.851 ms)
+  orig_gb_r4    128.80 us   126.2 GB/s  max rel err 0.000000   (29 calls/token: 3.735 ms)
+  orig_r2       126.16 us   128.9 GB/s  max rel err 0.000000   (29 calls/token: 3.659 ms)
+  rp16_r4        81.10 us   200.4 GB/s  max rel err 0.000000   (29 calls/token: 2.352 ms)
+  rp16_gb_r4    119.53 us   136.0 GB/s  max rel err 0.000000   (29 calls/token: 3.466 ms)
+  rp16_r2        93.33 us   174.2 GB/s  max rel err 0.000000   (29 calls/token: 2.707 ms)
+  rp16_r8        86.21 us   188.6 GB/s  max rel err 0.000000   (29 calls/token: 2.500 ms)
+  rp32_r4        77.04 us   211.0 GB/s  max rel err 0.000000   (29 calls/token: 2.234 ms)
+  rp32_gb_r4    122.14 us   133.1 GB/s  max rel err 0.000000   (29 calls/token: 3.542 ms)
+  rp32_r2        80.28 us   202.5 GB/s  max rel err 0.000000   (29 calls/token: 2.328 ms)
+  bw16_r4        58.21 us   279.3 GB/s  max rel err n/a   (29 calls/token: 1.688 ms)
+  orig_ng_r4    112.19 us   144.9 GB/s  max rel err n/a   (29 calls/token: 3.253 ms)
+  rp32_ng_r4    107.53 us   151.2 GB/s  max rel err n/a   (29 calls/token: 3.118 ms)
+  o32_r4         89.28 us   182.1 GB/s  max rel err 0.000000   (29 calls/token: 2.589 ms)
+  o32_r2         91.16 us   178.3 GB/s  max rel err 0.000000   (29 calls/token: 2.644 ms)
+  o32_ng_r4     105.96 us   153.4 GB/s  max rel err n/a   (29 calls/token: 3.073 ms)

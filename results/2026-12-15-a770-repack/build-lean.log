@@ -1,0 +1,232 @@
++ cmake -S $HOME/Work/llama.cpp -B $HOME/Work/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DLLAMA_BUILD_TESTS=ON -DGGML_NATIVE=ON
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native 
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(ggml-vulkan-shaderc-build) uses the default configure
+  command without a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the
+  external project's install prefix at the CMake default; the NEW behavior
+  sets it to <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/share/cmake/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/share/cmake/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  ggml/src/ggml-vulkan/cmake/shaderc.cmake:41 (ExternalProject_Add)
+  ggml/src/ggml-vulkan/CMakeLists.txt:19 (ggml_vk_add_shaderc)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Including Vulkan backend
+-- ggml version: 1.2.0
+-- ggml commit:  2b8268410-dirty
+-- OpenSSL found: 4.1.1
+-- Generating embedded license file for target: llama-app
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: $HOME/Work/llama.cpp/build
+[0/2] Re-checking globbed directories...
+[1/147] Provisioning UI assets
+-- UI: HF stamp matches 'ggml-org/llama-ui|b13338', skipping HF fetch
+-- UI: assets unchanged, skipping embedding
+[2/144] Performing build step for 'ggml-vulkan-shaderc-build'
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+[3/144] No install step for 'ggml-vulkan-shaderc-build'
+[4/144] Completed 'ggml-vulkan-shaderc-build'
+[5/144] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[6/144] Linking CXX shared library bin/libggml-base.so.1.2.0
+[7/144] Creating library symlink bin/libggml-base.so.1 bin/libggml-base.so
+[8/144] Linking CXX shared library bin/libggml-cpu.so.1.2.0
+[9/144] Creating library symlink bin/libggml-cpu.so.1 bin/libggml-cpu.so
+[10/144] Performing build step for 'vulkan-shaders-gen'
+[1/2] Building CXX object CMakeFiles/vulkan-shaders-gen.dir/vulkan-shaders-gen.cpp.o
+[2/2] Linking CXX executable vulkan-shaders-gen
+[11/144] Performing install step for 'vulkan-shaders-gen'
+-- Installing: $HOME/Work/llama.cpp/build/Release/vulkan-shaders-gen
+[12/144] Completed 'vulkan-shaders-gen'
+[13/144] Generate Vulkan shader variant definitions
+[14/144] Embed Vulkan shader sources
+[15/144] Building CXX object app/CMakeFiles/llama-app.dir/__/license.cpp.o
+[16/144] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-shader-variants.cpp.o
+[17/144] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-shader-sources.cpp.o
+[18/144] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-debug.cpp.o
+[19/144] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-comm.cpp.o
+[20/144] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan-buffers.cpp.o
+[21/144] Building CXX object ggml/src/ggml-vulkan/CMakeFiles/ggml-vulkan.dir/ggml-vulkan.cpp.o
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14464:6: warning: no previous declaration for ‘void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14464 | void ggml_vk_l2_norm_clip_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14497:6: warning: no previous declaration for ‘void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14497 | void ggml_vk_situ_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14530:6: warning: no previous declaration for ‘void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14530 | void ggml_vk_depth_mix_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14592:6: warning: no previous declaration for ‘void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14592 | void ggml_vk_short_conv_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14644:6: warning: no previous declaration for ‘void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14644 | void ggml_vk_rel_bias_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:14679:6: warning: no previous declaration for ‘void ggml_vk_loop_ctrl_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+14679 | void ggml_vk_loop_ctrl_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+$HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:15296:6: warning: no previous declaration for ‘void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context*, vk_context&, ggml_cgraph*, int)’ [-Wmissing-declarations]
+15296 | void ggml_vk_rot_dispatch_fused(ggml_backend_vk_context * ctx, vk_context& subctx, ggml_cgraph * cgraph, int node_idx) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/16/algorithm:62,
+                 from /usr/include/vulkan/vulkan.hpp:15,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-types.h:26,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-push-constants.h:2,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan-common.h:2,
+                 from $HOME/Work/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp:1:
+In function ‘_OutIter std::__copy_move_a2(_InIter, _Sent, _OutIter) [with bool _IsMove = false; _InIter = const unsigned int*; _Sent = const unsigned int*; _OutIter = unsigned int*]’,
+    inlined from ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:490:42,
+    inlined from ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:498:31,
+    inlined from ‘_OI std::copy(_II, _II, _OI) [with _II = const unsigned int*; _OI = unsigned int*]’ at /usr/include/c++/16/bits/stl_algobase.h:640:7,
+    inlined from ‘void std::vector<_Tp, _Alloc>::_M_assign_aux(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const unsigned int*; _Tp = unsigned int; _Alloc = std::allocator<unsigned int>]’ at /usr/include/c++/16/bits/vector.tcc:347:19:
+/usr/include/c++/16/bits/stl_algobase.h:424:32: warning: argument 1 null where non-null expected because argument 3 is nonzero [-Wnonnull]
+  424 |               __builtin_memmove(_GLIBCXX_TO_ADDR(__result),
+      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  425 |                                 _GLIBCXX_TO_ADDR(__first),
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~
+  426 |                                 __n * sizeof(*__first));
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/c++/16/bits/stl_algobase.h:424:32: note: in a call to built-in function ‘void* __builtin_memmove(void*, const void*, long unsigned int)’
+[22/144] Linking CXX shared library bin/libggml-vulkan.so.1.2.0
+[23/144] Creating library symlink bin/libggml-vulkan.so.1 bin/libggml-vulkan.so
+[24/144] Linking CXX shared library bin/libggml.so.1.2.0
+[25/144] Creating library symlink bin/libggml.so.1 bin/libggml.so
+[26/144] Linking CXX executable bin/test-quantize-perf
+[27/144] Linking CXX executable bin/test-backend-sched
+[28/144] Linking CXX executable bin/test-col2im-1d
+[29/144] Linking CXX executable bin/test-conv-1d
+[30/144] Linking CXX executable bin/test-gelu-quick
+[31/144] Linking CXX executable bin/test-barrier
+[32/144] Linking CXX executable bin/test-moe-cache-ops
+[33/144] Linking CXX executable bin/test-quantize-fns
+[34/144] Linking CXX executable bin/llama-gguf
+[35/144] Linking CXX executable bin/test-sleep
+[36/144] Linking CXX executable bin/llama-gguf-hash
+[37/144] Linking CXX executable bin/test-backend-ops
+[38/144] Linking CXX executable bin/test-gguf
+[39/144] Linking CXX executable bin/test-backend-allreduce
+[40/144] Linking CXX executable bin/test-rope
+[41/144] Linking CXX executable bin/test-backend-tensor
+[42/144] Linking CXX executable bin/test-tiled-mulmat
+[43/144] Linking CXX executable bin/test-alloc
+[44/144] Linking CXX executable bin/test-opt
+[45/144] Linking CXX shared library bin/libllama.so.1.1.1
+[46/144] Creating library symlink bin/libllama.so.1 bin/libllama.so
+[47/144] Linking C executable bin/test-c
+[48/144] Linking CXX executable bin/llama-simple-chat
+[49/144] Linking CXX executable bin/test-grammar-parser
+[50/144] Linking CXX executable bin/test-gbnf-validator
+[51/144] Linking CXX executable bin/llama-simple
+[52/144] Linking CXX executable bin/test-sampling
+[53/144] Linking CXX executable bin/test-quantize-target
+[54/144] Linking CXX executable bin/test-batch-alloc
+[55/144] Linking CXX executable bin/test-unicode
+[56/144] Linking CXX executable bin/test-llama-grammar
+[57/144] Linking CXX shared library bin/libmtmd.so.1.1.1
+[58/144] Creating library symlink bin/libmtmd.so.1 bin/libmtmd.so
+[59/144] Linking CXX shared library bin/libllama-common.so.1.1.1
+[60/144] Creating library symlink bin/libllama-common.so.1 bin/libllama-common.so
+[61/144] Linking C executable bin/test-mtmd-c-api
+[62/144] Linking CXX executable bin/test-mtmd-model
+[63/144] Linking CXX executable bin/test-reasoning-budget
+[64/144] Linking CXX shared library bin/libllama-completion-impl.so
+[65/144] Linking CXX shared library bin/libllama-fit-params-impl.so
+[66/144] Linking CXX shared library bin/libllama-perplexity-impl.so
+[67/144] Linking CXX shared library bin/libllama-quantize-impl.so
+[68/144] Linking CXX shared library bin/libllama-bench-impl.so
+[69/144] Linking CXX executable bin/test-thread-safety
+[70/144] Linking CXX shared library bin/libllama-batched-bench-impl.so
+[71/144] Linking CXX executable bin/test-tokenizer-1-spm
+[72/144] Linking CXX executable bin/test-tokenizer-0
+[73/144] Linking CXX executable bin/test-kv-cache
+[74/144] Linking CXX executable bin/test-quantize-stats
+[75/144] Linking CXX executable bin/test-tokenizer-1-bpe
+[76/144] Linking CXX executable bin/test-chat-analysis
+[77/144] Linking CXX executable bin/test-speculative-rejection-sampling
+[78/144] Linking CXX executable bin/test-json-schema-to-grammar
+[79/144] Linking CXX executable bin/test-grammar-integration
+[80/144] Linking CXX executable bin/test-fp8
+[81/144] Linking CXX executable bin/test-log
+[82/144] Linking CXX executable bin/test-fusion
+[83/144] Linking CXX executable bin/test-chat-template
+[84/144] Linking CXX executable bin/test-peg-parser
+[85/144] Linking CXX executable bin/test-chat
+[86/144] Linking CXX executable bin/test-json-schema
+[87/144] Linking CXX executable bin/test-llama-archs
+[88/144] Linking CXX executable bin/test-chat-auto-parser
+[89/144] Linking CXX executable bin/test-llama-context
+[90/144] Linking CXX executable bin/test-server-component
+[91/144] Linking CXX executable bin/test-arg-parser
+[92/144] Linking CXX executable bin/test-jinja
+[93/144] Linking CXX executable bin/test-chat-peg-parser
+[94/144] Linking CXX shared library bin/libllama-server-impl.so
+[95/144] Linking CXX executable bin/test-llama-mmap
+[96/144] Linking CXX executable bin/test-model-load-cancel
+[97/144] Linking CXX executable bin/test-autorelease
+[98/144] Linking CXX executable bin/llama-idle
+[99/144] Linking CXX executable bin/test-backend-sampler
+[100/144] Linking CXX executable bin/test-model-resolution
+[101/144] Linking CXX executable bin/llama-lookahead
+[102/144] Linking CXX executable bin/llama-debug
+[103/144] Linking CXX executable bin/llama-passkey
+[104/144] Linking CXX executable bin/test-mtmd-impl
+[105/144] Linking CXX executable bin/llama-lookup-create
+[106/144] Linking CXX executable bin/llama-batched
+[107/144] Linking CXX executable bin/llama-lookup-stats
+[108/144] Linking CXX executable bin/llama-lookup-merge
+[109/144] Linking CXX executable bin/llama-eval-callback
+[110/144] Linking CXX executable bin/llama-gen-docs
+[111/144] Linking CXX executable bin/llama-lookup
+[112/144] Linking CXX executable bin/llama-retrieval
+[113/144] Linking CXX executable bin/test-gguf-model-data
+[114/144] Linking CXX executable bin/llama-parallel
+[115/144] Linking CXX executable bin/llama-vdot
+[116/144] Linking CXX executable bin/llama-speculative
+[117/144] Linking CXX executable bin/llama-speculative-simple
+[118/144] Linking CXX executable bin/llama-finetune
+[119/144] Linking CXX executable bin/llama-embedding
+[120/144] Linking CXX executable bin/llama-convert-llama2c-to-ggml
+[121/144] Linking CXX executable bin/test-quant-type-selection
+[122/144] Linking CXX executable bin/llama-diffusion-cli
+[123/144] Linking CXX executable bin/test-export-graph-ops
+[124/144] Linking CXX executable bin/llama-batched-bench
+[125/144] Linking CXX executable bin/llama-q8dot
+[126/144] Linking CXX executable bin/llama-gguf-split
+[127/144] Linking CXX executable bin/llama-perplexity
+[128/144] Linking CXX executable bin/llama-tokenize
+[129/144] Linking CXX executable bin/llama-fit-params
+[130/144] Linking CXX executable bin/llama-results
+[131/144] Linking CXX executable bin/llama-tts
+[132/144] Linking CXX executable bin/llama-bench
+[133/144] Linking CXX executable bin/llama-server
+[134/144] Linking CXX executable bin/llama-imatrix
+[135/144] Linking CXX executable bin/llama-mtmd-debug
+[136/144] Linking CXX executable bin/llama-quantize
+[137/144] Linking CXX executable bin/llama-completion
+[138/144] Linking CXX shared library bin/libllama-cli-impl.so
+[139/144] Linking CXX executable bin/llama-cvector-generator
+[140/144] Linking CXX executable bin/llama-mtmd-cli
+[141/144] Linking CXX executable bin/llama-export-lora
+[142/144] Linking CXX executable bin/llama-cli
+[143/144] Linking CXX executable bin/llama
+build took 38s
+
+checkout:  $HOME/Work/llama.cpp
+build:     b13338  commit 2b8268410 (uncommitted changes)
+branch:    alchemist
+binary:    1.1.1-dev (build 13338, commit 2b8268410)
+config:    CMAKE_BUILD_TYPE=Release GGML_BACKEND_DL=OFF GGML_CPU_ALL_VARIANTS=OFF GGML_NATIVE=ON 

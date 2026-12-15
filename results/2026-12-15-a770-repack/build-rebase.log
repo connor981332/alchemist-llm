@@ -1,0 +1,45 @@
++ cmake -S $HOME/Work/llama.cpp -B $HOME/Work/llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DLLAMA_BUILD_TESTS=ON -DGGML_NATIVE=ON
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native 
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(ggml-vulkan-shaderc-build) uses the default configure
+  command without a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the
+  external project's install prefix at the CMake default; the NEW behavior
+  sets it to <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/share/cmake/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/share/cmake/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  ggml/src/ggml-vulkan/cmake/shaderc.cmake:41 (ExternalProject_Add)
+  ggml/src/ggml-vulkan/CMakeLists.txt:19 (ggml_vk_add_shaderc)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Including Vulkan backend
+-- ggml version: 1.2.0
+-- ggml commit:  2b8268410
+-- OpenSSL found: 4.1.1
+-- Generating embedded license file for target: llama-app
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: $HOME/Work/llama.cpp/build
+[0/2] Re-checking globbed directories...
+[1/152] Performing build step for 'ggml-vulkan-shaderc-build'
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+[2/152] No install step for 'ggml-vulkan-shaderc-build'
+[3/152] Completed 'ggml-vulkan-shaderc-build'
+Backend 1/2: Vulkan0
+  26673/26673 tests passed
+  Backend Vulkan0: [1;32mOK[0m
+Backend 2/2: CPU
+2/2 backends passed
