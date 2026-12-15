@@ -13,8 +13,8 @@ when upstreaming starts (roadmap Principles).
   it reads exactly `n_used` experts), loop layers counted per loop (Inkling layers 6-17 x3), no `token_embd` (one row is
   read), Qwen4's MTP layer (blk.40) skipped. K/V bytes per token come from the profile (cells x heads x head size x
   34/32 bytes for q8_0, K and V).
-- **Ceiling** = bytes / bandwidth. 408 GB/s is the best a single kernel reached in the model (Qwen4's 417 MB q6_K
-  output mat-vec, finding 16); 560 GB/s is the A770's specification. CPU part (Qwen4 `-ncmoe 20`): 78-83 GB/s DRAM
+- **Ceiling** = bytes / bandwidth. 408 GB/s is an effective weight-read reference (Inkling's 318 MB Q5_K
+  output mat-vec in [finding 14](14-inkling-fusions-simd16-and-megakernel-measure.md), about 781 µs); 560 GB/s is the A770's specification. CPU part (Qwen4 `-ncmoe 20`): 78-83 GB/s DRAM
   read measured with an 8/16-thread AVX2 read loop, so its 308.5 MB need >= 3.7 ms; GPU and CPU run one after the other
   in a decode token, so their times add.
 - **Measured**: llama-bench `-p 0 -n 64 -d 0,16384,32768 -r 2` (`tg-*.llama-bench.txt`), service settings.

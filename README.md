@@ -1,4 +1,4 @@
-# alchemist-llm
+# Project Moonshot
 
 Running local LLMs well on **Intel Arc Alchemist** GPUs (A770 / A750 / A580 / A380): measured
 tuning, reusable configs, benchmarking tools, and research into the software stack.
@@ -9,9 +9,18 @@ driver and SYCL work focuses on newer Xe2/Xe3 GPUs. Our measurements say the A77
 mostly by **software**, not hardware. This project documents what works today and works on
 closing the gap.
 
-> Status: active. One machine (A770 16 GB), two models, 18 findings; our llama.cpp fork roughly doubles
+> Status: active. One machine (A770 16 GB), two models, 23 findings; our llama.cpp fork roughly doubles
 > decode speed on one of them (see below). Results from other Alchemist cards are very welcome — see
 > [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## [Project Moonshot research](docs/moonshot.md)
+
+How fast could a 16 GB Arc A770 run a modern language model if we designed the
+whole inference system for it? Our target is to halve the time for representative
+coding turns. The production llama.cpp fork remains the reference.
+
+[Finding 23](docs/findings/23-a770-stream.md) measured sustained Vulkan reads
+at 421 GB/s and Inkling’s Q5_K output at 408 GB/s. Next we’ll test whether Qwen4 can reuse weight reads across several verified tokens.
 
 ## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
 

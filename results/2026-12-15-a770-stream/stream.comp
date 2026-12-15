@@ -1,0 +1,33 @@
+#version 460
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_EXT_control_flow_attributes : require
+layout(local_size_x_id=0) in;
+layout(binding=0) readonly buffer A { uvec4 a[]; };
+layout(binding=2) writeonly buffer D { uint d[]; };
+layout(push_constant) uniform P { uint base, count, dst; };
+void main(){
+    uint stride=gl_NumWorkGroups.x*gl_WorkGroupSize.x;
+    uint i=gl_GlobalInvocationID.x;
+    uvec4 s=uvec4(0);
+#if defined(LINEAR) || defined(BLOCK)
+    // Independent implementation: each group walks a contiguous slice.
+    uint span=(count+gl_NumWorkGroups.x-1)/gl_NumWorkGroups.x;
+    uint start=span*gl_WorkGroupID.x;
+    uint j=start+gl_LocalInvocationID.x;
+#ifdef BLOCK
+    for(;j+3*gl_WorkGroupSize.x<min(start+span,count);j+=4*gl_WorkGroupSize.x){
+        [[unroll]] for(uint k=0;k<4;k++) s^=a[base+j+k*gl_WorkGroupSize.x];
+    }
+#endif
+    for(;j<min(start+span,count);j+=gl_WorkGroupSize.x)
+        s^=a[base+j];
+    uint v=subgroupXor(s.x^s.y^s.z^s.w);
+#else
+    for(;i+(N-1)*stride<count;i+=stride*N){
+        [[unroll]] for(uint k=0;k<N;k++) s+=a[base+i+k*stride];
+    }
+    for(;i<count;i+=stride) s+=a[base+i];
+    uint v=subgroupAdd(s.x+s.y+s.z+s.w);
+#endif
+    if(gl_SubgroupInvocationID==0) d[dst+gl_GlobalInvocationID.x/gl_SubgroupSize]=v;
+}

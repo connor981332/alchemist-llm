@@ -1,0 +1,16 @@
+# inkling2_loop: experts 8/128, loop (6, 18, 3), cpu=-, skip=-
+dev  kind     type      MB/token
+gpu  dense    q8_0        1111.4
+gpu  experts  nvfp4        525.5
+gpu  experts  iq3_xxs      471.5
+gpu  dense    f32          408.7
+gpu  output   q5_K         318.4
+gpu  experts  iq2_s        231.2
+gpu  dense    q6_K         127.5
+gpu  experts  iq4_nl        47.8
+gpu  dense    q5_K          45.0
+gpu  experts  iq2_xs        12.3
+gpu  dense    q4_K          11.9
+gpu  experts  iq2_xxs       10.9
+gpu  dense    bf16           7.7
+gpu  total                3329.9

@@ -1,4 +1,4 @@
-# Roadmap
+# Project Moonshot roadmap
 
 ## Goal
 Make a 16 GB Arc Alchemist card (A770; the work should carry over to A750/A580/A380) a good machine for
@@ -30,10 +30,10 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services run our
-  fork** (branch `alchemist`, rebased onto b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
+- **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
+  fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
-  `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`). Shaders compile at first use
+  `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
@@ -41,23 +41,34 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
 - **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
-  inputs in `results/2026-12-15-a770-repack/ceiling/`):**
+  inputs in `results/2026-12-15-a770-stream/`):**
 
   | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.79 / 34.00 / 31.57 | 31 / 31 / 31% | 23 / 23 / 23% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 27.13 (± 3.6) / 27.31 / 26.57 | 29 / 30 / 30% | 24 / 25 / 25% |
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.78 / 34.03 / 31.56 | 31 / 31 / 31% | 23 / 23 / 23% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 23.55 (± 3.76) / 25.16 / 26.90 | 25 / 28 / 31% | 20 / 23 / 25% |
 
-  Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 309, NVFP4 3.3 at 158, IQ3_XXS
-  2.7 at 173, IQ2_S 1.5 at 152), 944 other dispatches 8.3 ms (depth mix 1.75 + 0.50, short conv 1.27, RMS_NORM+MUL
-  1.05, MoE routing 0.68, rotations ~1.0), attention 1.8, loop controllers 1.4. Not near capacity: the upstream gate
+  Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 311, NVFP4 3.3 at 159, IQ3_XXS
+  2.7 at 174, IQ2_S 1.5 at 153), 944 other dispatches 8.3 ms (depth mix 1.77 + 0.49, short conv 1.26, RMS_NORM+MUL
+  1.04, MoE routing 0.68), attention 1.8, loop controllers 1.4. Not near capacity: the upstream gate
   stays closed.
-- **Last session (2026-12-15, finding 22):** rebased onto b13312 (26717 tests). **Repacked q8_0 / IQ3_XXS weights
+- **Planning update (2026-12-15):** [Project Moonshot research proposal](moonshot.md) added. Finding 17 now cites
+  Inkling Q5_K for the 408 GB/s reference. The decision to build a full engine remains open.
+- **Previous benchmark session (2026-12-15, finding 22):** rebased onto b13312 (26717 tests). **Repacked q8_0 / IQ3_XXS weights
   measured with a standalone kernel from VRAM: ~0.7 ms per token, under the 1 ms bar; not implemented** (design in
   `results/2026-12-15-a770-repack/repack/DESIGN.md`). IQ3_XXS isn't LUT-bound. **Lean one-token q8_0 mat-vec: Inkling
   +4.2%, Qwen4 +3.0% (+4.8% at 16K).** **KV Hadamard rotations as a fast transform: Inkling +1.8%.** Depth mix
   (3 µs alone, 21.5 in the model) and MoE routing are waiting/serialization costs, not kernels to tune.
-- **Next session:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
+- **Latest session, [finding 23](findings/23-a770-stream.md).** Local alchemist now on b13326
+  (1390232b5, 26719/26719 tests). Production unchanged. Sustained Vulkan reads reached 421 GB/s,
+  Inkling output 408. Keep 408 for historical comparison. Physical traffic remains unknown.
+  Both servers left stopped as found. No system update pending from the local package check.
+- **Next research session** follows the [Qwen4 perfect-draft protocol](moonshot.md#second-experiment--perfect-drafts).
+  Freeze prompt IDs and greedy output, compare serial, deployed MTP and free replay at widths 1–16,
+  validate rollback and bonus tokens, then measure the drafting budget including CPU experts.
+  Capture clocks throughout and repeat noisy controls. Defer engine selection and native code generation.
+  No deployment planned.
+- **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
   same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
   k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
   dispatch count: Inkling's 944 non-mat-vec dispatches cost 8.3 ms, several of which mostly wait (depth mix, routing);
@@ -129,7 +140,12 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [ ] Smaller: repack NVFP4 to an integer format at load (~7% of Inkling decode); DSpark speculative
       decoding for Inkling (PR #32218); xe kernel driver vs i915; OpenVINO backend.
 
-### Phase 5: Moonshot — a decode megakernel
+### Project Moonshot feasibility experiments
+
+- [x] Measure sustained VRAM reads and Q5_K stages (finding 23).
+- [ ] Bound verification throughput with perfect Qwen4 drafts.
+
+### Phase 5: A decode megakernel
 One persistent GPU program for one model on one card instead of thousands of dispatches. Shows the
 hardware's real ceiling even if it never goes upstream. Scope (finding 12): Inkling spends ~30 ms of a ~54 ms
 token in small dependent dispatches, so the ceiling from removing them is near 2x decode. First step: a

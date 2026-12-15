@@ -1,0 +1,17 @@
+  LIGHTNING_INDEXER(hsk=128,nh=4,kv=65,nb=33,ns=2,nm=1,type_K=f32,pad=16): [1;32mOK[0m
+  LIGHTNING_INDEXER(hsk=128,nh=4,kv=65,nb=33,ns=2,nm=1,type_K=f16,pad=16): [1;32mOK[0m
+  LIGHTNING_INDEXER(hsk=128,nh=4,kv=65,nb=33,ns=2,nm=1,type_K=bf16,pad=16): [1;32mOK[0m
+  LIGHTNING_INDEXER(hsk=128,nh=4,kv=65,nb=33,ns=2,nm=1,type_K=f32,pad=1): [1;32mOK[0m
+  26719/26719 tests passed
+  Backend Vulkan0: [1;32mOK[0m
+Backend 2/2: CPU
+  Skipping
+2/2 backends passed
+[1;32mOK[0m
+test-backend-ops exit code: 0
+
+checkout:  $HOME/Work/llama.cpp
+build:     b13354  commit 1390232b5
+branch:    alchemist
+binary:    1.1.1-dev (build 13354, commit 1390232b5)
+config:    CMAKE_BUILD_TYPE=Release GGML_BACKEND_DL=OFF GGML_CPU_ALL_VARIANTS=OFF GGML_NATIVE=ON
