@@ -29,23 +29,23 @@ Ready-to-use configs are in [`configs/`](configs/); the reasoning and raw number
 ## Gains over stock llama.cpp
 
 Official llama.cpp b13171 Vulkan release ("stock") against our fork, same day, same settings, runs ordered
-stock-fork-fork-stock (means of the two runs each). Inkling's llama-bench rows were re-measured 2026-12-14 on fork
-`26b13f2d0` ([finding 20](docs/findings/20-inkling-rotation-fusion-and-critical-path.md)); the other rows are from
-2026-12-13.
+stock-fork-fork-stock (means of the two runs each). The llama-bench rows were re-measured 2026-12-15 on the fork
+rebased onto b13312 ([finding 22](docs/findings/22-lean-q8-matvec-fwht-and-repack-measure.md)); the service rows are
+from 2026-12-13.
 
 **Benchmark settings** (llama-bench, q8_0 KV, flash attention; Inkling UD-IQ3_XXS all on the GPU, Qwen4 UD-Q4_K_XL
 with the experts of 20 layers on the CPU):
 
 | | stock | fork | change |
 |---|---|---|---|
-| Inkling decode (tg128) | 16.2 tok/s | 35.4 | **+118% (2.18x)** |
-| Inkling decode at 16K context | 15.1 | 32.6 | **+116%** |
-| Inkling prompt (pp512) | 317 | 435 | +37% |
-| Inkling prompt at 16K context | 197 | 356 | +81% |
-| Qwen4 decode (tg128) | 24.0 | 28.2 | **+17%** |
-| Qwen4 decode at 16K context | 21.3 | 25.6 | +20% |
-| Qwen4 prompt (pp512; ±5-15% between runs) | ~278 | ~323 | ~+16% |
-| Qwen4 prompt at 16K context | 180 | 242 | +35% |
+| Inkling decode (tg128) | 16.2 tok/s | 37.6 | **+132% (2.32x)** |
+| Inkling decode at 16K context | 15.1 | 33.9 | **+124%** |
+| Inkling prompt (pp512) | 317 | 446 | +41% |
+| Inkling prompt at 16K context | 197 | 367 | +86% |
+| Qwen4 decode (tg128) | 24.1 | 28.0 | **+17%** |
+| Qwen4 decode at 16K context | 21.4 | 27.6 | +29% |
+| Qwen4 prompt (pp512; ±5-15% between runs) | ~295 | ~315 | ~+7% |
+| Qwen4 prompt at 16K context | 185 | 251 | +36% |
 
 **The services** (llama-server with the settings in the table above; prompts of llama.cpp source code):
 
@@ -63,7 +63,7 @@ kernels make the GPU idle more, so the clock drops further and the gain is lost.
 ([finding 21](docs/findings/21-power-knobs-and-nvfp4-alu-decode.md)): holding the GPU awake (forcewake) with a 2400 MHz
 clock floor takes Qwen4's service from 28.3 to 35.4 tok/s (+25%) and Inkling's from 20.0 to 22.3 (+11%), for +27-39 W
 while generating; a floor alone gives Qwen4 +13% and costs nothing at idle. A root helper that holds them only while
-llama-server works is in `scripts/llama-gpu-awake.sh` (not installed by default). MTP and its 4-token batches are not the cause.
+llama-server works is in `scripts/llama-gpu-awake.sh` (installed on the maintainer's machine since 2026-12-15). MTP and its 4-token batches are not the cause.
 
 ### Where the gains came from
 **Configuration (no code changes)** decides what runs and how much context fits:
@@ -91,6 +91,7 @@ llama-server works is in `scripts/llama-gpu-awake.sh` (not installed by default)
 | long-context attention tile; dynamic-tap short conv fused | +1.6% (+1.8% more at 32K) | = | [18](docs/findings/18-fa-long-context-and-dynamic-short-conv.md) |
 | depth mix + next norm fused; KV rotation chains fused | +0.5%, +4.7% | = | [19](docs/findings/19-qwen4-service-power-management.md), [20](docs/findings/20-inkling-rotation-fusion-and-critical-path.md) |
 | NVFP4 mat-vec: values and scales decoded with ALU ops instead of shared-memory tables | +1.7% | = (no NVFP4) | [21](docs/findings/21-power-knobs-and-nvfp4-alu-decode.md) |
+| lean one-token q8_0 mat-vec; KV Hadamard rotations as a fast transform | +4.2%, +1.8% | +3.0%, = | [22](docs/findings/22-lean-q8-matvec-fwht-and-repack-measure.md) |
 
 Most of what was lost came from the driver and the code mismatching on Alchemist, not from weak hardware:
 subgroup sizes (ANV picks SIMD8/16/32 per shader unless told), register spills, shared-memory tables that capped

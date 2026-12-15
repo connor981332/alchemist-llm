@@ -1,0 +1,7 @@
+llama-gpu-awake: active; install: fork-e22e09ea4
+prompt 36642 tok @ 350.7 t/s | gen 866 tok @ 19.9 t/s | wall 148.0s | finish stop | needle FOUND
+answer: Question 1: The comment in your bundle notes the secret deploy codename is **MARMALADE-42**. I can restate it only because it was provided inside your own message — I have no other way of knowing or v
+{"label": "deploy-inkling", "prompt_tokens": 36642, "prompt_tps": 350.7, "gen_tokens": 866, "gen_tps": 19.9, "wall_s": 148.0, "finish": "stop", "reasoning_chars": 1753, "needle_found": true, "draft_n": null, "draft_accepted": null}
+gpu_pm: 148.0 s, act_freq mean 2214 MHz (awake samples 2214 MHz, 100% awake), rc6 0.0%, power 168.6 W
+after: min_freq 2400
+idle after stop: min_freq 300

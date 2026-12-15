@@ -19,6 +19,9 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Upstream only near capacity** (maintainer's decision, 2026-12-13): nothing goes upstream (PRs, issues, comments,
   Mesa reports) until our gains have tapered off and the card runs at or near its theoretical capacity (judged with
   the ceiling table in finding 17). Until then patches only collect in the Upstream backlog; don't propose posting them.
+- **Stay current with upstream** (maintainer's decision, 2026-12-15): rebase the fork onto each newer llama.cpp
+  release when we notice it (backup branch, full tests, tg check), and ask the maintainer to update Mesa/Vulkan/kernel
+  packages when newer ones exist; details in `AGENTS.md`.
 - **Target layer: ggml-vulkan.** Not SYCL (finding 05). Driver/compiler problems (Mesa ANV, its Intel
   compiler) get a precise upstream bug report with a reproducer; we fix them ourselves only if small.
 - **Measure, don't guess** (`AGENTS.md`, `docs/methodology.md`). Kernel work: `test-backend-ops`
@@ -28,43 +31,39 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 
 ## Now (update this section at the end of every session)
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services run our
-  fork** (branch `alchemist`, rebased onto b13298, `fork-66940d611` installed with `scripts/install-fork.sh`; rollback
+  fork** (branch `alchemist`, rebased onto b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
-  `alchemist-b13259-backup`, `alchemist-b13269-backup`). Since b13269 upstream compiles shaders at first use (shaderc):
-  GLSL errors show up as an abort the first time a pipeline is used, not at build time.
+  `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`). Shaders compile at first use
+  (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
+- **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
+  works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
+  `sudo systemctl disable --now llama-gpu-awake`.
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
 - **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
-  inputs in `results/2026-12-14-a770-power-moe/ceiling/`):**
+  inputs in `results/2026-12-15-a770-repack/ceiling/`):**
 
   | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 35.95 / 32.95 / 31.01 | 30 / 30 / 31% | 22 / 22 / 22% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 24.05 / 25.34 / 25.30 | 26 / 28 / 29% | 21 / 23 / 24% |
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.79 / 34.00 / 31.57 | 31 / 31 / 31% | 23 / 23 / 23% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 27.13 (± 3.6) / 27.31 / 26.57 | 29 / 30 / 30% | 24 / 25 / 25% |
 
-  Inkling's token (27.8 ms): weight mat-vecs 15.2 ms at 196 GB/s (7.3 ms at 408; dense q8_0 4.4 at 254, NVFP4 3.2 at
-  164, IQ3_XXS 2.7 at 176, IQ2_S 1.5 at 159), 944 other dispatches 9.1 ms (depth mix 1.86 + 0.52, short conv 1.46,
-  RMS_NORM+MUL 1.03, MoE routing 0.64, rotations ~1.6), attention 1.7, loop controllers 1.4. Qwen4's short-context
-  tg64 is noisy again (± 4.0; 26.6-28.5 in earlier sessions; nothing changed for Qwen4). Not near capacity: the
-  upstream gate stays closed.
-- **Last session (2026-12-14 evening, finding 21):** rebased onto b13298 (26602 tests). **Power knobs measured on both
-  services:** forcewake + 2400 MHz floor Qwen4 28.3 -> 35.4 tok/s (+25%), Inkling 20.0 -> 22.3 (+11%), +27-39 W while
-  generating, +49 W if held at idle; floor 2400 alone Qwen4 +13% with no idle cost; `slpc_ignore_eff_freq` nothing;
-  power_saving -38%. **NVFP4 mat-vec values and scales decoded with ALU ops instead of shared-memory tables: Inkling
-  decode +1.7%** (per call 73 -> 58 µs). Rejected: IQ3_XXS 16-bit index loads (level), one-subgroup MoE workgroups
-  (slower), dense q8_0 rows per workgroup (2 stays), short-conv workgroups of 32 (faster per call, -0.2% per token).
-- **Waiting on the maintainer:** installing the GPU helper (recommended: forcewake + 2400 MHz floor only while
-  llama-server works). Commands and what runs as root are in finding 21 ("Installing the helper"); off with
-  `sudo systemctl disable --now llama-gpu-awake`; floor-only variant with `FORCEWAKE=0`. Once installed, benchmark the
-  services with it running.
-- **Next session:** (1) the dense q8_0 and IQ3_XXS mat-vecs (4.4 + 2.7 ms at 254 / 176 GB/s): with 34- and 98-byte
-  blocks they can only use 16-bit loads. Decide on a repacked layout for the GPU copy of these tensors (qs 16-byte
-  aligned, scales apart): every Vulkan consumer of the type (mul_mm, get_rows, copies) must understand it, and there is
-  no VRAM for a second copy. Start by measuring the gain with a standalone kernel on a repacked buffer before touching
-  the backend. (2) Remaining critical path (task 3 of this session, not done): Q's rotation (128x128 matrix load), the
-  MoE routing chain; judge by the token, not per-call logger times (the short conv lesson). (3) Small leads: Qwen4's
-  `hc_*_down_inject` mat-vec takes 3-4x its isolated time in the model; the fork's RMS_NORM+MUL is slower than stock's
-  for 4 rows (MTP verification). (4) Long-context attention (finding 18).
+  Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 309, NVFP4 3.3 at 158, IQ3_XXS
+  2.7 at 173, IQ2_S 1.5 at 152), 944 other dispatches 8.3 ms (depth mix 1.75 + 0.50, short conv 1.27, RMS_NORM+MUL
+  1.05, MoE routing 0.68, rotations ~1.0), attention 1.8, loop controllers 1.4. Not near capacity: the upstream gate
+  stays closed.
+- **Last session (2026-12-15, finding 22):** rebased onto b13312 (26717 tests). **Repacked q8_0 / IQ3_XXS weights
+  measured with a standalone kernel from VRAM: ~0.7 ms per token, under the 1 ms bar; not implemented** (design in
+  `results/2026-12-15-a770-repack/repack/DESIGN.md`). IQ3_XXS isn't LUT-bound. **Lean one-token q8_0 mat-vec: Inkling
+  +4.2%, Qwen4 +3.0% (+4.8% at 16K).** **KV Hadamard rotations as a fast transform: Inkling +1.8%.** Depth mix
+  (3 µs alone, 21.5 in the model) and MoE routing are waiting/serialization costs, not kernels to tune.
+- **Next session:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
+  same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
+  k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
+  dispatch count: Inkling's 944 non-mat-vec dispatches cost 8.3 ms, several of which mostly wait (depth mix, routing);
+  measure what the barriers cost (sync logger) and what further fusion or reordering would save. (3) The fork's
+  RMS_NORM+MUL slower than stock's for 4 rows (MTP verification). (4) Long-context attention (finding 18). Revisit the
+  repack only once ~0.7 ms is a bigger share of the token.
 
 ## Phases
 
@@ -193,6 +192,12 @@ post only with their OK.
   UE4M3 scales placed in fp16 bits instead of shared-memory tables. Patch in
   `results/2026-12-14-a770-power-moe/fork-patches/`. Exact only where fp16 denormals are kept; upstream would gate it
   on `shaderDenormPreserveFloat16` (or the absence of FTZ) rather than on Alchemist, and ask about other vendors.
+
+- **Vulkan: lean one-token q8_0 mat-vec on Intel Alchemist; KV-cache Walsh-Hadamard rotations as a fast transform**
+  (finding 22, +4.2% / +1.8% Inkling decode, +3% Qwen4). Patches in `results/2026-12-15-a770-repack/fork-patches/`.
+  The fast transform is vendor-neutral (needs subgroup shuffle) and also applies to upstream's unfused rotation path in
+  principle; upstream may prefer an explicit "this is a Hadamard matrix" marker from llama-kv-cache over content
+  detection in `set_tensor`. The lean q8_0 shader is gated on Alchemist; other GPUs untested.
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:

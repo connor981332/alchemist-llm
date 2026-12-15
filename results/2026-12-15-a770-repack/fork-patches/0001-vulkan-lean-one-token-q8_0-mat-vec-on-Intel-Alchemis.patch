@@ -1,0 +1,232 @@
+From bd50e8141f481ae16ae1d44e5f407a290b173496 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Mon, 14 Dec 2026 20:36:17 -0700
+Subject: [PATCH 1/2] vulkan: lean one-token q8_0 mat-vec on Intel Alchemist
+
+The generic mul_mat_vec.comp compiles to ~2,000 instructions for q8_0 (4x manual
+unroll, B reloaded per row, generic tails) and its single-thread reduction is
+slow for few-microsecond dispatches. The lean shader loads B once per
+iteration, issues all four rows' 16-bit weight loads together and reduces one
+row per thread. Used for every one-token q8_0 mat-vec with f32 B, also above
+1024 rows where MMVQ ran before (no q8_1 quantize dispatch).
+
+Inkling 2 (UD-IQ3_XXS) tg128 35.85 -> 37.37 (+4.2%), at 16K 32.95 -> 33.70;
+Qwen4 tg128 27.31 -> 28.14, at 16K 26.58 -> 27.85; pp512 level. New eval cases
+at Inkling's shapes, odd row counts and broadcast batches.
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-types.h      |   2 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp          |  20 +++-
+ .../vulkan-shaders/mul_mat_vec_q8_0_lean.comp | 104 ++++++++++++++++++
+ .../vulkan-shaders/vulkan-shaders-gen.cpp     |   1 +
+ tests/test-backend-ops.cpp                    |   6 +
+ 5 files changed, 132 insertions(+), 1 deletion(-)
+ create mode 100644 ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-types.h b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 1b8554439..e069e6877 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1135,6 +1135,8 @@ struct vk_device_struct {
+     vk_pipeline pipeline_situ_f32;
+     vk_pipeline pipeline_depth_mix_f32;
+     vk_pipeline pipeline_rot_fused_f32, pipeline_rot_fused_f16, pipeline_rot_fused_q8_0;
++    // lean one-token q8_0 mat-vec (Intel Alchemist), replaces the dequant shader and MMVQ for n = 1
++    vk_pipeline pipeline_mul_mat_vec_q8_0_lean_f32[mul_mat_vec_max_cols] = {};
+     vk_pipeline pipeline_short_conv_f32;
+     vk_pipeline pipeline_loop_ctrl_down_f32;
+     vk_pipeline pipeline_loop_ctrl_up_f32;
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 26daba034..e669ae840 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4546,6 +4546,14 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         const bool full_sg = device->subgroup_require_full_support && device->subgroup_size_control;
+         ggml_vk_create_pipeline(device, device->pipeline_depth_mix_f32, "depth_mix_f32", depth_mix_f32_len, depth_mix_f32_data, "main", 5, sizeof(vk_op_depth_mix_push_constants), {1, 1, 1}, {}, 1, false, full_sg, full_sg ? (ggml_vk_alchemist_sg16(device) ? 16 : device->subgroup_size) : 0);
+     }
++    // Lean one-token q8_0 mat-vec on Alchemist: 64 threads in full subgroups of 16, 4 rows per workgroup. Inkling's
++    // dense shapes from VRAM (standalone benchmark): m = 1024 k = 2304 14.9 -> 9.4 us, m = 384 9.4 -> 7.0 (dequant
++    // shader before), m = 3072 / 2304 23.5 / 24.4 -> 22.4 / 22.5 (MMVQ before, plus its q8_1 quantize dispatch).
++    if (ggml_vk_alchemist_sg16(device) && device->subgroup_arithmetic && device->subgroup_require_full_support) {
++        for (uint32_t i = 0; i < mul_mat_vec_max_cols; ++i) {
++            ggml_vk_create_pipeline(device, device->pipeline_mul_mat_vec_q8_0_lean_f32[i], "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {4, 1, 1}, {64, 4, i+1}, 1, true, true, 16);
++        }
++    }
+     if (device->subgroup_arithmetic) {
+         const bool rot_sg = device->subgroup_require_full_support && device->subgroup_size_control;
+         ggml_vk_create_pipeline(device, device->pipeline_rot_fused_f32,  "rot_fused_f32",  rot_fused_f32_len,  rot_fused_f32_data,  "main", 6, sizeof(vk_op_rot_fused_push_constants), {1, 1, 1}, {}, 1, false, rot_sg, rot_sg ? (ggml_vk_alchemist_sg16(device) ? 16 : device->subgroup_size) : 0);
+@@ -6752,6 +6760,11 @@ vk_pipeline ggml_vk_get_to_fp16(ggml_backend_vk_context * ctx, ggml_type type) {
+     return ctx->device->pipeline_dequant[type];
+ }
+ 
++// Lean one-token q8_0 mat-vec (Alchemist): Inkling tg128 +4.2% (+2.3% at 16K), Qwen4 +3.0% (+4.8% at 16K), prompts level
++static bool ggml_vk_q8_0_lean(const vk_device & device) {
++    return device->pipeline_mul_mat_vec_q8_0_lean_f32[0] != nullptr;
++}
++
+ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec(ggml_backend_vk_context * ctx, ggml_type a_type, ggml_type b_type, uint32_t num_cols, uint32_t m, uint32_t k) {
+     VK_LOG_DEBUG("ggml_vk_get_dequantize_mul_mat_vec()");
+     GGML_ASSERT(b_type == GGML_TYPE_F32 || b_type == GGML_TYPE_F16 || b_type == GGML_TYPE_Q8_1);
+@@ -6839,6 +6852,10 @@ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec(ggml_backend_vk_context *
+         return ctx->device->pipeline_dequant_mul_mat_vec_q8_1_f32[dmmv_wg][a_type][num_cols-1];
+     }
+ 
++    if (a_type == GGML_TYPE_Q8_0 && b_type == GGML_TYPE_F32 && num_cols == 1 && ggml_vk_q8_0_lean(ctx->device)) {
++        return ctx->device->pipeline_mul_mat_vec_q8_0_lean_f32[0];
++    }
++
+     return b_type == GGML_TYPE_F32 ? ctx->device->pipeline_dequant_mul_mat_vec_f32_f32[dmmv_wg][a_type][num_cols-1] : ctx->device->pipeline_dequant_mul_mat_vec_f16_f32[dmmv_wg][a_type][num_cols-1];
+ }
+ 
+@@ -8144,8 +8161,9 @@ static void ggml_vk_mul_mat_vec_q_f16(ggml_backend_vk_context * ctx, vk_context&
+     // Alchemist: for a one-token q8_0 mat-vec with few rows, the dequant shader with four-subgroup workgroups is faster
+     // than MMVQ, which runs one subgroup per workgroup on Intel (m = 260, k = 8192: 26.4 vs 10.9 us; m = 1024,
+     // k = 2304: 9.8 vs 7.7). K-quants at these shapes stay faster with MMVQ.
++    // With the lean q8_0 shader this holds for all m (m = 3072, k = 2304: 22.4 vs 23.5 us, and no quantize dispatch).
+     if (quantize_y && ggml_vk_intel_alchemist(ctx->device) && src0->type == GGML_TYPE_Q8_0 && ne11 == 1 && ne12 * ne13 == 1 &&
+-        ne01 <= 1024) {
++        (ne01 <= 1024 || (src1->type == GGML_TYPE_F32 && ggml_vk_q8_0_lean(ctx->device)))) {
+         quantize_y = false;
+     }
+ 
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp
+new file mode 100644
+index 000000000..7cf421c85
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp
+@@ -0,0 +1,104 @@
++#version 450
++
++#extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
++#extension GL_EXT_shader_explicit_arithmetic_types_int8 : require
++
++// Lean q8_0 mat-vec (used on Intel Alchemist): 8 values per thread and iteration as four 16-bit loads, B loaded once
++// per iteration for all rows, no manual unrolling and no out-of-bounds paths (q8_0 rows are whole 32-value blocks).
++// The generic mul_mat_vec.comp compiles to ~2,000 instructions and 214 sends here (4x unroll, B reloaded per row,
++// generic tails); this one to ~200. Same interface as mul_mat_vec.comp (push constants, bindings, fusion flags).
++
++#include "mul_mat_vec_base.glsl"
++
++layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
++
++layout (binding = 0) readonly buffer A_RAW16 {uint16_t data_a_raw16[];};
++
++void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
++    const uint tid = gl_LocalInvocationID.x;
++    uint a_offset, b_offset, d_offset;
++    get_offsets(a_offset, b_offset, d_offset);
++
++    FLOAT_TYPE temp[NUM_COLS][NUM_ROWS];
++    [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++        [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
++            temp[j][n] = FLOAT_TYPE(0);
++        }
++    }
++
++    // Weights through a raw 16-bit view (a q8_0 block is 17 words: the scale, then 16 words of values). Written this
++    // way the compiler issues B's two loads and all rows' weight loads back to back; through the block struct it
++    // interleaved them with the math (register-pressure schedule) and lost ~20% at m = 1024.
++    for (uint col = 8*tid; col < p.ncols; col += 8*BLOCK_SIZE) {
++        vec4 b0[NUM_COLS], b1[NUM_COLS];
++        [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++            b0[j] = vec4(data_b_v4[(j*p.batch_stride_b + b_offset + col) / 4]);
++            b1[j] = vec4(data_b_v4[(j*p.batch_stride_b + b_offset + col) / 4 + 1]);
++        }
++        // all NUM_ROWS rows (a compile-time count, so the loads of every row issue together); the last workgroup's
++        // extra rows re-read its last row and are not written
++        [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
++            const uint row = min(first_row + n, first_row + num_rows - 1);
++            const uint base = (a_offset + (row*p.ncols + col) / QUANT_K) * 17 + 1 + (col % QUANT_K) / 2;
++            const float d = unpackHalf2x16(uint(data_a_raw16[base - 1 - (col % QUANT_K) / 2])).x;
++            const uint w0 = uint(data_a_raw16[base    ]) | (uint(data_a_raw16[base + 1]) << 16);
++            const uint w1 = uint(data_a_raw16[base + 2]) | (uint(data_a_raw16[base + 3]) << 16);
++            const vec4 v0 = vec4(bitfieldExtract(int(w0), 0, 8), bitfieldExtract(int(w0), 8, 8), bitfieldExtract(int(w0), 16, 8), bitfieldExtract(int(w0), 24, 8));
++            const vec4 v1 = vec4(bitfieldExtract(int(w1), 0, 8), bitfieldExtract(int(w1), 8, 8), bitfieldExtract(int(w1), 16, 8), bitfieldExtract(int(w1), 24, 8));
++            [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++                temp[j][n] += FLOAT_TYPE(d * (dot(v0, b0[j]) + dot(v1, b1[j])));
++            }
++        }
++    }
++
++#if USE_SUBGROUP_ADD
++    // Per subgroup, then one thread per (column, row) sums over the subgroups: the shared reduce_result has thread 0 sum
++    // every row in series, which costs more than the loop for these few-microsecond dispatches (m = 384: 8.1 vs 6.2 us).
++    [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++        [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
++            temp[j][n] = subgroupAdd(temp[j][n]);
++        }
++    }
++    if (gl_SubgroupInvocationID == 0) {
++        [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++            [[unroll]] for (uint n = 0; n < NUM_ROWS; ++n) {
++                tmpsh[j][n][gl_SubgroupID] = temp[j][n];
++            }
++        }
++    }
++    barrier();
++    // divide by the specialization constant, not the runtime row count (integer division is slow)
++    const uint j = tid / NUM_ROWS;
++    const uint n = tid % NUM_ROWS;
++    if (j < NUM_COLS && n < num_rows) {
++        FLOAT_TYPE sum = FLOAT_TYPE(0);
++        for (uint s = 0; s < gl_NumSubgroups; ++s) {
++            sum += tmpsh[j][n][s];
++        }
++        APPLY_WEIGHT_SCALE(sum, first_row + n);
++        if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_BIAS0) != 0) {
++            sum += FLOAT_TYPE(data_fuse0[j*p.batch_stride_d + d_offset + first_row + n]);
++        }
++        if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_BIAS1) != 0) {
++            sum += FLOAT_TYPE(data_fuse1[j*p.batch_stride_d + d_offset + first_row + n]);
++        }
++        data_d[j*p.batch_stride_d + d_offset + first_row + n] = D_TYPE(sum);
++    }
++#else
++    reduce_result(temp, d_offset, first_row, num_rows, tid);
++#endif
++}
++
++void main() {
++    const uint first_row = NUM_ROWS * (gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z);
++
++    // do NUM_ROWS at a time, unless there aren't enough remaining rows
++    if (first_row + NUM_ROWS <= p.stride_d) {
++        compute_outputs(first_row, NUM_ROWS);
++    } else {
++        if (first_row >= p.stride_d) {
++            return;
++        }
++        compute_outputs(first_row, min(NUM_ROWS, p.stride_d - first_row));
++    }
++}
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index ddaef70d9..03bbbc88c 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -799,6 +799,7 @@ void process_shaders() {
+     string_to_spv("situ_f32", "situ.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("depth_mix_f32", "depth_mix.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+     string_to_spv("rot_fused_f32",  "rot_fused.comp", {{"D_TYPE", "float"}});
++    string_to_spv("mul_mat_vec_q8_0_lean_f32_f32", "mul_mat_vec_q8_0_lean.comp", {{"FLOAT_TYPE", "float"}, {"FLOAT_TYPEV2", "vec2"}, {"DATA_A_Q8_0", "1"}, {"B_TYPE", "float"}, {"B_TYPEV2", "vec2"}, {"B_TYPEV4", "vec4"}, {"D_TYPE", "float"}, {"USE_SUBGROUP_ADD", "1"}});
+     string_to_spv("rot_fused_f16",  "rot_fused.comp", {{"DATA_A_F16", "1"}, {"D_TYPE", "float"}});
+     string_to_spv("rot_fused_q8_0", "rot_fused.comp", {{"DATA_A_Q8_0", "1"}, {"D_TYPE", "float"}});
+     string_to_spv("short_conv_f32", "short_conv.comp", {{"A_TYPE", "float"}, {"D_TYPE", "float"}});
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index e1a2b1336..cc899a55e 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -15081,6 +15081,12 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+     }
+     test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F32, GGML_TYPE_F32, 32, 509, 2112, {1, 1}, {1, 1}));
+     test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 32, 509, 2112, {1, 1}, {1, 1}));
++    // one-token q8_0 at Inkling 2's dense shapes (k = 2304: a partial last iteration of 512 columns), row counts that are
++    // not a multiple of the lean Alchemist mat-vec's 4 rows (its last workgroup), short rows, and broadcast batches
++    for (auto mk : std::vector<std::array<int64_t, 2>>{{1024, 2304}, {3072, 2304}, {2304, 3072}, {384, 2304}, {1023, 2304}, {67, 96}, {5, 32}}) {
++        test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, mk[0], 1, mk[1], {1, 1}, {1, 1}));
++    }
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 66, 1, 256, {3, 2}, {2, 1}));
+     // q8_0 mat-vec with few rows and 1-4 tokens (Qwen4 hyper-connection and shared-expert shapes, MTP verification)
+     for (int n : {1, 2, 3, 4}) {
+         for (int64_t m : {64, 260, 512, 1024}) {
+-- 
+2.56.1
+

@@ -115,3 +115,9 @@ Rebase onto b13298; GPU power knobs measured on both services (`pm/`: forcewake 
 +11%; floor alone +13%; idle power per state); NVFP4 mat-vec decoded with ALU ops (kept, +1.7% Inkling tg); rejected:
 IQ3_XXS 16-bit index loads, one-subgroup MoE workgroups, q8_0 rows per workgroup, short-conv workgroup size; ceiling
 inputs on the final build (`ceiling/`); deploy needle checks. Fork commit in `fork-patches/`. See `NOTES.md` and finding 21.
+## 2026-12-15-a770-repack
+Rebase onto b13312; standalone Vulkan harness measuring a repacked q8_0 / IQ3_XXS layout from VRAM (`repack/`, design
+and verdict in `repack/DESIGN.md`: ~0.7 ms per token, not implemented); lean one-token q8_0 mat-vec (kept, +4.2%
+Inkling tg, +3% Qwen4) and the KV Hadamard rotations as a fast transform (kept, +1.8% Inkling), A-B-B-A in `abba/`;
+ceiling inputs (`ceiling/`); stock vs previous vs new fork (`stock-vs-fork/`); deploy needle checks with the GPU helper
+installed. Fork commits in `fork-patches/`. See `NOTES.md` and finding 22.

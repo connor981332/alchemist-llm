@@ -16,6 +16,13 @@ Read `docs/roadmap.md` first: the goal, the current phase, and its **Now** secti
 session should do). End every session as its "Ending a session" list says, including rewriting **Now**.
 
 ## Ground rules
+- **Stay current with upstream** (maintainer's decision, 2026-12-15). At the start of every session, check for a
+  newer llama.cpp release (`git fetch upstream --tags` in the fork) and rebase the fork's `alchemist` branch onto it
+  without asking: keep a backup branch (`alchemist-bNNNNN-backup`), rebuild, run the full `test-backend-ops -b Vulkan0`,
+  and check Inkling/Qwen4 tg against the previous install before other work. List the upstream ggml-vulkan commits that
+  touch our areas in the session notes. For system components (Mesa/ANV, the Vulkan loader and headers, shaderc, the
+  kernel): when a newer version is available, tell the maintainer and ask them to update (it needs root), then
+  re-measure the baseline after the update. Only hold back if a rebase or update breaks tests or loses speed; record why.
 - **Measure, don't guess.** Every performance claim needs numbers from `llama-bench` and/or
   `scripts/bench_server.py`, with a same-session baseline, following `docs/methodology.md`.
   Say "not measured" when it isn't.

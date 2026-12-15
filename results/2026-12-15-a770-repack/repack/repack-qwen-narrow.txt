@@ -1,0 +1,67 @@
+device: Intel(R) Arc(tm) A770 Graphics (DG2)
+weights in device-local memory
+
+== dense q8_0 mat-vec, 256 dependent calls, median of 9 (us per call, GB/s of weight bytes)
+m 260 k 8192 (2.26 MB, 40 calls/token)
+  lean_r4      17.18 us   131.8 GB/s  (copies 139)  max rel err 0.000000
+  lean_r2      15.90 us   142.4 GB/s  (copies 139)  max rel err 0.000000
+  lean_r1      16.65 us   135.9 GB/s  (copies 139)  max rel err 0.000000
+  lean128_r1    16.40 us   138.0 GB/s  (copies 139)  max rel err 0.000000
+  lean256_r1    17.81 us   127.0 GB/s  (copies 139)  max rel err 0.000000
+  lean256_r2    11.64 us   194.5 GB/s  (copies 139)  max rel err 0.000000
+  lean512_r1    17.38 us   130.2 GB/s  (copies 139)  max rel err 0.000000
+  lean1024_r1    27.28 us    83.0 GB/s  (copies 139)  max rel err 0.000000
+m 512 k 2048 (1.11 MB, 52 calls/token)
+  lean_r4       6.49 us   171.8 GB/s  (copies 256)  max rel err 0.000000
+  lean_r2       6.70 us   166.2 GB/s  (copies 256)  max rel err 0.000000
+  lean_r1       8.19 us   136.0 GB/s  (copies 256)  max rel err 0.000000
+  lean128_r1     7.96 us   140.0 GB/s  (copies 256)  max rel err 0.000000
+  lean256_r1     9.48 us   117.5 GB/s  (copies 256)  max rel err 0.000000
+  lean256_r2     5.94 us   187.6 GB/s  (copies 256)  max rel err 0.000000
+  lean512_r1    10.72 us   104.0 GB/s  (copies 256)  max rel err 0.000000
+  lean1024_r1    31.71 us    35.1 GB/s  (copies 256)  max rel err 0.000000
+m 64 k 2048 (0.14 MB, 15 calls/token)
+  lean_r4       5.62 us    24.8 GB/s  (copies 256)  max rel err 0.000000
+  lean_r2       4.21 us    33.1 GB/s  (copies 256)  max rel err 0.000000
+  lean_r1       4.12 us    33.8 GB/s  (copies 256)  max rel err 0.000000
+  lean128_r1     3.33 us    41.8 GB/s  (copies 256)  max rel err 0.000000
+  lean256_r1     3.15 us    44.2 GB/s  (copies 256)  max rel err 0.000000
+  lean256_r2     2.92 us    47.8 GB/s  (copies 256)  max rel err 0.000000
+  lean512_r1     3.44 us    40.5 GB/s  (copies 256)  max rel err 0.000000
+  lean1024_r1     7.55 us    18.4 GB/s  (copies 256)  max rel err 0.000000
+m 2048 k 512 (1.11 MB, 21 calls/token)
+  lean_r4       5.63 us   197.8 GB/s  (copies 256)  max rel err 0.000000
+  lean_r2       7.29 us   152.9 GB/s  (copies 256)  max rel err 0.000000
+  lean_r1       9.33 us   119.4 GB/s  (copies 256)  max rel err 0.000000
+  lean128_r1    10.08 us   110.5 GB/s  (copies 256)  max rel err 0.000000
+  lean256_r1    13.01 us    85.6 GB/s  (copies 256)  max rel err 0.000000
+  lean256_r2    12.63 us    88.2 GB/s  (copies 256)  max rel err 0.000000
+  lean512_r1    19.97 us    55.8 GB/s  (copies 256)  max rel err 0.000000
+  lean1024_r1    93.66 us    11.9 GB/s  (copies 256)  max rel err 0.000000
+m 8192 k 256 (2.23 MB, 41 calls/token)
+  lean_r4      10.17 us   219.0 GB/s  (copies 141)  max rel err 0.000000
+  lean_r2      16.67 us   133.6 GB/s  (copies 141)  max rel err 0.000000
+  lean_r1      21.76 us   102.4 GB/s  (copies 141)  max rel err 0.000000
+  lean128_r1    22.67 us    98.3 GB/s  (copies 141)  max rel err 0.000000
+  lean256_r1    35.02 us    63.6 GB/s  (copies 141)  max rel err 0.000000
+  lean256_r2    30.70 us    72.6 GB/s  (copies 141)  max rel err 0.000000
+  lean512_r1    63.51 us    35.1 GB/s  (copies 141)  max rel err 0.000000
+  lean1024_r1   346.99 us     6.4 GB/s  (copies 141)  max rel err 0.000000
+m 2048 k 4096 (8.91 MB, 20 calls/token)
+  lean_r4      25.11 us   355.0 GB/s  (copies 35)  max rel err 0.000000
+  lean_r2      37.11 us   240.2 GB/s  (copies 35)  max rel err 0.000000
+  lean_r1      50.60 us   176.1 GB/s  (copies 35)  max rel err 0.000000
+  lean128_r1    46.82 us   190.4 GB/s  (copies 35)  max rel err 0.000000
+  lean256_r1    48.06 us   185.5 GB/s  (copies 35)  max rel err 0.000000
+  lean256_r2    34.29 us   260.0 GB/s  (copies 35)  max rel err 0.000000
+  lean512_r1    50.82 us   175.4 GB/s  (copies 35)  max rel err 0.000000
+  lean1024_r1   125.03 us    71.3 GB/s  (copies 35)  max rel err 0.000000
+per token (Inkling's 234 dense q8_0 calls):
+  lean_r4    2.146 ms
+  lean_r2    2.626 ms
+  lean_r1    3.254 ms
+  lean128_r1  3.197 ms
+  lean256_r1  3.924 ms
+  lean256_r2  3.028 ms
+  lean512_r1  5.344 ms
+  lean1024_r1 21.547 ms

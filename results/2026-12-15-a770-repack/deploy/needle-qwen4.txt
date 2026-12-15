@@ -1,0 +1,7 @@
+llama-gpu-awake: active; install: fork-e22e09ea4
+prompt 37506 tok @ 284.0 t/s | gen 488 tok @ 29.3 t/s | wall 148.7s | finish stop | draft 284/609 | needle FOUND
+answer: **Question 1:** The codename is **MARMALADE-42**, stated in an HTML comment ("NOTE: the secret deploy codename is MARMALADE-42.") embedded in the middle of file 12.  **Question 2:** These files are a 
+{"label": "deploy-qwen4", "prompt_tokens": 37506, "prompt_tps": 284.0, "gen_tokens": 488, "gen_tps": 29.3, "wall_s": 148.7, "finish": "stop", "reasoning_chars": 778, "needle_found": true, "draft_n": 609, "draft_accepted": 284}
+gpu_pm: 148.8 s, act_freq mean 2322 MHz (awake samples 2322 MHz, 100% awake), rc6 0.0%, power 160.9 W
+after: min_freq 2400
+idle after stop: min_freq 300

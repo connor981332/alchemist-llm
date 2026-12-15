@@ -1,0 +1,24 @@
+# perf-qwen4-d32768.txt
+# 21 GPU graph(s) per token; logger GPU time 30.30 ms/token; measured 26.57 tok/s; times below scaled x1.242 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   19.10  50.7%      0.0      -        -        -
+weights: dense q8_0                  412   10.70  28.4%   1860.8    174     4.56     3.32
+weights: output q6_K                   1    1.71   4.5%    417.2    244     1.02     0.74
+attention (33024 cells)               10    1.65   4.4%    359.3    218     0.88     0.64
+weights: experts q6_K                 20    1.24   3.3%    137.6    111     0.34     0.25
+weights: dense f32                    80    1.03   2.7%     84.2     82     0.21     0.15
+weights: experts q5_K                 32    0.99   2.6%    184.5    187     0.45     0.33
+small f32 products                    40    0.57   1.5%      5.6     10     0.01     0.01
+weights: dense bf16                   22    0.45   1.2%     68.2    152     0.17     0.12
+weights: experts q4_K                  8    0.20   0.5%     37.7    186     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   16.32  43.4%   2790.3    171     6.84     4.98
+all attention                         10    1.65   4.4%    359.3    218     0.88     0.64
+GPU total                           1996   37.64 100.0%   3155.2     84     7.73     5.63
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.55, TOP_K K=512 2.24, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 2.19, SCALE 1.63, LIGHTNING_INDEXER 0.72, MUL 0.70, GATED_DELTA_NET 0.68, ADD 0.68
+
+token 37.64 ms measured; GPU bytes 3155.2 MB -> 7.73 ms (129.3 tok/s) at 408 GB/s, 5.63 ms (177.5 tok/s) at 560 GB/s
+  at 408 GB/s: measured is 21% of the ceiling speed
+  at 560 GB/s: measured is 15% of the ceiling speed

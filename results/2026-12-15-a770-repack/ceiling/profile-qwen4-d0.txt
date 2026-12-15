@@ -1,0 +1,24 @@
+# perf-qwen4-d0.txt
+# 21 GPU graph(s) per token; logger GPU time 47.02 ms/token; measured 27.13 tok/s; times below scaled x0.784 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   17.51  47.5%      0.0      -        -        -
+weights: dense q8_0                  412   11.06  30.0%   1860.8    168     4.56     3.32
+weights: output q6_K                   1    1.83   5.0%    417.2    228     1.02     0.74
+attention (256 cells)                 10    1.62   4.4%      2.8      2     0.01     0.00
+weights: experts q6_K                 20    1.49   4.1%    137.6     92     0.34     0.25
+weights: dense f32                    80    1.06   2.9%     84.2     79     0.21     0.15
+weights: experts q5_K                 32    0.93   2.5%    184.5    199     0.45     0.33
+small f32 products                    40    0.70   1.9%      5.6      8     0.01     0.01
+weights: dense bf16                   22    0.47   1.3%     68.2    145     0.17     0.12
+weights: experts q4_K                  8    0.19   0.5%     37.7    200     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   17.03  46.2%   2790.3    164     6.84     4.98
+all attention                         10    1.62   4.4%      2.8      2     0.01     0.00
+GPU total                           1996   36.86 100.0%   2798.7     76     6.86     5.00
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.64, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 2.10, SCALE 1.87, ADD 0.77, MUL 0.74, RMS_NORM 0.72, HC_POST_SIGMOID_GATE SIGMOID 0.67, GATED_DELTA_NET 0.64
+
+token 36.86 ms measured; GPU bytes 2798.7 MB -> 6.86 ms (145.8 tok/s) at 408 GB/s, 5.00 ms (200.1 tok/s) at 560 GB/s
+  at 408 GB/s: measured is 19% of the ceiling speed
+  at 560 GB/s: measured is 14% of the ceiling speed
