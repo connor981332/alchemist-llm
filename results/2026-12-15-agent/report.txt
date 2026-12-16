@@ -1,0 +1,39 @@
+held base 8 median [range] 9.975 6.471 17.826
+{'wall': 88.5688, 'ok': 8.0, 'n': 38.0, 'pp': 45.7256, 'decode': 42.1511, 'generated': 1950.0, 'cached': 19084.0, 'new': 4150.0, 'tools': 0.1306, 'parse': 0.0003, 'apply': 0.0001, 'validation': 0.2278, 'badedit': 4.0, 'retry': 6.0, 'repeat': 356.0, 'samples': 891.0, 'pl1': 0.0, 'pl2': 8.0, 'thermal': 0.0}
+medians {'useful': 5.974, 'first': 8.422, 'passed': 9.081, 'recovery': 6.586, 'cores': 1.845, 'render': 53.25, 'mhz': 2400.0, 'floor': 2400.0}
+successful paired 88.569
+restores 2
+first prompts 2478
+held host 8 median [range] 3.539 2.783 5.136
+{'wall': 29.994, 'ok': 8.0, 'n': 22.0, 'pp': 17.0523, 'decode': 12.2371, 'generated': 546.0, 'cached': 5750.0, 'new': 3190.0, 'tools': 0.1299, 'parse': 0.0002, 'apply': 0.0001, 'validation': 0.2595, 'badedit': 2.0, 'retry': 4.0, 'repeat': 12.0, 'samples': 308.0, 'pl1': 0.0, 'pl2': 9.0, 'thermal': 0.0}
+medians {'useful': 2.834, 'first': 2.977, 'passed': 2.994, 'recovery': 1.811, 'cores': 2.93, 'render': 46.8, 'mhz': 2400.0, 'floor': 2400.0}
+successful paired 29.994
+restores 0
+first prompts 2686
+guided base 16 median [range] 8.915 5.951 32.448
+{'wall': 185.0052, 'ok': 14.0, 'n': 54.0, 'pp': 87.0149, 'decode': 96.7271, 'generated': 4510.0, 'cached': 22886.0, 'new': 7958.0, 'tools': 0.218, 'parse': 0.0005, 'apply': 0.0002, 'validation': 0.4241, 'badedit': 10.0, 'retry': 10.0, 'repeat': 758.0, 'samples': 1851.0, 'pl1': 0.0, 'pl2': 28.0, 'thermal': 0.0}
+medians {'useful': 4.13, 'first': 8.071, 'passed': 8.66, 'recovery': 7.326, 'cores': 1.76, 'render': 52.65, 'mhz': 2400.0, 'floor': 2400.0}
+successful paired 120.317
+restores 6
+first prompts 4112
+guided host 16 median [range] 3.455 2.091 6.253
+{'wall': 58.4522, 'ok': 16.0, 'n': 28.0, 'pp': 28.3547, 'decode': 28.9403, 'generated': 1328.0, 'cached': 3406.0, 'new': 6470.0, 'tools': 0.2605, 'parse': 0.0003, 'apply': 0.0002, 'validation': 0.4592, 'badedit': 2.0, 'retry': 2.0, 'repeat': 20.0, 'samples': 585.0, 'pl1': 0.0, 'pl2': 19.0, 'thermal': 0.0}
+medians {'useful': 1.882, 'first': 3.43, 'passed': 3.447, 'recovery': 2.307, 'cores': 3.185, 'render': 43.55, 'mhz': 2400.0, 'floor': 2400.0}
+successful paired 51.446
+restores 2
+first prompts 4432
+ref 16 median [range] 6.326 3.279 8.845
+{'wall': 96.0888, 'ok': 16.0, 'n': 30.0, 'pp': 64.1026, 'decode': 30.881, 'generated': 1404.0, 'cached': 4002.0, 'new': 6584.0, 'tools': 0.259, 'parse': 0.0003, 'apply': 0.0002, 'validation': 0.4641, 'badedit': 2.0, 'retry': 4.0, 'repeat': 20.0, 'samples': 962.0, 'pl1': 0.0, 'pl2': 23.0, 'thermal': 0.0}
+medians {'useful': 3.334, 'first': 6.298, 'passed': 6.314, 'recovery': 4.452, 'cores': 1.355, 'render': 52.85, 'mhz': 2400.0, 'floor': 2400.0}
+successful paired 83.868
+restores 2
+first prompts 4432
+candidate 16 median [range] 3.403 2.103 6.259
+{'wall': 58.2293, 'ok': 16.0, 'n': 28.0, 'pp': 28.1694, 'decode': 28.9371, 'generated': 1328.0, 'cached': 3406.0, 'new': 6470.0, 'tools': 0.261, 'parse': 0.0003, 'apply': 0.0002, 'validation': 0.4441, 'badedit': 2.0, 'retry': 2.0, 'repeat': 20.0, 'samples': 584.0, 'pl1': 0.0, 'pl2': 19.0, 'thermal': 0.0}
+medians {'useful': 1.867, 'first': 3.379, 'passed': 3.395, 'recovery': 2.291, 'cores': 3.2, 'render': 43.55, 'mhz': 2400.0, 'floor': 2400.0}
+successful paired 51.322
+restores 2
+first prompts 4432
+16384 0.459 1.503 1.775 2.178 2.691 3.487 6.843
+32768 0.467 1.527 1.805 2.202 2.772 3.622 7.063
+61440 0.477 1.553 1.814 2.231 2.845 3.787 7.319

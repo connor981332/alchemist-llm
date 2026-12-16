@@ -15,6 +15,22 @@ or model weights.
 Read `docs/roadmap.md` first: the goal, the current phase, and its **Now** section (what the next
 session should do). End every session as its "Ending a session" list says, including rewriting **Now**.
 
+## Finish the Git workflow automatically
+For this repository, commit, push, open a PR and merge completed work without asking
+for permission or requesting human review. Follow explicit session overrides.
+
+1. Use a feature branch based on current master. Preserve unrelated work. Never push directly to master.
+2. Run the relevant tests, inspect the staged diff and perform the privacy check above, including
+   decompressed archives. Commit only the intended files and push the feature branch to origin.
+3. Open a PR against master with findings, validation and limitations. Check the diff and required
+   checks. Fix failures and respect branch protections. Do not bypass required approvals.
+4. Merge with `gh pr merge NUMBER --merge --delete-branch` or equivalent. Verify the PR merged,
+   the feature branch is gone from origin and local master is up to date. If blocked, report
+   the PR link and specific blocker. Include the merged PR link in the session handoff.
+
+This workflow applies to alchemist-llm. Keep the llama.cpp fork's long-lived alchemist branch,
+backup branches, deployment decisions and upstream submission rules separate.
+
 ## Ground rules
 - **Stay current with upstream** (maintainer's decision, 2026-12-15). At the start of every session, check for a
   newer llama.cpp release (`git fetch upstream --tags` in the fork) and rebase the fork's `alchemist` branch onto it

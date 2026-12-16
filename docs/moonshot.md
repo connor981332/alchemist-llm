@@ -139,23 +139,31 @@ from tool, validation and retry time. A minimal replacement can fail when an anc
 stale or duplicated. A cache hit can disappear when a tool rewrites the start of a prompt.
 Both affect the value of a faster decoder. Keep the engine stages below conditional.
 
-### Suggested Session 4 prompt
+[Finding 26](findings/26-agent.md) completed this experiment on synthetic Python packages.
+The strongest short result depends on changing the client. With a guided client fixed,
+keeping host experts on CPU reduced eight tasks from 48 s to 29 s. At 32K cold, CPU
+execution saved only about nine seconds of prefill. Moving a recurrent checkpoint
+helped branches and cost extra on cold starts. Keep the default fork as the reference.
 
-> Continue Project Moonshot from finding 25 and the turns archive. Read AGENTS.md and
-> the roadmap first, inspect both working trees and preserve uncommitted research.
-> Build a synthetic multi-turn edit and test loop. Hold out files and include ambiguous
-> anchors, multiple edits, genuinely new code, stale reads and test failures. Compare
-> complete file, diff and unique old/new replacements on identical tasks. Apply only
-> validated edits in disposable repositories. Charge failures, retries, fallback, test
-> execution and every model request. Score correctness before latency. Cross stable
-> append-only histories with regenerated prompts and log the longest common prefix,
-> actual cache reuse, checkpoint restores and prompt work. Sweep small extensions
-> around checkpoint boundaries at 16K and 32K, then 60K. Recheck the cold MTP versus
-> serial prefill gap with identical placement and repeated reversed-order controls.
-> Profile CPU experts, copies, attention and MTP processing before choosing an
-> optimization. Test a working improvement against installed three-token MTP. Keep
-> inference and protocol gains separate. Follow the session checklist and ask before
-> committing or pushing.
+## Fifth experiment — generalization and cold repository cost
+
+First establish whether a stronger editing baseline leaves a 2× opportunity. Freeze the
+client before choosing a new evaluation set. Measure work avoided through targeted context
+selection alongside quality on cross-file dependencies. Investigate scheduling for the
+remaining tokens. The compiler stages below stay conditional on these results.
+
+### Suggested Session 5 prompt
+
+> Continue Project Moonshot from finding 26 and results/2026-12-15-agent/NOTES.md.
+> Follow AGENTS.md and the roadmap, inspect both trees, preserve research and keep
+> production unchanged. Recheck Inkling tg against the b13338 backup. Freeze the guided
+> replacement client and compare with a competent existing patch protocol on unseen
+> repositories, new code, longer test suites and repeated edits. Separate tested trees
+> from reported completions. Cross full and targeted context at 16K/32K/60K with
+> retrieval traps and current versus host expert execution. Match prompt IDs for
+> inference controls. Trace CPU expert time, GPU work and transfer overlap before
+> building an adaptive threshold. Repeat in reversed order, include cold setup and
+> long restored-state checks. Complete the Git workflow in AGENTS.md.
 
 ## Build in stages
 

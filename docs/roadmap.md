@@ -34,7 +34,7 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
-  `alchemist-b13326-backup`). Shaders compile at first use
+  `alchemist-b13326-backup`, `alchemist-b13338-backup`). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
@@ -42,12 +42,12 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
 - **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
-  new tg64 and GGUF counts in `results/2026-12-15-turns/`, graph shapes reused from finding 23):**
+  new tg64 and GGUF counts in `results/2026-12-15-agent/`, graph shapes reused from finding 23):**
 
   | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.78 / 34.06 / 31.58 | 31 / 31 / 31% | 23 / 23 / 23% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 25.30 (± 5.04) / 27.00 / 25.60 | 27 / 30 / 29% | 22 / 25 / 24% |
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.61 / 33.93 / 31.47 | 31 / 31 / 31% | 23 / 23 / 23% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 22.86 (± 6.92) / 25.09 / 26.70 | 24 / 28 / 31% | 20 / 23 / 25% |
 
   Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 311, NVFP4 3.3 at 159, IQ3_XXS
   2.7 at 174, IQ2_S 1.5 at 153), 944 other dispatches 8.3 ms (depth mix 1.77 + 0.49, short conv 1.26, RMS_NORM+MUL
@@ -66,7 +66,7 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   Dense mat-vec through nine rows raised width eight from 32.12 to 63.36 tok/s in an isolated build
   (26717/26717 tests). Seven still wins. No production patch. At 16K a longer greedy replay diverged at token index 28. See the matched controls and logits in
   [the session archive](../results/2026-12-15-perfect/NOTES.md). The helper was active for server runs.
-  The current ceiling table uses separate b13338 llama-bench controls with Qwen4 -ncmoe 20.
+  The current ceiling table uses separate b13345 llama-bench controls with Qwen4 -ncmoe 20.
 - **Moonshot Session 3, [finding 25](findings/25-coding-turns.md).** Phase 4 continues alongside phase 3.
   Preserved the prior research. Fork rebased onto b13338 (901d3e0c7, 26744 Vulkan tests).
   No clear tg128 loss. No relevant upgrade listed locally. Installed b13312 remains unchanged.
@@ -74,11 +74,17 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   32K cached file edit (4.47 to 3.33 s), barely changing cold time (118.99 to 117.90).
   Returning a unique replacement instead of a file cut one short cold request from 6.39 to 2.95 s.
   See [traces and scripts](../results/2026-12-15-turns/NOTES.md). Both user units inactive as found,
-  helper active. No deployment pending. Maintainer review before commit or push.
-- **Session 4** follows the [prefix reuse and edit experiment](moonshot.md#fourth-experiment--prefix-reuse-and-validated-edits).
-  Compare actual multi-step tasks with retries, stable prefixes, changed tool output and validated edits.
-  Profile the 32K MTP prompt penalty, then isolate checkpoint boundaries and the cost of short extensions.
-  Keep deployed three-proposal MTP as control. Defer a new engine and drafter.
+  helper active. No deployment pending.
+- **Moonshot Session 4, [finding 26](findings/26-agent.md).** Phase 4 and phase 3 continue.
+  Rebased onto b13345 (a8f8e2723), 26749 Vulkan tests passed. No package update listed locally.
+  Inkling tg128 37.95 versus 38.13 installed warrants a backup comparison. No deployment.
+  Four small supplied edits 44 to 15 s. Guided protocol fixed, eight tasks 48 to 29 s by keeping
+  host experts on CPU. Cold 60K 225 to 203 s. Shorter checkpoints help branches, cost cold time.
+  [Raw data and reproduction](../results/2026-12-15-agent/NOTES.md). Model services inactive as found,
+  helper active. Deployment remains a maintainer decision.
+- **Session 5** follows the [handoff](moonshot.md#suggested-session-5-prompt). Compare the frozen guided
+  client to a strong patch baseline on unseen tasks. Test context selection, quality and expert
+  placement. Measure CPU/GPU overlap before a scheduler. Keep MTP at three. Defer engine work.
 - **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
   same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
   k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
@@ -156,7 +162,9 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [x] Measure sustained VRAM reads and Q5_K stages (finding 23).
 - [x] Bound verification throughput on a matched Qwen4 prefix with perfect drafts (finding 24).
 - [x] Measure proposal coverage and end-to-end gains on synthetic coding turns (finding 25).
-- [ ] Measure validated multi-step edits, prompt reuse, recovery and latency through passing tests.
+- [x] Measure validated multi-step edits, prompt reuse, recovery and latency through passing tests.
+
+- [ ] Validate guided edits and context selection on unseen repositories with a strong patch baseline.
 
 ### Phase 5: A decode megakernel
 One persistent GPU program for one model on one card instead of thousands of dispatches. Shows the
@@ -234,7 +242,7 @@ Every session should leave the next one (human or agent) able to start without r
 2. Conclusions in `docs/findings/NN-*.md` (update the index and, if it changes the summary, `README.md`).
 3. Tick boxes here and rewrite the **Now** section: phase, what the last session did, what the next one
    should do, and anything waiting on the maintainer.
-4. Work goes on a branch with a PR; never push to master. Ask before committing or pushing.
+4. Follow AGENTS.md to commit, push, merge through a PR and delete the merged feature branch automatically.
 5. Restart any model service that was stopped, and check `journalctl -k -b 0 | grep -c 'Machine Check'`.
 6. Tell the maintainer in plain words: what was done, what was learned (with numbers), what the next
    session should be, and which decisions are theirs.
