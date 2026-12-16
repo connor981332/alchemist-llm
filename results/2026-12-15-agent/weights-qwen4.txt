@@ -1,0 +1,14 @@
+# qwen4exp: experts 8/256, loop None, cpu=blk\.([0-9]|1[0-9])\.ffn_.*_exps, skip=blk\.40\.
+dev  kind     type      MB/token
+gpu  dense    q8_0        1860.8
+gpu  output   q6_K         417.2
+gpu  experts  q5_K         184.5
+gpu  experts  q6_K         137.6
+gpu  dense    f32           91.0
+gpu  dense    bf16          68.2
+gpu  experts  q4_K          37.7
+cpu  experts  q4_K         188.7
+cpu  experts  q5_K          92.3
+cpu  experts  q6_K          27.5
+gpu  total                2797.1
+cpu  total                 308.5

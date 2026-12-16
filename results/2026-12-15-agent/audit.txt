@@ -1,0 +1,31 @@
+branch vs fresh stock 4096 True True
+branch vs fresh stockcpu 4096 True True
+branch vs fresh tail 4096 True True
+branch vs fresh stockwide 4096 True True
+branch vs fresh stockhost 4096 True True
+different IDs stockhost 4096 1
+branch vs fresh tailwide 4096 True True
+branch vs fresh tailhostCheck 32768 True True
+tree passed without completion ['agentExplore', 'windows', 'file', 0, 4]
+tree passed without completion ['agenthostExplore', 'port', 'fast', 0, 4]
+tree passed without completion ['agenthostReverse', 'port', 'fast', 0, 4]
+tree passed without completion ['agentReverse', 'windows', 'file', 0, 4]
+agentDev 11 7 7
+agentA 16 15 15
+agenthostB 16 15 15
+agenthostC 16 15 15
+agentD 16 15 15
+agentDeep 6 6 6
+agenthostDeep 6 6 6
+agentExplore 4 3 4
+agenthostExplore 4 2 3
+agenthostReverse 4 3 4
+agentReverse 4 3 4
+agentGuideA 8 7 7
+agenthostGuideB 8 8 8
+agenthostGuideC 8 8 8
+agentGuideD 8 7 7
+agentGuideRef1 8 8 8
+agenthostGuideRef2 8 8 8
+agenthostGuideRef3 8 8 8
+agentGuideRef4 8 8 8

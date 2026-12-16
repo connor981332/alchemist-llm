@@ -134,3 +134,8 @@ acceptance traces, kernel controls and drafting budgets. See the [matched budget
 [Finding 25](../docs/findings/25-coding-turns.md) covers the Qwen4 coding suite, serial and MTP
 controls, incremental lookup, adaptive verification, teacher forcing and an edit protocol comparison.
 See [requests](2026-12-15-turns/requests.csv) and [budgets](2026-12-15-turns/budgets.csv).
+
+## [2026-12-15-agent](2026-12-15-agent/NOTES.md)
+[Finding 26](../docs/findings/26-agent.md) measures Qwen4 edits through sandboxed tests.
+See the [agent attempts](2026-12-15-agent/tasks.csv), [state and prefill probes](2026-12-15-agent/probes.csv)
+and [independent replay](2026-12-15-agent/audit.txt).

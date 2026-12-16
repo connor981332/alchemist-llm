@@ -1,0 +1,12 @@
+0.00.330.175 I load_tensors:   CPU_Mapped model buffer size =   864.00 MiB
+0.00.330.175 I load_tensors:   CPU_Mapped model buffer size =  7936.00 MiB
+0.00.330.175 I load_tensors:   CPU_Mapped model buffer size =   704.00 MiB
+0.00.330.176 I load_tensors:   CPU_Mapped model buffer size =  5040.00 MiB
+0.00.330.176 I load_tensors:   CPU_Mapped model buffer size =     1.06 MiB
+0.00.330.176 I load_tensors:   CPU_Mapped model buffer size =   272.81 MiB
+0.00.330.177 I load_tensors:      Vulkan0 model buffer size =  8179.23 MiB
+0.00.330.177 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+0.02.613.910 I llama_kv_cache:    Vulkan0 KV buffer size =  2720.00 MiB
+0.02.626.012 I llama_kv_cache:    Vulkan0 KV buffer size =   680.00 MiB
+0.02.737.510 I sched_reserve:    Vulkan0 compute buffer size =   625.34 MiB
+0.02.737.511 I sched_reserve: Vulkan_Host compute buffer size =   172.02 MiB

@@ -26,6 +26,10 @@ Replaying actual MTP acceptance lengths for free reached 35–37. [Finding 25](d
 measured synthetic coding turns. Selective copying helped cached file edits. Cold 32K prefill
 dominated, and returning a small validated replacement saved more on a short edit.
 
+[Finding 26](docs/findings/26-agent.md) measures edits through passing tests. Four short tasks
+took 44 s with whole files and 15 s with validated replacements, automatic testing and a
+different expert policy. A cold 60K task still took 203 s. No deployment change.
+
 ## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
 
 | Model | Setup | Context | Output | Prompt |

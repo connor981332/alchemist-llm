@@ -1,0 +1,7 @@
+root ::= "[" (simple | read | search | edit) "]"
+simple ::= "\"list\"" | "\"diff\"" | "\"test\""
+read ::= "\"read\"" ("," str)+
+search ::= "\"search\"" "," str
+edit ::= "\"edit\"" ("," operation)+
+operation ::= "[\"file\"," str "," str "]" | "[\"replace\"," str "," str "," str "]"
+str ::= "\"" ([^"\\\x00-\x1f] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F]{4}))* "\""
