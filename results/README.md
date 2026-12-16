@@ -139,3 +139,8 @@ See [requests](2026-12-15-turns/requests.csv) and [budgets](2026-12-15-turns/bud
 [Finding 26](../docs/findings/26-agent.md) measures Qwen4 edits through sandboxed tests.
 See the [agent attempts](2026-12-15-agent/tasks.csv), [state and prefill probes](2026-12-15-agent/probes.csv)
 and [independent replay](2026-12-15-agent/audit.txt).
+
+## [2026-12-15-general](2026-12-15-general/NOTES.md)
+[Finding 27](../docs/findings/27-general.md) compares verified tasks, retrieval, expert
+thresholds and restored state. See [attempts](2026-12-15-general/aggregate.txt) and
+[thresholds](2026-12-15-general/tables.txt).

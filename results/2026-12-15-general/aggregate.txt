@@ -1,0 +1,38 @@
+agentPolicyA 10 10 43.93 4.393 16 -
+agentPolicyB 10 10 41.92 4.192 16 -
+agentPolicyC 10 10 41.88 4.188 16 -
+agentPolicyD 10 10 43.74 4.374 16 -
+agenthostFull 5 5 261.26 52.253 7 -
+agenthostFullR 5 5 260.73 52.146 7 -
+chain host fast 18 18 54.23 3.013 18 -
+chain stock manual 18 18 85.95 4.775 36 -
+retrieve callers 10 10 36.21 3.621 18 -
+retrieve exact 10 10 43.51 4.351 24 -
+retrieve inventory 10 10 255.05 25.505 16 -
+retrieve list 10 10 53.64 5.364 20 -
+retrieve span 10 8 43.77 5.472 28 route,route
+suite host auto 20 16 103.1 6.444 78 unique,range,range,unique
+suite host fast 20 20 87.69 4.385 32 -
+suite host manual 20 18 94.36 5.242 52 sql,sql
+suite host patch 20 18 93.93 5.218 86 range,range
+suite stock auto 20 16 129.3 8.081 78 unique,range,range,unique
+suite stock fast 20 18 160.69 8.927 38 unique,unique
+suite stock file 10 10 102.8 10.28 35 -
+suite stock manual 20 20 115.81 5.791 52 -
+suite stock patch 20 18 141.8 7.878 82 range,range
+callers cache 10 0 0.276 0.067
+span cache 10 106 0.397 0.062
+stockhostState cold repeat 8 8 True 8
+stockhostState restore fresh 225 202 False 174
+tailhostState cold repeat 8 8 True 8
+tailhostState restore fresh 204 234 False 203
+tailhostStateOne cold repeat 8 8 True 8
+tailhostStateOne restore fresh 234 234 True 234
+tailhostStateZero cold repeat 8 8 True 8
+tailhostStateZero restore fresh 204 204 True 204
+stockhostStatePair cold repeat 8 8 True 8
+stockhostStatePair restore fresh 225 202 False 174
+stockhostStatePair fresh fresh2 202 202 True 202
+stockhostserialStatePair cold repeat 8 8 True 8
+stockhostserialStatePair restore fresh 234 225 False 223
+stockhostserialStatePair fresh fresh2 225 225 True 225

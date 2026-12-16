@@ -30,6 +30,11 @@ dominated, and returning a small validated replacement saved more on a short edi
 took 44 s with whole files and 15 s with validated replacements, automatic testing and a
 different expert policy. A cold 60K task still took 203 s. No deployment change.
 
+[Finding 27](docs/findings/27-general.md) compares stronger patch baselines. Ten short
+tasks repeated twice improved 1.32× at equal completion. Reading callers and imports
+beat directory exploration 1.48× on five synthetic repositories. A representative
+2× remains open.
+
 ## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
 
 | Model | Setup | Context | Output | Prompt |
