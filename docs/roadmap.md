@@ -34,7 +34,7 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
-  `alchemist-b13326-backup`, `alchemist-b13338-backup`). Shaders compile at first use
+  `alchemist-b13326-backup`, `alchemist-b13338-backup`, `alchemist-b13345-backup`). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
@@ -42,12 +42,12 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
 - **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
-  new tg64 and GGUF counts in `results/2026-12-15-agent/`, graph shapes reused from finding 23):**
+  new tg64 and GGUF counts in `results/2026-12-15-general/`, graph shapes reused from finding 23):**
 
   | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.61 / 33.93 / 31.47 | 31 / 31 / 31% | 23 / 23 / 23% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 22.86 (± 6.92) / 25.09 / 26.70 | 24 / 28 / 31% | 20 / 23 / 25% |
+  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 37.57 / 33.87 / 31.45 | 31 / 31 / 31% | 23 / 23 / 23% |
+  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 25.70 (± 3.88) / 25.87 / 26.90 | 27 / 28 / 31% | 22 / 23 / 25% |
 
   Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 311, NVFP4 3.3 at 159, IQ3_XXS
   2.7 at 174, IQ2_S 1.5 at 153), 944 other dispatches 8.3 ms (depth mix 1.77 + 0.49, short conv 1.26, RMS_NORM+MUL
@@ -82,9 +82,14 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   host experts on CPU. Cold 60K 225 to 203 s. Shorter checkpoints help branches, cost cold time.
   [Raw data and reproduction](../results/2026-12-15-agent/NOTES.md). Model services inactive as found,
   helper active. Deployment remains a maintainer decision.
-- **Session 5** follows the [handoff](moonshot.md#suggested-session-5-prompt). Compare the frozen guided
-  client to a strong patch baseline on unseen tasks. Test context selection, quality and expert
-  placement. Measure CPU/GPU overlap before a scheduler. Keep MTP at three. Defer engine work.
+- **Moonshot Session 5, [finding 27](findings/27-general.md).** Phases 3 and 4 continue.
+  Fork b13359 (568655766), 26760 Vulkan passes, research build 26717. Inkling tg128
+  37.95 versus 38.16–38.17 on b13338. Keep production unchanged. No relevant upgrade
+  listed locally. Strong patch comparison 1.32×, sequences 1.58×, import index 1.48×
+  over exploration. Restored and fresh continuations diverged. [Archive](../results/2026-12-15-general/NOTES.md).
+- **Session 6** follows the [handoff](moonshot.md#suggested-session-6-prompt).
+  Test dependency closure versus exploration on new compiled projects, trace restoration
+  differences, and bisect Inkling before deployment. Deployment stays with the maintainer.
 - **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
   same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
   k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The

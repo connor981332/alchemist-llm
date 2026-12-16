@@ -31,3 +31,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 24 | [Qwen4 perfect drafts and the eight-row boundary](24-perfect-draft.md) | seven perfect proposals reached 76–78 tok/s on a short answer prefix. Test real edit reuse next |
 | 25 | [Coding turns, selective copying and validated replacements](25-coding-turns.md) | cached 32K edit 4.47 to 3.33 s. Prioritize prompt reuse and smaller edits |
 | 26 | [Completed coding tasks, prompt checkpoints and CPU expert execution](26-agent.md) | 2.95× on four short edits, 1.65× with guided protocol fixed. Cold 60K still 203 s |
+| 27 | [Generalization, imports and expert crossover](27-general.md) | 1.32× against a strong short patch baseline, 1.48× indexing versus exploration. Restored continuations diverged |

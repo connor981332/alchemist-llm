@@ -165,6 +165,28 @@ remaining tokens. The compiler stages below stay conditional on these results.
 > building an adaptive threshold. Repeat in reversed order, include cold setup and
 > long restored-state checks. Complete the Git workflow in AGENTS.md.
 
+## Sixth experiment — useful context under uncertainty
+
+[Finding 27](findings/27-general.md) narrows the target. A stronger patch baseline
+left 1.32× on short work. A dependency index saved 1.48× against exploration but
+the synthetic trees were sparse. A partial read let the model erase an import
+and still pass public tests. Protect file boundaries before optimizing retrieval.
+
+### Suggested Session 6 prompt
+
+> Continue from finding 27 and results/2026-12-15-general/NOTES.md. Follow AGENTS.md,
+> preserve both trees and production, and bisect the small b13338 to b13359 Inkling loss.
+> Freeze the strongest tested patch and exploration controls before creating blind tasks.
+> Compare caller/import indexing plus incremental search against model-directed exploration
+> on unfamiliar Python and compiled repositories with dense graphs, generated configuration,
+> dynamic imports, stale indexes, consecutive edits and long integration tests.
+> Require full reads before whole-file writes. Charge index invalidation, retries and failed
+> attempts. Use independent hidden tests and reversed orders. Cross the best client with
+> unchanged inference and the per-process CPU policy. Trace transfer and CPU/GPU overlap
+> under build contention. Reproduce the 174-token divergence with identical batch boundaries
+> and compare logits before recommending persistent state. Report success and cost per
+> verified completion separately by workload. Complete the automatic Git workflow.
+
 ## Build in stages
 
 1. **Compile one Inkling layer.** Capture representative inputs, routing and recurrent

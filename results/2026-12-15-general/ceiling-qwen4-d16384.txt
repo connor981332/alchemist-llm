@@ -1,0 +1,24 @@
+# ../2026-12-15-a770-stream/perf-qwen4-d16384.txt
+# 21 GPU graph(s) per token; logger GPU time 30.08 ms/token; measured 25.87 tok/s, CPU part 3.70 ms; times below scaled x1.162 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   17.46  50.0%      0.0      -        -        -
+weights: dense q8_0                  412   10.02  28.7%   1860.8    186     4.56     3.32
+weights: output q6_K                   1    1.65   4.7%    417.2    253     1.02     0.74
+attention (16640 cells)               10    1.55   4.4%    181.0    117     0.44     0.32
+weights: experts q6_K                 20    1.19   3.4%    137.6    115     0.34     0.25
+weights: dense f32                    80    0.98   2.8%     84.2     86     0.21     0.15
+weights: experts q5_K                 32    0.92   2.6%    184.5    200     0.45     0.33
+small f32 products                    40    0.55   1.6%      5.6     10     0.01     0.01
+weights: dense bf16                   22    0.42   1.2%     68.2    161     0.17     0.12
+weights: experts q4_K                  8    0.19   0.5%     37.7    197     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   15.39  44.0%   2790.3    181     6.84     4.98
+all attention                         10    1.55   4.4%    181.0    117     0.44     0.32
+GPU total                           1996   34.95 100.0%   2976.9     85     7.30     5.32
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.43, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 2.12, TOP_K K=512 1.75, SCALE 1.54, MUL 0.66, GATED_DELTA_NET 0.66, ADD 0.63, RMS_NORM 0.61
+
+token 38.65 ms measured; GPU bytes 2976.9 MB -> 11.00 ms (90.9 tok/s) at 408 GB/s, 9.02 ms (110.9 tok/s) at 560 GB/s (incl. CPU 3.70 ms)
+  at 408 GB/s: measured is 28% of the ceiling speed
+  at 560 GB/s: measured is 23% of the ceiling speed
