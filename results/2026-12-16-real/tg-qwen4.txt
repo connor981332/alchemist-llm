@@ -1,0 +1,10 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |            tg64 |         23.54 ± 3.87 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         24.76 ± 2.01 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         26.84 ± 0.19 |
+
+build: 7fee56d3d (13427)

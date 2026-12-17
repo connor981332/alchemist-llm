@@ -1,0 +1,68 @@
+From 54e045e2ea7f7a77065dad909c468171bc9e7932 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 16 Dec 2026 19:32:19 -0700
+Subject: [PATCH] llama: grow the ubatch while the context is mostly empty
+ (LLAMA_UBATCH_MAX)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/llama-context.cpp | 22 +++++++++++++++++++++-
+ src/llama-context.h   |  2 ++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index f074ae53a..151c4e0c5 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -2384,6 +2384,26 @@ static bool needs_raw_logits(const llama_ubatch & ubatch, const std::map<llama_s
+     return false; // all sequences use backend sampling
+ }
+ 
++// Research (LLAMA_UBATCH_MAX=n): the attention mask and the attention scratch grow with n_ubatch x the cells in use, and the
++// compute buffer is reserved for n_ubatch x n_ctx. While the context is mostly empty a larger ubatch needs about the same
++// memory, and an expert that stays on the host is uploaded once per ubatch instead of once per n_ubatch tokens.
++uint32_t llama_context::n_ubatch_for(uint32_t n_tokens) const {
++    static const uint32_t n_max = getenv("LLAMA_UBATCH_MAX") ? atoi(getenv("LLAMA_UBATCH_MAX")) : 0;
++    uint32_t res = cparams.n_ubatch;
++    if (n_max <= res || n_tokens <= res || !cparams.causal_attn || cparams.pipeline_parallel || cparams.training) {
++        return res;
++    }
++    uint64_t n_used = n_tokens;
++    for (uint32_t s = 0; s < cparams.n_seq_max; ++s) {
++        n_used += memory->seq_pos_max(s) + 1;
++    }
++    const uint64_t budget = (uint64_t) cparams.n_ubatch*cparams.n_ctx;
++    while (res*2 <= n_max && (uint64_t) res*2*n_used <= budget) {
++        res *= 2;
++    }
++    return res;
++}
++
+ int llama_context::decode(const llama_batch_ext & batch_inp) {
+     if (!memory) {
+         LLAMA_LOG_DEBUG("%s: cannot decode batches with this context (calling encode() instead)\n", __func__);
+@@ -2522,7 +2542,7 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+     llama_memory_context_ptr mctx;
+ 
+     while (true) {
+-        mctx = memory->init_batch(*balloc, cparams.n_ubatch, embd_all);
++        mctx = memory->init_batch(*balloc, n_ubatch_for(n_tokens_all), embd_all);
+         if (!mctx) {
+             return -2;
+         }
+diff --git a/src/llama-context.h b/src/llama-context.h
+index 2da9e49b4..e8d9b70dc 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -295,6 +295,8 @@ public:
+ private:
+     llm_graph_result * get_gf_res_prev();
+ 
++    uint32_t n_ubatch_for(uint32_t n_tokens) const;
++
+     llm_graph_params graph_params(
+                         llm_graph_result * res,
+                       const llama_ubatch & ubatch,
+-- 
+2.56.1
+

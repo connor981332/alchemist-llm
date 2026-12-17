@@ -187,6 +187,26 @@ and still pass public tests. Protect file boundaries before optimizing retrieval
 > and compare logits before recommending persistent state. Report success and cost per
 > verified completion separately by workload. Complete the automatic Git workflow.
 
+## Seventh experiment — decode now dominates
+
+[Finding 28](findings/28-realistic.md) moved the question. On real repositories the same requests ran
+1.24× faster with an adaptive ubatch and CPU experts for small extensions. Decode did not change and is
+now 57% of the time, so even free prefill caps that workload at 2.16×. The repository index made
+the median faster but not the results more correct. CPU/GPU lanes lost to batching, and no prefill kernel
+exceeds 45% of the time. No engine is justified yet.
+
+### Suggested Session 7 prompt
+
+> Continue from finding 28 and results/2026-12-16-real/NOTES.md. Follow AGENTS.md, preserve
+> production and the research branches. First fix the harness defect: an output cut off at the
+> token cap must not be resent unchanged, and the wall budget must stop a request in flight.
+> Rerun the 21 held-out steps twice for deployed+guided and ubatch+guided, in reversed order.
+> Then attack Qwen4 decode, now the larger half: per-token time by op class at 2K/16K/32K with MTP,
+> the narrow q8_0 mat-vecs (fork queue 1), dispatch count and barriers (queue 2), and MTP
+> verification width. Every decode gain must show up in the identical-work replay. Measure
+> one prefill experiment only if it is cheap: attention cost per selected row against an f16 reference.
+> Ask the maintainer about deploying the adaptive ubatch. Complete the automatic Git workflow.
+
 ## Build in stages
 
 1. **Compile one Inkling layer.** Capture representative inputs, routing and recurrent

@@ -35,6 +35,12 @@ tasks repeated twice improved 1.32× at equal completion. Reading callers and im
 beat directory exploration 1.48× on five synthetic repositories. A representative
 2× remains open.
 
+[Finding 28](docs/findings/28-realistic.md) runs agents on 21 held-out steps from real repositories
+(Python, C, C++, Rust, JS/TS). Replaying identical requests, a research build with an adaptive
+ubatch was 1.24× faster (prefill 1.55×, decode unchanged). The best agent and inference pairing
+reached 1.59× correct steps per hour. The predeclared index combination regressed to 0.88×.
+Checkpoint restore is exact. No representative 2×; decode is now the larger half.
+
 ## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
 
 | Model | Setup | Context | Output | Prompt |

@@ -1,0 +1,20 @@
+lanes=1 ub=2048 t=8 | pp 16384 tokens 35363.1 ms 463.31 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 35338 ms | host busy 19 device busy 22138 both 0 neither 13181 | sum host 19 sum device 22138 
+lanes=1 ub=4096 t=8 | pp 16384 tokens 27757.4 ms 590.26 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 4 splits 84 wall 27730 ms | host busy 17 device busy 21224 both 0 neither 6489 | sum host 17 sum device 21224 
+lanes=1 ub=8192 t=8 | pp 16384 tokens 24554.0 ms 667.26 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 2 splits 84 wall 24519 ms | host busy 17 device busy 21190 both 0 neither 3311 | sum host 17 sum device 21190 
+lanes=1 ub=8192 t=8 | pp 16384 tokens 24669.1 ms 664.15 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 2 splits 84 wall 24634 ms | host busy 18 device busy 21301 both 0 neither 3316 | sum host 18 sum device 21301 
+lanes=1 ub=4096 t=8 | pp 16384 tokens 27791.7 ms 589.53 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 4 splits 84 wall 27764 ms | host busy 17 device busy 21281 both 0 neither 6466 | sum host 17 sum device 21281 
+lanes=1 ub=2048 t=8 | pp 16384 tokens 35429.1 ms 462.45 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 35404 ms | host busy 19 device busy 22249 both 0 neither 13136 | sum host 19 sum device 22249 
+lanes=1 ub=2048 t=8 | pp 16384 tokens 35725.9 ms 458.60 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 35700 ms | host busy 19 device busy 22408 both 0 neither 13273 | sum host 19 sum device 22408 
+lanes=1 ub=4096 t=8 | ggml_vulkan: Device memory allocation of size 4068474880 failed.
+ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
+lanes=1 ub=4096 t=8 | ggml_vulkan: Device memory allocation of size 4068474880 failed.
+ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
+lanes=1 ub=2048 t=8 | pp 16384 tokens 35586.9 ms 460.39 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 35562 ms | host busy 18 device busy 22341 both 0 neither 13202 | sum host 18 sum device 22341 

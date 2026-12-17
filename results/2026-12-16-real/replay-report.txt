@@ -1,0 +1,11 @@
+pass 0 deployed  requests 252 prompt 127312 tok   705.6 s  gen 29063 tok  621.8 s  total  1327.4 s  accepted 21294/22740
+pass 1 ubatch    requests 252 prompt 127996 tok   456.4 s  gen 29067 tok  614.0 s  total  1070.4 s  accepted 21282/22800
+pass 2 ubatch    requests 252 prompt 127996 tok   455.3 s  gen 29067 tok  614.3 s  total  1069.6 s  accepted 21282/22800
+pass 3 deployed  requests 252 prompt 127312 tok   705.1 s  gen 29063 tok  622.3 s  total  1327.4 s  accepted 21294/22740
+
+prompt seconds by evaluated tokens per request (mean of passes)
+    0-64         deployed   75 req    2742 tok    79.4 s | ubatch   73 req    2692 tok    37.5 s
+   64-256        deployed   54 req    7821 tok   113.2 s | ubatch   54 req    7821 tok    43.8 s
+  256-1024       deployed   89 req   46143 tok   245.3 s | ubatch   91 req   46877 tok   166.5 s
+ 1024-4096       deployed   34 req   70606 tok   267.5 s | ubatch   34 req   70606 tok   208.0 s
+ 4096-1000000000 deployed    0 req       0 tok     0.0 s | ubatch    0 req       0 tok     0.0 s

@@ -1,0 +1,37 @@
+From 61702e7393704a4c76d19123c3799acad5201e77 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 16 Dec 2026 17:47:15 -0700
+Subject: [PATCH 1/2] vulkan: store the lean q8_0 mat-vec result through the
+ epilogue hook
+
+The generated epilogue fusion (#33412) attaches to a mat-vec's store. The lean
+shader wrote its result directly, so a fused epilogue would have been lost.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../vulkan-shaders/mul_mat_vec_q8_0_lean.comp            | 9 +--------
+ 1 file changed, 1 insertion(+), 8 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp
+index 7cf421c85..77a43fd8f 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_q8_0_lean.comp
+@@ -75,14 +75,7 @@ void compute_outputs(const uint32_t first_row, const uint32_t num_rows) {
+         for (uint s = 0; s < gl_NumSubgroups; ++s) {
+             sum += tmpsh[j][n][s];
+         }
+-        APPLY_WEIGHT_SCALE(sum, first_row + n);
+-        if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_BIAS0) != 0) {
+-            sum += FLOAT_TYPE(data_fuse0[j*p.batch_stride_d + d_offset + first_row + n]);
+-        }
+-        if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_BIAS1) != 0) {
+-            sum += FLOAT_TYPE(data_fuse1[j*p.batch_stride_d + d_offset + first_row + n]);
+-        }
+-        data_d[j*p.batch_stride_d + d_offset + first_row + n] = D_TYPE(sum);
++        store_output(j, n, d_offset, first_row, sum);
+     }
+ #else
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+-- 
+2.56.1
+

@@ -1,0 +1,24 @@
+# ../2026-12-15-a770-stream/perf-qwen4-d0.txt
+# 21 GPU graph(s) per token; logger GPU time 44.80 ms/token; measured 23.54 tok/s, CPU part 3.70 ms; times below scaled x0.866 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   18.41  47.5%      0.0      -        -        -
+weights: dense q8_0                  412   11.70  30.2%   1860.8    159     4.56     3.32
+weights: output q6_K                   1    1.95   5.0%    417.2    214     1.02     0.74
+attention (256 cells)                 10    1.70   4.4%      2.8      2     0.01     0.00
+weights: experts q6_K                 20    1.53   3.9%    137.6     90     0.34     0.25
+weights: dense f32                    80    1.12   2.9%     84.2     76     0.21     0.15
+weights: experts q5_K                 32    0.94   2.4%    184.5    196     0.45     0.33
+small f32 products                    40    0.75   1.9%      5.6      7     0.01     0.01
+weights: dense bf16                   22    0.49   1.3%     68.2    139     0.17     0.12
+weights: experts q4_K                  8    0.20   0.5%     37.7    188     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   17.92  46.2%   2790.3    156     6.84     4.98
+all attention                         10    1.70   4.4%      2.8      2     0.01     0.00
+GPU total                           1996   38.78 100.0%   2798.7     72     6.86     5.00
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.77, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 2.22, SCALE 1.96, ADD 0.81, MUL 0.79, RMS_NORM 0.76, HC_POST_SIGMOID_GATE SIGMOID 0.70, GATED_DELTA_NET 0.68
+
+token 42.48 ms measured; GPU bytes 2798.7 MB -> 10.56 ms (94.7 tok/s) at 408 GB/s, 8.70 ms (115.0 tok/s) at 560 GB/s (incl. CPU 3.70 ms)
+  at 408 GB/s: measured is 25% of the ceiling speed
+  at 560 GB/s: measured is 20% of the ceiling speed

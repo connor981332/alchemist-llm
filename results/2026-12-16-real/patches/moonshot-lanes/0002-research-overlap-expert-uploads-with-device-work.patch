@@ -1,0 +1,41 @@
+From 70a237c0c49608b68dc666e7250fe568848bf697 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 16 Dec 2026 19:05:04 -0700
+Subject: [PATCH 2/3] research: overlap expert uploads with device work
+
+---
+ examples/ms28/diag.cpp | 3 +++
+ src/llama-context.cpp  | 3 ++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/examples/ms28/diag.cpp b/examples/ms28/diag.cpp
+index 6cb8f3270..7e167c237 100644
+--- a/examples/ms28/diag.cpp
++++ b/examples/ms28/diag.cpp
+@@ -121,6 +121,9 @@ static void compare(const char * name, const result & a, const result & b) {
+ int main(int argc, char ** argv) {
+     common_params params;
+     if (!common_params_parse(argc, argv, params, LLAMA_EXAMPLE_COMMON)) return 1;
++    if (const char * e = getenv("DIAG_OUTPUTS")) {
++        params.n_outputs_max = atoi(e);
++    }
+     common_init();
+     llama_backend_init();
+     auto init = common_init_from_params(params);
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index c7b7d0910..c03ce5373 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -2466,7 +2466,8 @@ void lane_split_cb(int split_id, int n_splits, ggml_backend_t backend, int stage
+             if (cpu) {
+                 s->cpu.unlock();
+                 mark(split_id + 1);
+-            } else if (split_id + 1 == n_splits) {
++            } else if (split_id + 1 == n_splits || getenv("LLAMA_LANES_UPLOAD")) {
++                // LLAMA_LANES_UPLOAD: the experts are uploaded, no host split follows, so hand the device over after every split
+                 mark(split_id + 1);
+             }
+         }
+-- 
+2.56.1
+

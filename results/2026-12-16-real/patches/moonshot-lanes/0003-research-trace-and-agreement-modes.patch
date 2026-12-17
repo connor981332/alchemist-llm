@@ -1,0 +1,147 @@
+From 30c773f38e2ab5ab21f0e85b34778f90808f4af7 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 16 Dec 2026 19:21:44 -0700
+Subject: [PATCH 3/3] research: trace and agreement modes
+
+---
+ examples/ms28/diag.cpp | 111 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 111 insertions(+)
+
+diff --git a/examples/ms28/diag.cpp b/examples/ms28/diag.cpp
+index 7e167c237..a3c04d5e9 100644
+--- a/examples/ms28/diag.cpp
++++ b/examples/ms28/diag.cpp
+@@ -118,12 +118,38 @@ static void compare(const char * name, const result & a, const result & b) {
+     fflush(stdout);
+ }
+ 
++// DIAG_MODE=trace: the row of the last token in every tensor whose name matches DIAG_NAMES, for two ways to cut one prompt
++#include <regex>
++#include <map>
++struct tracer {
++    std::regex names{getenv("DIAG_NAMES") ? getenv("DIAG_NAMES") : "l_out-.*"};
++    std::map<std::string, std::vector<float>> rows;
++    std::vector<std::string> order;
++    int n_tokens = 0;
++    bool on = false;
++};
++static tracer tr;
++static bool trace_cb(ggml_tensor * t, bool ask, void *) {
++    const bool want = tr.on && t->type == GGML_TYPE_F32 && std::regex_match(t->name, tr.names);
++    if (ask || !want) return want || !ask;
++    int d = 3;
++    while (d > 0 && t->ne[d] == 1) d--;
++    if (t->ne[d] != tr.n_tokens || !ggml_is_contiguous(t)) return true;
++    std::vector<float> v(t->nb[d]/4);
++    ggml_backend_tensor_get(t, v.data(), (t->ne[d] - 1)*t->nb[d], t->nb[d]);
++    if (!tr.rows.count(t->name)) tr.order.push_back(t->name);
++    tr.rows[t->name] = v;
++    return true;
++}
++
+ int main(int argc, char ** argv) {
+     common_params params;
+     if (!common_params_parse(argc, argv, params, LLAMA_EXAMPLE_COMMON)) return 1;
+     if (const char * e = getenv("DIAG_OUTPUTS")) {
+         params.n_outputs_max = atoi(e);
+     }
++    const std::string mode0 = getenv("DIAG_MODE") ? getenv("DIAG_MODE") : "";
++    if (mode0 == "trace") { params.cb_eval = trace_cb; params.warmup = false; }
+     common_init();
+     llama_backend_init();
+     auto init = common_init_from_params(params);
+@@ -142,6 +168,91 @@ int main(int argc, char ** argv) {
+         llama_memory_clear(mem, true);
+         return run(0, N, cuts, G, save, ck);
+     };
++    if (mode == "agree") {
++        // logits of every position from DIAG_FROM on, for every cut list; DIAG_SAVE / DIAG_REF: write or compare with the first list of another run
++        const int from = env("DIAG_FROM", N/2);
++        auto all = [&](std::vector<int> cuts) {
++            std::vector<float> out;
++            llama_memory_clear(mem, true);
++            int at = 0; cuts.push_back(N);
++            std::vector<int> c2; for (int c : cuts) { while (c - at > (int) llama_n_batch(ctx)) { at += llama_n_batch(ctx); c2.push_back(at); } c2.push_back(c); at = c; }
++            at = 0;
++            for (int c : c2) {
++                llama_batch b = llama_batch_init(c - at, 0, 1);
++                b.n_tokens = c - at;
++                for (int i = 0; i < c - at; ++i) { b.token[i] = toks[at + i]; b.pos[i] = at + i; b.n_seq_id[i] = 1; b.seq_id[i][0] = 0; b.logits[i] = at + i >= from; }
++                GGML_ASSERT(llama_decode(ctx, b) == 0);
++                for (int i = 0; i < c - at; ++i) if (b.logits[i]) { const float * l = llama_get_logits_ith(ctx, i); out.insert(out.end(), l, l + n_vocab); }
++                llama_batch_free(b);
++                at = c;
++            }
++            return out;
++        };
++        auto score = [&](const char * name, const std::vector<float> & x, const std::vector<float> & y) {
++            const int n = N - from; double kl = 0, nx = 0, ny = 0; int top = 0, conf = 0, conftop = 0, hit = 0; std::vector<double> ks;
++            for (int t = 0; t < n; ++t) {
++                const float * a = &x[(size_t) t*n_vocab], * b = &y[(size_t) t*n_vocab];
++                int ia = std::max_element(a, a + n_vocab) - a, ib = std::max_element(b, b + n_vocab) - b;
++                double za = 0, zb = 0; for (int i = 0; i < n_vocab; ++i) { za += exp((double) a[i] - a[ia]); zb += exp((double) b[i] - b[ib]); }
++                double k = 0; for (int i = 0; i < n_vocab; ++i) { double lp = a[i] - a[ia] - log(za), lq = b[i] - b[ib] - log(zb); k += exp(lp)*(lp - lq); }
++                ks.push_back(k); kl += k; top += ia == ib;
++                if (1/za > .9) { conf++; conftop += ia == ib; }
++                if (t + 1 < n) { int g = toks[from + t + 1]; nx -= a[g] - a[ia] - log(za); ny -= b[g] - b[ib] - log(zb); hit += ia == g; }
++            }
++            std::sort(ks.begin(), ks.end());
++            printf("%-26s n %d top-1 agree %.4f (p>0.9: %d/%d) KL mean %.2e median %.2e p99 %.2e | nll %.5f vs %.5f, top-1 hits %.3f\n", name, n, (double) top/n, conftop, conf, kl/n, ks[n/2], ks[n*99/100], nx/(n-1), ny/(n-1), (double) hit/(n-1));
++            fflush(stdout);
++        };
++        auto ref = all({});
++        if (const char * f = getenv("DIAG_SAVE")) { std::ofstream o(f, std::ios::binary); o.write((char *) ref.data(), ref.size()*4); }
++        if (const char * f = getenv("DIAG_REF")) { std::ifstream i(f, std::ios::binary); std::vector<float> o(ref.size()); i.read((char *) o.data(), o.size()*4); score("other run / this run", o, ref); }
++        std::string spec = getenv("DIAG_CUTS") ? getenv("DIAG_CUTS") : "";
++        for (size_t a = 0; a < spec.size(); ) {
++            size_t b = spec.find(';', a); if (b == std::string::npos) b = spec.size();
++            std::vector<int> cuts; std::string l = spec.substr(a, b - a);
++            for (char * q = l.data(); *q; ) { if (isdigit(*q)) cuts.push_back(strtol(q, &q, 10)); else q++; }
++            score(("no cut / " + l).c_str(), ref, all(cuts)); a = b + 1;
++        }
++        return 0;
++    }
++    if (mode == "trace") {
++        // DIAG_CUTS: cut lists separated by ';', each compared with the first
++        std::string spec = getenv("DIAG_CUTS");
++        std::vector<std::map<std::string, std::vector<float>>> all;
++        std::vector<std::string> labels, order;
++        for (size_t a = 0; a <= spec.size(); ) {
++            size_t b = spec.find(';', a); if (b == std::string::npos) b = spec.size();
++            std::vector<int> cuts; std::string l = spec.substr(a, b - a);
++            for (char * q = l.data(); *q; ) { if (isdigit(*q)) cuts.push_back(strtol(q, &q, 10)); else q++; }
++            if (cuts.empty() || cuts.back() != N) cuts.push_back(N);
++            llama_memory_clear(mem, true);
++            tr.rows.clear(); tr.order.clear();
++            int at = 0;
++            for (int c : cuts) {
++                tr.on = c == N; tr.n_tokens = c - at;
++                dec(&toks[at], c - at, at, c == N);
++                llama_synchronize(ctx);
++                at = c;
++            }
++            tr.on = false;
++            if (order.empty()) order = tr.order;
++            all.push_back(tr.rows); labels.push_back(l.empty() ? "-" : l);
++            a = b + 1;
++        }
++        printf("%-34s", "tensor (last token)"); for (auto & l : labels) printf(" %12s", l.c_str()); printf("\n");
++        for (auto & n : order) {
++            printf("%-34s", n.c_str());
++            for (auto & m : all) {
++                auto & x = all[0][n]; auto & y = m[n];
++                double s2 = 0, d2 = 0;
++                if (x.size() != y.size()) { printf(" %12s", "shape"); continue; }
++                for (size_t i = 0; i < x.size(); ++i) { s2 += (double) x[i]*x[i]; d2 += ((double) x[i] - y[i])*((double) x[i] - y[i]); }
++                printf(" %12.3e", s2 > 0 ? sqrt(d2/s2) : sqrt(d2));
++            }
++            printf("\n");
++        }
++        return 0;
++    }
+     if (mode == "pp") {
+         const int reps = env("DIAG_REPS", 2);
+         for (int i = 0; i < reps; ++i) {
+-- 
+2.56.1
+

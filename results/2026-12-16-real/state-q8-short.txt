@@ -1,0 +1,74 @@
+N 1800, checkpoint 1284, n_batch 512, n_ubatch 512
+fresh / fresh, same cuts                     partial words 0/16539837 rel 0.00e+00 | full words 0/22681539 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 6324 6291
+restored / restored, same cuts               partial words 0/16539837 rel 0.00e+00 | full words 0/22681539 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 1758 1558
+fresh / restored, same cuts                  partial words 0/16539837 rel 0.00e+00 | full words 0/22681539 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 6324 1758
+fresh server cuts / restored at P+1          partial words 14802929/16539837 rel 2.63e-01 | full words 16390139/22681539 | prompt logits max 9.5992 rel 8.63e-01 KL 3.03e+00 | bitwise logits 0/33 | ids 2/33 | at split: 3437 vs 8932, margin a 1.3292 b 0.3400, max 4.1581 KL 3.31e-01 | ms 6324 1875
+fresh cut at P+1 / restored at P+1           partial words 0/16539837 rel 0.00e+00 | full words 0/22681539 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 6054 1875
+fresh cut at P / fresh cut at P+1            partial words 14802929/16539837 rel 2.63e-01 | full words 16390139/22681539 | prompt logits max 9.5992 rel 8.63e-01 KL 3.03e+00 | bitwise logits 0/33 | ids 2/33 | at split: 3437 vs 8932, margin a 1.3292 b 0.3400, max 4.1581 KL 3.31e-01 | ms 6324 6054
+$W/lanes/examples/ms28/diag.cpp:34: GGML_ASSERT(llama_decode(ctx, b) == 0) failed
+[New LWP 290629 (id 2)]
+[New LWP 290628 (id 3)]
+[New LWP 290627 (id 4)]
+[New LWP 290626 (id 5)]
+[New LWP 290625 (id 6)]
+[New LWP 290624 (id 7)]
+[New LWP 290623 (id 8)]
+[New LWP 290570 (id 9)]
+[New LWP 290568 (id 10)]
+[New LWP 290567 (id 11)]
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[Switching to thread 1 (Thread 0x7f9f9261ecc0 (LWP 290563))]
+0x00007f9f902a08f2 in ?? () from /usr/lib/libc.so.6
+#0  0x00007f9f902a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007f9f9030550b in wait4 () from /usr/lib/libc.so.6
+#2  0x00007f9f91744cdb in ggml_print_backtrace () from $W/lanes/build/bin/libggml-base.so.1
+#3  0x00007f9f91744e6e in ggml_abort () from $W/lanes/build/bin/libggml-base.so.1
+#4  0x0000562904c6026a in dec(int const*, int, int, bool) ()
+#5  0x0000562904c61bbe in run(int, int, std::vector<int, std::allocator<int> > const&, int, int, std::vector<unsigned char, std::allocator<unsigned char> >*, bool) ()
+#6  0x0000562904c62349 in main::{lambda(std::vector<int, std::allocator<int> >, int, std::vector<unsigned char, std::allocator<unsigned char> >*)#1}::operator()(std::vector<int, std::allocator<int> >, int, std::vector<unsigned char, std::allocator<unsigned char> >*) const ()
+#7  0x0000562904c5eb55 in main ()
+[Inferior 1 (process 290563) detached]
+N 2040, checkpoint 1524, n_batch 512, n_ubatch 512
+fresh / fresh, same cuts                     partial words 0/16539837 rel 0.00e+00 | full words 0/23500419 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 7078 6620
+restored / restored, same cuts               partial words 0/16539837 rel 0.00e+00 | full words 0/23500419 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 1650 1750
+fresh / restored, same cuts                  partial words 0/16539837 rel 0.00e+00 | full words 0/23500419 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 7078 1650
+fresh server cuts / restored at P+1          partial words 14794628/16539837 rel 3.23e-01 | full words 16236601/23500419 | prompt logits max 6.3749 rel 3.98e-01 KL 3.71e-01 | bitwise logits 0/33 | ids 2/33 | at split: 220 vs 1510, margin a 0.4809 b 0.1977, max 3.5973 KL 2.24e-01 | ms 7078 1704
+fresh cut at P+1 / restored at P+1           partial words 0/16539837 rel 0.00e+00 | full words 0/23500419 | prompt logits max 0.0000 rel 0.00e+00 KL 0.00e+00 | bitwise logits 33/33 | ids 33/33 | ms 6647 1704
+fresh cut at P / fresh cut at P+1            partial words 14794628/16539837 rel 3.23e-01 | full words 16236601/23500419 | prompt logits max 6.3749 rel 3.98e-01 KL 3.71e-01 | bitwise logits 0/33 | ids 2/33 | at split: 220 vs 1510, margin a 0.4809 b 0.1977, max 3.5973 KL 2.24e-01 | ms 7078 6647
+$W/lanes/examples/ms28/diag.cpp:34: GGML_ASSERT(llama_decode(ctx, b) == 0) failed
+[New LWP 291711 (id 2)]
+[New LWP 291710 (id 3)]
+[New LWP 291709 (id 4)]
+[New LWP 291708 (id 5)]
+[New LWP 291707 (id 6)]
+[New LWP 291706 (id 7)]
+[New LWP 291705 (id 8)]
+[New LWP 291632 (id 9)]
+[New LWP 291630 (id 10)]
+[New LWP 291627 (id 11)]
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[Switching to thread 1 (Thread 0x7f45f5c11cc0 (LWP 291623))]
+0x00007f45f38a08f2 in ?? () from /usr/lib/libc.so.6
+#0  0x00007f45f38a08f2 in ?? () from /usr/lib/libc.so.6
+#1  0x00007f45f390550b in wait4 () from /usr/lib/libc.so.6
+#2  0x00007f45f4d44cdb in ggml_print_backtrace () from $W/lanes/build/bin/libggml-base.so.1
+#3  0x00007f45f4d44e6e in ggml_abort () from $W/lanes/build/bin/libggml-base.so.1
+#4  0x000056131016426a in dec(int const*, int, int, bool) ()
+#5  0x0000561310165bbe in run(int, int, std::vector<int, std::allocator<int> > const&, int, int, std::vector<unsigned char, std::allocator<unsigned char> >*, bool) ()
+#6  0x0000561310166349 in main::{lambda(std::vector<int, std::allocator<int> >, int, std::vector<unsigned char, std::allocator<unsigned char> >*)#1}::operator()(std::vector<int, std::allocator<int> >, int, std::vector<unsigned char, std::allocator<unsigned char> >*) const ()
+#7  0x0000561310162b55 in main ()
+[Inferior 1 (process 291623) detached]
