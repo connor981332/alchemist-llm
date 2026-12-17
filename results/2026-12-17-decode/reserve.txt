@@ -1,0 +1,66 @@
+  Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         26 |   q8_0 |   q8_0 |   1 |    tg64 @ d2048 |         22.69 ± 4.80 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         26 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         21.59 ± 2.18 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         26 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         22.89 ± 1.51 |
+
+build: 18d47a1cb (13441)
+  Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         27 |   q8_0 |   q8_0 |   1 |    tg64 @ d2048 |         20.88 ± 1.07 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         27 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         20.73 ± 0.33 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         27 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         20.23 ± 0.31 |
+
+build: 18d47a1cb (13441)
+  Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |    tg64 @ d2048 |         20.42 ± 3.25 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         20.52 ± 1.81 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         18.69 ± 0.15 |
+
+build: 18d47a1cb (13441)
+  Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |    tg64 @ d2048 |         20.44 ± 1.76 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         20.02 ± 0.71 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         28 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         18.96 ± 0.91 |
+
+build: 18d47a1cb (13441)
+  Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         27 |   q8_0 |   q8_0 |   1 |    tg64 @ d2048 |         21.37 ± 2.53 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         27 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         20.38 ± 0.28 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         27 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         21.16 ± 0.70 |
+
+build: 18d47a1cb (13441)
+  Vulkan0: Intel(R) Arc(tm) A770 Graphics (DG2) (16288 MiB, 14659 MiB free)
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) Arc(tm) A770 Graphics (DG2) (Intel open-source Mesa driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         26 |   q8_0 |   q8_0 |   1 |    tg64 @ d2048 |         22.10 ± 3.54 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         26 |   q8_0 |   q8_0 |   1 |   tg64 @ d16384 |         22.10 ± 4.21 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         26 |   q8_0 |   q8_0 |   1 |   tg64 @ d32768 |         21.09 ± 0.31 |
+
+build: 18d47a1cb (13441)

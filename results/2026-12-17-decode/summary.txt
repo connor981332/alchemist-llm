@@ -1,0 +1,37 @@
+host0 2048 40.99 {'submit': 1.304, 'CPU': 10.35, 'Vulkan0': 3.413}
+host0 16384 41.79 {'submit': 1.308, 'CPU': 9.615, 'Vulkan0': 3.345}
+host0 32768 43.27 {'submit': 1.285, 'CPU': 10.548, 'Vulkan0': 3.312}
+device0 2048 56.37 {'other': 6.846, 'GPU': 26.025, 'HC': 0.75, 'delta': 0.34, 'dense': 9.851, 'norm': 5.07, 'attention': 1.185, 'experts': 0.671, 'head': 1.311}
+device0 16384 58.02 {'other': 8.203, 'GPU': 27.414, 'HC': 0.751, 'delta': 0.34, 'dense': 9.845, 'norm': 5.102, 'attention': 1.181, 'experts': 0.683, 'head': 1.31}
+device0 32768 58.32 {'other': 8.801, 'GPU': 28.009, 'HC': 0.748, 'delta': 0.339, 'dense': 9.826, 'norm': 5.122, 'attention': 1.179, 'experts': 0.683, 'head': 1.309}
+host3 2048 22.12 {'submit': 0.508, 'CPU': 6.683, 'Vulkan0': 1.483}
+host3 16384 23.6 {'submit': 0.544, 'CPU': 7.067, 'Vulkan0': 1.672}
+host3 32768 30.66 {'submit': 0.71, 'CPU': 8.88, 'Vulkan0': 2.115}
+device3 2048 27.52 {'other': 2.983, 'GPU': 12.53, 'HC': 0.241, 'attention': 0.723, 'dense': 5.141, 'experts': 0.524, 'norm': 1.29, 'head': 1.49, 'delta': 0.138}
+device3 16384 29.03 {'other': 3.523, 'GPU': 13.502, 'HC': 0.242, 'attention': 0.735, 'dense': 5.399, 'experts': 0.547, 'norm': 1.299, 'head': 1.618, 'delta': 0.139}
+device3 32768 38.34 {'other': 5.038, 'GPU': 18.428, 'HC': 0.323, 'attention': 0.982, 'dense': 7.238, 'experts': 0.749, 'norm': 1.745, 'head': 2.173, 'delta': 0.18}
+w0 2048 tg 24.71 25.04 first 6.22 6.06 vram 7899 7956
+w0 16384 tg 24.17 23.83 first 52.42 52.52 vram 7923 7958
+w0 32768 tg 23.53 23.43 first 106.47 106.7 vram 7955 7955
+w1 2048 tg 34.16 34.43 first 6.4 6.27 vram 8587 8700
+w1 16384 tg 33.13 32.25 first 54.53 54.85 vram 8635 8700
+w1 32768 tg 27.51 28.16 first 111.18 111.58 vram 8699 8698
+w2 2048 tg 42.02 42.14 first 6.41 6.28 vram 8589 8702
+w2 16384 tg 41.07 41.39 first 54.62 54.87 vram 8637 8702
+w2 32768 tg 32.93 33.08 first 111.29 111.55 vram 8701 8701
+w3 2048 tg 46.93 47.11 first 6.42 6.27 vram 8590 8704
+w3 16384 tg 43.61 43.51 first 54.61 54.78 vram 8639 8704
+w3 32768 tg 31.13 29.88 first 111.35 111.43 vram 8703 8702
+w4 2048 tg 47.61 48.92 first 6.43 6.28 vram 8592 8706
+w4 16384 tg 39.39 38.93 first 54.6 54.82 vram 8641 8706
+w4 32768 tg 26.8 25.65 first 111.33 111.58 vram 8705 8704
+w6 2048 tg 47.3 46.71 first 6.43 6.27 vram 8596 8710
+w6 16384 tg 39.19 39.26 first 54.58 54.79 vram 8645 8710
+w6 32768 tg 20.91 22.97 first 111.31 111.56 vram 8709 8708
+deployed 2048 tg 47.03 first 6.4 vram 13679
+deployed 16384 tg 43.33 first 53.77 vram 13727
+deployed 32768 tg 32.04 first 109.75 vram 13791
+deployed 262080 tg 38.15 first 997.08 vram 14689
+ubatch 2048 tg 47.23 first 6.09 vram 13322
+ubatch 16384 tg 43.86 first 28.73 vram 15121
+ubatch 32768 tg 30.9 first 58.3 vram 16212

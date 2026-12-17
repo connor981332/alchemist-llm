@@ -1,0 +1,50 @@
+diff --git i/ggml/src/ggml-backend.cpp w/ggml/src/ggml-backend.cpp
+index 019f4141c..adabb839b 100644
+--- i/ggml/src/ggml-backend.cpp
++++ w/ggml/src/ggml-backend.cpp
+@@ -2418,7 +2418,10 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         }
+
+         if (!sched->callback_eval) {
++            static const bool trace = getenv("MS29_TIME") != nullptr;
++            const auto start = trace ? ggml_time_us() : 0;
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
++            if (trace) fprintf(stderr, "MS29 %s %lld\n", ggml_backend_name(split_backend), (long long)(ggml_time_us()-start));
+             if (ec != GGML_STATUS_SUCCESS) {
+                 return ec;
+             }
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan.cpp w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 599b14956..b8f812b26 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -1251,6 +1251,8 @@ void ggml_vk_sync_buffers(ggml_backend_vk_context* ctx, vk_context& subctx) {
+         ctx->prealloc_x_need_sync = ctx->prealloc_y_need_sync = ctx->prealloc_split_k_need_sync = false;
+     }
+
++    static const int copies = getenv("MS29_DOUBLE") ? 2 : 1;
++    for (int copy = 0; copy < copies; ++copy)
+     subctx->s->buffer->buf.pipelineBarrier(
+         subctx->p->q->stage_flags,
+         subctx->p->q->stage_flags,
+@@ -21436,7 +21438,10 @@ void vk_queue_handle_synchronized::submit(vk::ArrayProxy<const vk::SubmitInfo> s
+     }
+     std::lock_guard<std::mutex> guard(mutex);
+     try {
++        static const bool trace = getenv("MS29_TIME") != nullptr;
++        const auto start = trace ? ggml_time_us() : 0;
+         queue.submit(submits, fence);
++        if (trace) fprintf(stderr, "MS29 submit %lld\n", (long long)(ggml_time_us()-start));
+     } catch (vk::DeviceLostError &) {
+         if (auto dev = device.lock()) {
+             ggml_vk_print_device_lost_info(dev);
+@@ -21452,7 +21457,10 @@ void vk_queue_handle_unsynchronized::submit(vk::ArrayProxy<const vk::SubmitInfo>
+         device_guard = std::unique_lock<std::mutex>(*device_submit_mutex);
+     }
+     try {
++        static const bool trace = getenv("MS29_TIME") != nullptr;
++        const auto start = trace ? ggml_time_us() : 0;
+         queue.submit(submits, fence);
++        if (trace) fprintf(stderr, "MS29 submit %lld\n", (long long)(ggml_time_us()-start));
+     } catch (vk::DeviceLostError &) {
+         if (auto dev = device.lock()) {
+             ggml_vk_print_device_lost_info(dev);

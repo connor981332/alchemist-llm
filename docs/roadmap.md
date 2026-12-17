@@ -35,25 +35,20 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
   `alchemist-b13326-backup`, `alchemist-b13338-backup`, `alchemist-b13345-backup`, `alchemist-b13359-backup`). The `alchemist`
-  branch is on b13397 (31b1a6119) with generated epilogues off on Alchemist by default (Inkling tg128 40.30 vs 38.18 installed). Shaders compile at first use
+  branch is on b13411 (fork 18d47a1cb, backup alchemist-b13397-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.26 vs 38.14 installed). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
   `sudo systemctl disable --now llama-gpu-awake`.
 - **Inkling placement** (maintainer's decision 2026-12-13, applied): experts of layers 0-6 and 17-23 on the CPU, peak
   14,441 MiB at 195K tokens (budget ~14,659); backup `inkling.env.bak-2026-12-13`; `configs/` matches.
-- **Distance from capacity (finding 17's method; update every session with `scripts/decode_ceiling.py`;
-  tg64 on the b13397 fork in `results/2026-12-16-real/` (ceiling.sh), GGUF counts and graph shapes as before):**
+- **Serial ceiling, finding 29** (b13411, mean tg64, 2K / 16K / 32K). Inkling uses 3329.9 MB of active GGUF weights plus measured KV bytes, including weights omitted by the logger. Qwen4 uses 20 CPU layers and the prior 3.70 ms CPU allowance.
 
-  | model, depth | MB/token | ceiling @408 GB/s | measured tg64 | % of @408 | % of @560 GB/s |
+  | model | GPU MB/token | ceiling @408 GB/s | tg64 | % @408 | % @560 |
   |---|---|---|---|---|---|
-  | Inkling, short / 16K / 32K | 3,357 / 3,753 / 4,039 | 122 / 109 / 101 tok/s | 39.71 / 35.36 / 32.90 | 33 / 32 / 33% | 24 / 24 / 24% |
-  | Qwen4, short / 16K / 32K (+309 MB on the CPU) | 2,800 / 2,978 / 3,156 | 94 / 91 / 88 | 23.54 (± 3.87) / 24.76 / 26.84 | 25 / 27 / 31% | 20 / 22 / 25% |
+  | Inkling | 3504 / 3753 / 4039 | 116 / 109 / 101 | 38.92 / 35.75 / 32.94 | 33 / 33 / 33 | 24 / 24 / 24 |
+  | Qwen4 | 2821 / 2977 / 3155 | 94 / 91 / 88 | 28.22 / 25.58 / 26.18 | 30 / 28 / 30 | 25 / 23 / 24 |
 
-  Inkling's token (26.5 ms): weight mat-vecs 14.7 ms at 203 GB/s (dense q8_0 3.6 at 311, NVFP4 3.3 at 159, IQ3_XXS
-  2.7 at 174, IQ2_S 1.5 at 153), 944 other dispatches 8.3 ms (depth mix 1.77 + 0.49, short conv 1.26, RMS_NORM+MUL
-  1.04, MoE routing 0.68), attention 1.8, loop controllers 1.4. Not near capacity: the upstream gate
-  stays closed.
 - **Planning update (2026-12-15):** [Project Moonshot research proposal](moonshot.md) added. Finding 17 now cites
   Inkling Q5_K for the 408 GB/s reference. The decision to build a full engine remains open.
 - **Previous benchmark session (2026-12-15, finding 22):** rebased onto b13312 (26717 tests). **Repacked q8_0 / IQ3_XXS weights
@@ -94,10 +89,8 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   Checkpoint restore is bitwise exact; finding 27's divergence was batch cuts. Two-lane CPU/GPU prefill 1.33× loses to large
   ubatches. Attention dequantize-once +2.4% prefill. Inkling loss bisected to upstream #33830 (−0.55%).
   Research branches `moonshot-lanes`, `moonshot-ubatch`, `moonshot-fa` (patches in the archive). [Archive](../results/2026-12-16-real/NOTES.md).
-- **Waiting on the maintainer:** whether to deploy the adaptive ubatch (`LLAMA_UBATCH_MAX=8192`, `GGML_OP_OFFLOAD_MIN_BATCH=1024`,
-  `-b 8192`) and the b13397 fork to the Qwen4 service. It measured 1.24× on identical work with identical outputs and peak VRAM 14,593 MiB
-  versus 13,745. Model services were inactive throughout and were not changed.
-- **Session 7** follows the [handoff](moonshot.md#suggested-session-7-prompt): decode speed for Qwen4, and a sturdier agent harness.
+- **Session 7, [finding 29](findings/29-decode.md).** Adaptive guided led at 1.55× correct steps/hour. Installed guided solved most. Four drafts saved only 2.2 s per 1336 s replay. Keep three.
+- **Maintainer decision pending.** Recommend holding adaptive deployment after Vulkan device loss at 262080 tokens. Services unchanged. [Session 8](moonshot.md#suggested-session-8-prompt) should fix capacity planning before further width work, then target dense decode.
 - **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
   same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
   k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
@@ -177,6 +170,7 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [x] Measure proposal coverage and end-to-end gains on synthetic coding turns (finding 25).
 - [x] Measure validated multi-step edits, prompt reuse, recovery and latency through passing tests.
 
+- [x] Re-measure four cells twice and replay MTP widths (finding 29).
 - [ ] Validate guided edits and context selection on unseen repositories with a strong patch baseline.
 
 ### Phase 5: A decode megakernel

@@ -257,3 +257,15 @@ Hardware and operating-system hazards are a separate consideration.
 Keep initial work in userspace. Kernel experiments need a recovery plan and a known-good
 boot option. Firmware flashing and changes to electrical or thermal limits are outside
 this proposal.
+
+### Suggested Session 8 prompt
+
+Continue from finding 29 and results/2026-12-17-decode/NOTES.md. Follow AGENTS.md.
+Keep production unchanged and preserve the research branches. Investigate adaptive
+buffer reservation and fit accounting offline before retrying the full-context case
+that lost the Vulkan device. Reserve 4 GiB for the desktop, measure actual residency,
+and test a bounded batch policy in both orders through 262K without sacrificing context.
+Keep three drafts. Instrument CPU expert graphs separately from control graphs, then
+prototype shape-specific narrow q8_0 dispatch. Run full Vulkan tests, reversed depth
+sweeps and identical-work replay before claiming a gain. Measure completed correct
+tasks and false completions. Ask before deployment and submit nothing upstream.

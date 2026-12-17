@@ -1,0 +1,5 @@
+ggml_vulkan: device lost on Vulkan0
+srv  update_slots: decode() failed: vk::Queue::submit: ErrorDeviceLost
+srv    send_error: task id = 99, error: decode() failed: vk::Queue::submit: ErrorDeviceLost
+ggml_vulkan: device lost on Vulkan0
+terminate called after throwing an instance of 'vk::DeviceLostError'

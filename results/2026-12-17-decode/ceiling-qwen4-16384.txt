@@ -1,0 +1,24 @@
+# /tmp/ms29-perf
+# 21 GPU graph(s) per token; logger GPU time 30.19 ms/token; measured 25.58 tok/s, CPU part 3.70 ms; times below scaled x1.172 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   17.68  49.9%      0.0      -        -        -
+weights: dense q8_0                  412   10.20  28.8%   1860.8    182     4.56     3.32
+weights: output q6_K                   1    1.67   4.7%    417.2    250     1.02     0.74
+attention (16640 cells)               10    1.64   4.6%    181.0    110     0.44     0.32
+weights: dense f32                    80    1.09   3.1%     84.2     77     0.21     0.15
+weights: experts q6_K                 20    0.98   2.8%    137.6    141     0.34     0.25
+weights: experts q5_K                 32    0.93   2.6%    184.5    198     0.45     0.33
+small f32 products                    40    0.58   1.6%      5.6     10     0.01     0.01
+weights: dense bf16                   22    0.41   1.1%     68.2    168     0.17     0.12
+weights: experts q4_K                  8    0.22   0.6%     37.7    171     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   15.50  43.8%   2790.3    180     6.84     4.98
+all attention                         10    1.64   4.6%    181.0    110     0.44     0.32
+GPU total                           1996   35.39 100.0%   2976.9     84     7.30     5.32
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.48, TOP_K K=512 1.79, SCALE 1.67, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 1.65, RMS_NORM 0.73, ADD 0.72, MUL 0.66, HC_POST_SIGMOID_GATE SIGMOID 0.64
+
+token 39.09 ms measured; GPU bytes 2976.9 MB -> 11.00 ms (90.9 tok/s) at 408 GB/s, 9.02 ms (110.9 tok/s) at 560 GB/s (incl. CPU 3.70 ms)
+  at 408 GB/s: measured is 28% of the ceiling speed
+  at 560 GB/s: measured is 23% of the ceiling speed

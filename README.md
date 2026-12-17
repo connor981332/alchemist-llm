@@ -39,6 +39,7 @@ beat directory exploration 1.48× on five synthetic repositories. A representati
 (Python, C, C++, Rust, JS/TS). Replaying identical requests, a research build with an adaptive
 ubatch was 1.24× faster (prefill 1.55×, decode unchanged). The best agent and inference pairing
 reached 1.59× correct steps per hour. The predeclared index combination regressed to 0.88×.
+[Finding 29](docs/findings/29-decode.md) remeasured four pairings twice. Adaptive guided reached 1.55×, but the adaptive server lost the Vulkan device at full context. Deployment is on hold.
 Checkpoint restore is exact. No representative 2×; decode is now the larger half.
 
 ## What works today (A770 16 GB, llama.cpp Vulkan, Linux)
