@@ -1,0 +1,30 @@
+{"conf": "deployed", "case": "append 300", "base": 6000, "length": 6300, "evaluated": 237, "cached_s": 2.279, "fresh_s": 20.845, "first_difference": 25, "gap": [0.6987, 0.119], "rss_mib": 21781}
+{"conf": "deployed", "case": "undo last turn, other turn", "base": 6000, "length": 6300, "evaluated": 304, "cached_s": 2.323, "fresh_s": 20.839, "first_difference": 18, "gap": [0.1873, 0.5776], "rss_mib": 21864}
+{"conf": "deployed", "case": "retry the same prompt", "base": 6000, "length": 6000, "evaluated": 4, "cached_s": 0.116, "fresh_s": 18.877, "first_difference": null, "gap": null, "rss_mib": 21867}
+{"conf": "deployed", "case": "tool result after the answer", "base": 6000, "length": 6264, "evaluated": 201, "cached_s": 1.982, "fresh_s": 20.645, "first_difference": null, "gap": null, "rss_mib": 21877}
+{"conf": "deployed", "case": "undo three of six turns", "base": 6000, "length": 7200, "evaluated": 304, "cached_s": 2.273, "fresh_s": 22.764, "first_difference": 4, "gap": [0.041, 0.1944], "rss_mib": 22119}
+{"conf": "deployed", "case": "edit in the middle", "base": 6000, "length": 6000, "evaluated": 6000, "cached_s": 18.922, "fresh_s": 18.895, "first_difference": null, "gap": null, "rss_mib": 22426}
+{"conf": "deployed", "case": "return after three other conversations", "base": 6000, "length": 6300, "evaluated": 237, "cached_s": 2.289, "fresh_s": 20.804, "first_difference": 25, "gap": [0.6987, 0.119], "rss_mib": 24156}
+{"conf": "deployed", "case": "append 300", "base": 16000, "length": 16300, "evaluated": 304, "cached_s": 2.452, "fresh_s": 53.114, "first_difference": null, "gap": null, "rss_mib": 24686}
+{"conf": "deployed", "case": "undo last turn, other turn", "base": 16000, "length": 16300, "evaluated": 304, "cached_s": 2.26, "fresh_s": 53.105, "first_difference": 12, "gap": [0.0025, 0.3512], "rss_mib": 24702}
+{"conf": "deployed", "case": "retry the same prompt", "base": 16000, "length": 16000, "evaluated": 4, "cached_s": 0.113, "fresh_s": 52.611, "first_difference": null, "gap": null, "rss_mib": 24705}
+{"conf": "deployed", "case": "tool result after the answer", "base": 16000, "length": 16264, "evaluated": 201, "cached_s": 1.972, "fresh_s": 53.099, "first_difference": 14, "gap": [1.0204, 1.1844], "rss_mib": 24713}
+{"conf": "deployed", "case": "undo three of six turns", "base": 16000, "length": 17200, "evaluated": 304, "cached_s": 2.296, "fresh_s": 56.447, "first_difference": null, "gap": null, "rss_mib": 24817}
+{"conf": "deployed", "case": "edit in the middle", "base": 16000, "length": 16000, "evaluated": 16000, "cached_s": 52.662, "fresh_s": 52.748, "first_difference": null, "gap": null, "rss_mib": 25281}
+{"conf": "deployed", "case": "return after three other conversations", "base": 16000, "length": 16300, "evaluated": 304, "cached_s": 2.451, "fresh_s": 53.12, "first_difference": null, "gap": null, "rss_mib": 25283}
+{"conf": "deployed", "case": "thirty turns, then one more", "base": 6000, "length": 14420, "evaluated": 201, "cached_s": 1.96, "fresh_s": 47.836, "first_difference": 20, "gap": [0.0855, 0.2152], "rss_mib": 25779}
+{"conf": "ubatch", "case": "append 300", "base": 6000, "length": 6300, "evaluated": 237, "cached_s": 1.079, "fresh_s": 11.513, "first_difference": 33, "gap": [0.9961, 0.2523], "rss_mib": 21909}
+{"conf": "ubatch", "case": "undo last turn, other turn", "base": 6000, "length": 6300, "evaluated": 304, "cached_s": 1.313, "fresh_s": 11.24, "first_difference": 15, "gap": [0.0919, 0.0174], "rss_mib": 21995}
+{"conf": "ubatch", "case": "retry the same prompt", "base": 6000, "length": 6000, "evaluated": 4, "cached_s": 0.114, "fresh_s": 10.825, "first_difference": null, "gap": null, "rss_mib": 21999}
+{"conf": "ubatch", "case": "tool result after the answer", "base": 6000, "length": 6264, "evaluated": 201, "cached_s": 0.978, "fresh_s": 11.206, "first_difference": 16, "gap": [0.2741, 0.1279], "rss_mib": 22015}
+{"conf": "ubatch", "case": "undo three of six turns", "base": 6000, "length": 7200, "evaluated": 304, "cached_s": 1.269, "fresh_s": 12.829, "first_difference": 4, "gap": [0.0768, 0.0492], "rss_mib": 22264}
+{"conf": "ubatch", "case": "edit in the middle", "base": 6000, "length": 6000, "evaluated": 6000, "cached_s": 10.845, "fresh_s": 10.931, "first_difference": null, "gap": null, "rss_mib": 22571}
+{"conf": "ubatch", "case": "return after three other conversations", "base": 6000, "length": 6300, "evaluated": 237, "cached_s": 1.109, "fresh_s": 11.333, "first_difference": 33, "gap": [0.9961, 0.2523], "rss_mib": 24284}
+{"conf": "ubatch", "case": "append 300", "base": 16000, "length": 16300, "evaluated": 304, "cached_s": 1.34, "fresh_s": 28.218, "first_difference": null, "gap": null, "rss_mib": 24755}
+{"conf": "ubatch", "case": "undo last turn, other turn", "base": 16000, "length": 16300, "evaluated": 304, "cached_s": 1.306, "fresh_s": 28.099, "first_difference": 6, "gap": [0.3912, 0.2636], "rss_mib": 24775}
+{"conf": "ubatch", "case": "retry the same prompt", "base": 16000, "length": 16000, "evaluated": 4, "cached_s": 0.115, "fresh_s": 27.827, "first_difference": null, "gap": null, "rss_mib": 24778}
+{"conf": "ubatch", "case": "tool result after the answer", "base": 16000, "length": 16264, "evaluated": 201, "cached_s": 0.99, "fresh_s": 28.445, "first_difference": 14, "gap": [0.3345, 1.4898], "rss_mib": 24786}
+{"conf": "ubatch", "case": "undo three of six turns", "base": 16000, "length": 17200, "evaluated": 304, "cached_s": 1.357, "fresh_s": 30.28, "first_difference": 6, "gap": [0.0813, 0.0066], "rss_mib": 24874}
+{"conf": "ubatch", "case": "edit in the middle", "base": 16000, "length": 16000, "evaluated": 16000, "cached_s": 28.346, "fresh_s": 28.672, "first_difference": null, "gap": null, "rss_mib": 25339}
+{"conf": "ubatch", "case": "return after three other conversations", "base": 16000, "length": 16300, "evaluated": 304, "cached_s": 1.32, "fresh_s": 29.078, "first_difference": null, "gap": null, "rss_mib": 25340}
+{"conf": "ubatch", "case": "thirty turns, then one more", "base": 6000, "length": 14420, "evaluated": 201, "cached_s": 0.954, "fresh_s": 25.422, "first_difference": 14, "gap": [1.1767, 0.9308], "rss_mib": 25834}

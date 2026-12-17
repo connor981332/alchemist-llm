@@ -1,0 +1,88 @@
+configuration          steps correct false-done  wall s  correct/h  median s  p90 s  first edit  prompt tok  prompt s  gen tok  gen s  tool s  requests
+deployed+explore          21      16          1    1369       42.1      49.2   99.3        34.1      127310       708    29063    622      36       252
+deployed+guided           21      19          2    1130       60.5      47.5  101.9        40.4      124784       650    19303    419      57       203
+deployed+index            21      16          4     953       60.5      32.2   82.7        29.1      124037       519    17475    379      41        97
+ubatch+explore            21      16          2    1000       57.6      42.8   96.8        26.9      134349       475    21705    468      52       245
+ubatch+guided             21      17          3     914       67.0      39.2   85.1        25.8      147632       502    16324    354      54       218
+ubatch+index              21      16          2    1558       37.0      32.3   91.4        26.7      153015       430    51146   1040      74       159
+
+PRIMARY combined                           n  21  correct 16 -> 16  wall   1369 ->   1558 s  correct per hour  0.88x  both solved 12, time ratio sum  1.46x, geometric mean  1.41x
+inference, explore agent                   n  21  correct 16 -> 16  wall   1369 ->   1000 s  correct per hour  1.37x  both solved 14, time ratio sum  1.25x, geometric mean  1.36x
+inference, guided agent                    n  21  correct 19 -> 17  wall   1130 ->    914 s  correct per hour  1.11x  both solved 17, time ratio sum  1.23x, geometric mean  1.29x
+inference, index agent                     n  21  correct 16 -> 16  wall    953 ->   1558 s  correct per hour  0.61x  both solved 13, time ratio sum  1.12x, geometric mean  1.15x
+protocol, deployed                         n  21  correct 16 -> 19  wall   1369 ->   1130 s  correct per hour  1.44x  both solved 16, time ratio sum  0.99x, geometric mean  1.05x
+protocol, ubatch                           n  21  correct 16 -> 17  wall   1000 ->    914 s  correct per hour  1.16x  both solved 14, time ratio sum  0.92x, geometric mean  0.91x
+representation, deployed                   n  21  correct 19 -> 16  wall   1130 ->    953 s  correct per hour  1.00x  both solved 15, time ratio sum  1.34x, geometric mean  1.21x
+representation, ubatch                     n  21  correct 17 -> 16  wall    914 ->   1558 s  correct per hour  0.55x  both solved 14, time ratio sum  1.20x, geometric mean  1.04x
+combined without the index                 n  21  correct 16 -> 17  wall   1369 ->    914 s  correct per hour  1.59x  both solved 15, time ratio sum  1.21x, geometric mean  1.36x
+
+by category: deployed+explore -> ubatch+index, then -> ubatch+guided
+build failure, API migration, multi-file   n   1  correct  1 ->  1  wall     37 ->     17 s  correct per hour  2.10x  both solved  1, time ratio sum  2.10x, geometric mean  2.10x
+                                           n   1  correct  1 ->  1  wall     37 ->     18 s  correct per hour  1.99x  both solved  1, time ratio sum  1.99x, geometric mean  1.99x
+consecutive changes, dynamic imports       n   3  correct  3 ->  2  wall     66 ->    707 s  correct per hour  0.06x  both solved  2, time ratio sum  0.83x, geometric mean  0.81x
+                                           n   3  correct  3 ->  3  wall     66 ->     43 s  correct per hour  1.52x  both solved  3, time ratio sum  1.52x, geometric mean  1.59x
+debugging                                  n   1  correct  0 ->  1  wall     90 ->     59 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+                                           n   1  correct  0 ->  0  wall     90 ->     72 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+debugging, cold repository                 n   2  correct  2 ->  1  wall     93 ->    170 s  correct per hour  0.27x  both solved  1, time ratio sum  1.67x, geometric mean  1.67x
+                                           n   2  correct  2 ->  2  wall     93 ->     64 s  correct per hour  1.46x  both solved  2, time ratio sum  1.46x, geometric mean  1.44x
+debugging, compiled                        n   4  correct  3 ->  3  wall    276 ->    249 s  correct per hour  1.11x  both solved  2, time ratio sum  1.27x, geometric mean  1.35x
+                                           n   4  correct  3 ->  3  wall    276 ->    192 s  correct per hour  1.43x  both solved  2, time ratio sum  1.54x, geometric mean  2.01x
+feature, cold repository                   n   1  correct  1 ->  1  wall     99 ->     56 s  correct per hour  1.78x  both solved  1, time ratio sum  1.78x, geometric mean  1.78x
+                                           n   1  correct  1 ->  1  wall     99 ->     85 s  correct per hour  1.17x  both solved  1, time ratio sum  1.17x, geometric mean  1.17x
+generated source, configuration            n   1  correct  1 ->  1  wall     52 ->     26 s  correct per hour  2.01x  both solved  1, time ratio sum  2.01x, geometric mean  2.01x
+                                           n   1  correct  1 ->  1  wall     52 ->     52 s  correct per hour  0.99x  both solved  1, time ratio sum  0.99x, geometric mean  0.99x
+lang c                                     n   3  correct  2 ->  3  wall    195 ->    151 s  correct per hour  1.94x  both solved  2, time ratio sum  1.26x, geometric mean  1.41x
+                                           n   3  correct  2 ->  3  wall    195 ->    120 s  correct per hour  2.45x  both solved  2, time ratio sum  1.79x, geometric mean  2.11x
+lang c++                                   n   4  correct  4 ->  2  wall    207 ->    161 s  correct per hour  0.64x  both solved  2, time ratio sum  1.94x, geometric mean  1.98x
+                                           n   4  correct  4 ->  3  wall    207 ->    173 s  correct per hour  0.90x  both solved  3, time ratio sum  1.16x, geometric mean  1.32x
+lang javascript                            n   2  correct  0 ->  1  wall    348 ->     66 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+                                           n   2  correct  0 ->  0  wall    348 ->     88 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+lang python                                n   8  correct  8 ->  6  wall    340 ->    984 s  correct per hour  0.26x  both solved  6, time ratio sum  1.48x, geometric mean  1.31x
+                                           n   8  correct  8 ->  8  wall    340 ->    235 s  correct per hour  1.45x  both solved  8, time ratio sum  1.45x, geometric mean  1.56x
+lang rust                                  n   3  correct  2 ->  3  wall    187 ->    136 s  correct per hour  2.06x  both solved  2, time ratio sum  1.24x, geometric mean  1.25x
+                                           n   3  correct  2 ->  3  wall    187 ->    226 s  correct per hour  1.25x  both solved  2, time ratio sum  0.46x, geometric mean  0.54x
+lang typescript                            n   1  correct  0 ->  1  wall     90 ->     59 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+                                           n   1  correct  0 ->  0  wall     90 ->     72 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+multi-place edit                           n   1  correct  1 ->  1  wall     40 ->     32 s  correct per hour  1.25x  both solved  1, time ratio sum  1.25x, geometric mean  1.25x
+                                           n   1  correct  1 ->  1  wall     40 ->     20 s  correct per hour  2.00x  both solved  1, time ratio sum  2.00x, geometric mean  2.00x
+new implementation, long output            n   1  correct  0 ->  0  wall     49 ->     42 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+                                           n   1  correct  0 ->  0  wall     49 ->     40 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+new implementation, multi-file             n   1  correct  0 ->  1  wall    132 ->     91 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+                                           n   1  correct  0 ->  1  wall    132 ->    105 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+short edit                                 n   2  correct  1 ->  2  wall    340 ->     44 s  correct per hour 15.41x  both solved  1, time ratio sum  2.13x, geometric mean  2.13x
+                                           n   2  correct  1 ->  1  wall    340 ->     70 s  correct per hour  4.84x  both solved  1, time ratio sum  1.84x, geometric mean  1.84x
+short edit, cold repository                n   1  correct  1 ->  1  wall     18 ->     31 s  correct per hour  0.56x  both solved  1, time ratio sum  0.56x, geometric mean  0.56x
+                                           n   1  correct  1 ->  1  wall     18 ->     23 s  correct per hour  0.76x  both solved  1, time ratio sum  0.76x, geometric mean  0.76x
+short edit, compile-heavy                  n   1  correct  1 ->  0  wall     38 ->     20 s  correct per hour  0.00x  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+                                           n   1  correct  1 ->  1  wall     38 ->     30 s  correct per hour  1.28x  both solved  1, time ratio sum  1.28x, geometric mean  1.28x
+short edit, compiled                       n   1  correct  1 ->  1  wall     38 ->     14 s  correct per hour  2.79x  both solved  1, time ratio sum  2.79x, geometric mean  2.79x
+                                           n   1  correct  1 ->  1  wall     38 ->     97 s  correct per hour  0.39x  both solved  1, time ratio sum  0.39x, geometric mean  0.39x
+
+step                           dep+explore     dep+guided      dep+index    uba+explore     uba+guided      uba+index
+bytes-sign 0 r0                    ok 37.8        ok 63.3        ok 17.9        ok 31.3        ok 97.4        ok 13.5
+cli11-nan 0 r0                     ok 38.3        ok 33.2     WRONG 27.0        ok 54.9        ok 30.0     WRONG 20.3
+click-envvar 0 r0                  ok 40.3        ok 26.4     WRONG 27.6     WRONG 21.3        ok 20.2        ok 32.3
+commander-ipv6 0 r0             fail 299.0     WRONG 57.7        ok 31.5       ok 103.3     WRONG 47.9        ok 24.8
+expat-version 0 r0               fail 74.5        ok 75.7     fail 148.4        ok 75.8        ok 52.0        ok 55.1
+fmt-index 0 r0                     ok 63.6        ok 52.4        ok 40.5        ok 44.7        ok 70.7        ok 34.2
+itertools-dedup 0 r0            fail 132.0       ok 118.9        ok 87.0      fail 96.8       ok 105.1        ok 91.4
+marked-table 0 r0                fail 90.4       ok 101.9        ok 82.7     fail 115.8      fail 72.2        ok 58.8
+moreit-even 0 r0                   ok 41.3        ok 40.5        ok 25.6        ok 29.5        ok 22.5        ok 19.3
+nx-prefix 0 r0                     ok 99.3       ok 127.3        ok 77.0        ok 89.1        ok 85.1        ok 55.7
+nx-smallworld 0 r0                 ok 33.5        ok 32.5     WRONG 25.8        ok 25.9        ok 24.9        ok 20.1
+petgraph-dsatur 0 r0               ok 17.6        ok 30.1        ok 20.3        ok 12.9        ok 23.2        ok 31.3
+sqlfluff-case 0 r0                 ok 60.0        ok 47.5        ok 28.8        ok 56.5        ok 39.2     fail 150.4
+syn-generated 0 r0                 ok 51.5        ok 56.9        ok 36.0        ok 35.5        ok 52.2        ok 25.6
+syn-migration 0 r0                 ok 36.6        ok 32.9        ok 18.6        ok 19.3        ok 18.4        ok 17.4
+syn-plugins 0 r0                   ok 21.7        ok 23.4        ok 24.1        ok 11.9        ok 12.2        ok 23.2
+syn-plugins 1 r0                   ok 12.1         ok 5.5        ok 32.2         ok 5.4         ok 7.2        ok 17.4
+syn-plugins 2 r0                   ok 31.9        ok 21.9        ok 46.0        ok 21.0        ok 24.0     fail 666.0
+syn-schedule 0 r0               WRONG 49.2     WRONG 43.4     WRONG 48.8     WRONG 42.8     WRONG 39.7     WRONG 41.7
+yamlcpp-int8 0 r0                  ok 68.5        ok 65.5        ok 61.0        ok 53.2     WRONG 54.4      fail 89.0
+yyjson-replace 0 r0                ok 69.3        ok 72.6        ok 45.7      fail 52.5        ok 15.4        ok 70.5
+('deployed', 'explore') {'mhz': 2400, 'throttled': 0.084, 'cpu': 0.046, 'gpu': 0.547, 'rss_mib': 31792.571, 'vram_mib': 13719.619} max {'rss_mib': 34354, 'vram_mib': 13745, 'throttled': 0.164}
+('deployed', 'guided') {'mhz': 2400, 'throttled': 0.089, 'cpu': 0.046, 'gpu': 0.541, 'rss_mib': 31577.095, 'vram_mib': 13720.476} max {'rss_mib': 33753, 'vram_mib': 13745, 'throttled': 0.204}
+('deployed', 'index') {'mhz': 2400, 'throttled': 0.13, 'cpu': 0.044, 'gpu': 0.562, 'rss_mib': 31663.048, 'vram_mib': 13722.333} max {'rss_mib': 33712, 'vram_mib': 13745, 'throttled': 0.3}
+('ubatch', 'explore') {'mhz': 2400, 'throttled': 0.099, 'cpu': 0.076, 'gpu': 0.476, 'rss_mib': 29731.381, 'vram_mib': 13962.143} max {'rss_mib': 31547, 'vram_mib': 14593, 'throttled': 0.252}
+('ubatch', 'guided') {'mhz': 2400, 'throttled': 0.121, 'cpu': 0.074, 'gpu': 0.476, 'rss_mib': 29833.429, 'vram_mib': 13968.048} max {'rss_mib': 32085, 'vram_mib': 14593, 'throttled': 0.371}
+('ubatch', 'index') {'mhz': 2395.238, 'throttled': 0.181, 'cpu': 0.059, 'gpu': 0.537, 'rss_mib': 29801.095, 'vram_mib': 14048.905} max {'rss_mib': 31780, 'vram_mib': 14593, 'throttled': 0.565}

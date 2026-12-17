@@ -32,3 +32,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 25 | [Coding turns, selective copying and validated replacements](25-coding-turns.md) | cached 32K edit 4.47 to 3.33 s. Prioritize prompt reuse and smaller edits |
 | 26 | [Completed coding tasks, prompt checkpoints and CPU expert execution](26-agent.md) | 2.95× on four short edits, 1.65× with guided protocol fixed. Cold 60K still 203 s |
 | 27 | [Generalization, imports and expert crossover](27-general.md) | 1.32× against a strong short patch baseline, 1.48× indexing versus exploration. Restored continuations diverged |
+| 28 | [Real repositories: inference 1.24×, no representative 2×](28-realistic.md) | replay of identical work 1.24×, best agent pairing 1.59×, primary 0.88×. Checkpoints exact; divergence is batch cuts. Decode is now the larger half |

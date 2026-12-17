@@ -137,6 +137,8 @@ Serial diverged after 223. Both fresh/fresh pairs matched. Moving the tail to 12
 also diverged after 203. With one or zero checkpoints the branch recomputed all 4095
 tokens and matched fresh. This does not distinguish batch rounding from corrupt state.
 Keep explicit persistent branching experimental until matched-boundary logit checks.
+**Update (finding 28):** restore is bitwise exact; the divergence comes from different batch cuts, reproduced on the CPU backend.
+The snapshot prompt used here is degenerate (205 distinct ids). On ordinary code two cuts agree on 0.99 of tokens.
 Long sessions, tool-specific checkpoint placement and semantic equivalence remain open.
 
 ## Investment order

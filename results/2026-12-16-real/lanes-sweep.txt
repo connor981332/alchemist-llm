@@ -1,0 +1,24 @@
+lanes=1 ub=1024 t=8 | pp 16384 tokens 48772.9 ms 335.92 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 48748 ms | host busy 23722 device busy 21160 both 0 neither 3866 | sum host 23722 sum device 21160 
+lanes=2 ub=1024 t=8 | pp 16384 tokens 37697.0 ms 434.62 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 37654 ms | host busy 26118 device busy 21113 both 10028 neither 452 | sum host 26118 sum device 25524 
+lanes=3 ub=1024 t=8 | pp 16384 tokens 35914.7 ms 456.19 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 35852 ms | host busy 26807 device busy 20911 both 12140 neither 274 | sum host 26807 sum device 28271 
+lanes=2 ub=2048 t=8 | pp 16384 tokens 34713.0 ms 471.98 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 34670 ms | host busy 19 device busy 22342 both 14 neither 12323 | sum host 19 sum device 22342 
+lanes=1 ub=2048 t=8 | pp 16384 tokens 35371.5 ms 463.20 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 35347 ms | host busy 18 device busy 22197 both 0 neither 13132 | sum host 18 sum device 22197 
+lanes=2 ub=1024 t=16 | pp 16384 tokens 46907.1 ms 349.29 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 46865 ms | host busy 35468 device busy 23550 both 12543 neither 390 | sum host 35468 sum device 28154 
+lanes=2 ub=1024 t=16 | pp 16384 tokens 46093.5 ms 355.45 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 46051 ms | host busy 35907 device busy 21971 both 12422 neither 595 | sum host 35907 sum device 25794 
+lanes=1 ub=2048 t=8 | pp 16384 tokens 35442.1 ms 462.27 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 35418 ms | host busy 19 device busy 22174 both 0 neither 13225 | sum host 19 sum device 22174 
+lanes=2 ub=2048 t=8 | pp 16384 tokens 34885.3 ms 469.65 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+n 16384 ubatches 8 splits 84 wall 34842 ms | host busy 19 device busy 22479 both 14 neither 12358 | sum host 19 sum device 22479 
+lanes=3 ub=1024 t=8 | pp 16384 tokens 36457.1 ms 449.41 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 36397 ms | host busy 27312 device busy 21253 both 12453 neither 285 | sum host 27312 sum device 26601 
+lanes=2 ub=1024 t=8 | pp 16384 tokens 38298.0 ms 427.80 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 38255 ms | host busy 26640 device busy 21118 both 9948 neither 446 | sum host 26640 sum device 25632 
+lanes=1 ub=1024 t=8 | pp 16384 tokens 48751.1 ms 336.07 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+n 16384 ubatches 16 splits 60 wall 48727 ms | host busy 23602 device busy 21289 both 0 neither 3836 | sum host 23602 sum device 21289 

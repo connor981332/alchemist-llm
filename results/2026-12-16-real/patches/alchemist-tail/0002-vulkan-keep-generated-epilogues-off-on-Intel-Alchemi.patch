@@ -1,0 +1,61 @@
+From 7fee56d3df9bfac5a75e593c6365a88f576407af Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 16 Dec 2026 18:23:56 -0700
+Subject: [PATCH 2/2] vulkan: keep generated epilogues off on Intel Alchemist
+ by default
+
+They take the nodes of the fork's Inkling 2 fusions: tg128 34.5 with them, 40.3
+without. GGML_VK_ALCHEMIST_CODEGEN turns them on.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp | 8 ++++++--
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp         | 4 ++--
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+index 5f4fb7c4b..2c53049f7 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -10,10 +10,14 @@
+ #include <set>
+ #include <sstream>
+ 
++bool ggml_vk_intel_alchemist(const vk_device & device);
++
+ bool ggml_vk_codegen_enabled(const vk_device & device) {
+-    GGML_UNUSED(device);
+     static const bool env = getenv("GGML_VK_DISABLE_CODEGEN") == nullptr;
+-    return env;
++    // Alchemist: the epilogues take the nodes of the hand-written Inkling 2 fusions (depth mix, short conv, NVFP4
++    // MUL_MAT_ID -> MUL): tg128 34.5 with them, 40.3 without (Qwen4 level). Opt in with GGML_VK_ALCHEMIST_CODEGEN.
++    static const bool alchemist = getenv("GGML_VK_ALCHEMIST_CODEGEN") != nullptr;
++    return env && (alchemist || device == nullptr || !ggml_vk_intel_alchemist(device));
+ }
+ 
+ std::vector<vk_epilogue> & vk_epilogue_cache::get(uint64_t uid, int n_nodes) {
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 0e44f3906..599b14956 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -2170,7 +2170,7 @@ static bool ggml_vk_fa_scalar_uses_mmq(const vk_device& device, ggml_type k_type
+ 
+ // Intel Arc Alchemist (DG2), including Arc Pro and Flex, by PCI device ID.
+ // Other Xe1 devices with coopmat (e.g. Arrow Lake-H) keep their own tuning.
+-static bool ggml_vk_intel_alchemist(const vk_device& device);
++bool ggml_vk_intel_alchemist(const vk_device& device);
+ 
+ // SIMD16 for small reduction shaders on Alchemist: ANV's SIMD32 is slower for them (rms_norm 2-3x, depth mix and topk_moe ~20%)
+ static bool ggml_vk_alchemist_sg16(const vk_device& device) {
+@@ -2178,7 +2178,7 @@ static bool ggml_vk_alchemist_sg16(const vk_device& device) {
+            16 <= device->subgroup_max_size;
+ }
+ 
+-static bool ggml_vk_intel_alchemist(const vk_device& device) {
++bool ggml_vk_intel_alchemist(const vk_device& device) {
+     const uint32_t id = device->properties.deviceID;
+     return device->vendor_id == VK_VENDOR_ID_INTEL && device->architecture == INTEL_XE1 && id >= 0x5690 && id <= 0x56C2;
+ }
+-- 
+2.56.1
+

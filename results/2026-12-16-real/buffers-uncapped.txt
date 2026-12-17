@@ -1,0 +1,16 @@
+ctx 16384 ub 1024 compute buffer size =  1167.66 MiB
+ctx 16384 ub 2048 compute buffer size =  2464.90 MiB
+ctx 16384 ub 4096 compute buffer size =  4749.56 MiB
+ctx 16384 ub 8192 compute buffer size =  1770.89 MiB
+ctx 32768 ub 1024 compute buffer size =  1175.90 MiB
+ctx 32768 ub 2048 compute buffer size =  2497.13 MiB
+ctx 32768 ub 4096 compute buffer size =  4783.80 MiB
+ctx 32768 ub 8192 compute buffer size =  1597.13 MiB
+ctx 65536 ub 1024 compute buffer size =  1236.52 MiB
+ctx 65536 ub 2048 compute buffer size =  2511.60 MiB
+ctx 65536 ub 4096 compute buffer size =  5023.27 MiB
+ctx 65536 ub 8192 compute buffer size =  1901.60 MiB
+ctx 131072 ub 1024 compute buffer size =  1333.49 MiB
+ctx 131072 ub 2048 compute buffer size =  2649.04 MiB
+ctx 131072 ub 4096 compute buffer size =  5408.30 MiB
+ctx 131072 ub 8192 compute buffer size =  3182.91 MiB

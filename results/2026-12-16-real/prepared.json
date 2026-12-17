@@ -1,0 +1,158 @@
+{
+ "moreit-even": {
+  "name": "moreit-even",
+  "ok": true,
+  "public_s": 0.1,
+  "files": 39,
+  "parent": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+  "date": "2026-10-26"
+ },
+ "nx-smallworld": {
+  "name": "nx-smallworld",
+  "ok": true,
+  "public_s": 0.72,
+  "files": 992,
+  "parent": "1855ff64ab5ecc8e362f40080b443855d2a95838",
+  "date": "2026-12-14"
+ },
+ "nx-prefix": {
+  "name": "nx-prefix",
+  "ok": true,
+  "public_s": 0.52,
+  "files": 990,
+  "parent": "ca5b71c1ae9cc146dc0f16b3e796769da6502f06",
+  "date": "2026-12-04"
+ },
+ "sqlfluff-case": {
+  "name": "sqlfluff-case",
+  "ok": true,
+  "public_s": 3.9,
+  "files": 6935,
+  "parent": "1a1298c0694eff1a66494408da401ab74dda0cdd",
+  "date": "2026-12-16"
+ },
+ "click-envvar": {
+  "name": "click-envvar",
+  "ok": true,
+  "public_s": 0.68,
+  "files": 184,
+  "parent": "bb695aaecdef95832d167fc1d508921745aa824e",
+  "date": "2026-10-06"
+ },
+ "yyjson-replace": {
+  "name": "yyjson-replace",
+  "ok": true,
+  "public_s": 0.01,
+  "files": 902,
+  "parent": "f7005b0306f85a2a38fcf57699c2a8f74c4df97d",
+  "date": "2026-11-19"
+ },
+ "expat-version": {
+  "name": "expat-version",
+  "ok": true,
+  "public_s": 8.22,
+  "files": 218,
+  "parent": "0ac39627c7942f760e27cad67c8a6f09864381fe",
+  "date": "2026-07-13"
+ },
+ "cli11-nan": {
+  "name": "cli11-nan",
+  "ok": true,
+  "public_s": 0.04,
+  "files": 320,
+  "parent": "8a434aa0f5a268741ec00974131abf44fbd1de7b",
+  "date": "2026-10-17"
+ },
+ "fmt-index": {
+  "name": "fmt-index",
+  "ok": true,
+  "public_s": 0.03,
+  "files": 148,
+  "parent": "a6f44ddfda8f2475f5fe0a12ee18e9ae7b7fbbbe",
+  "date": "2026-12-07"
+ },
+ "yamlcpp-int8": {
+  "name": "yamlcpp-int8",
+  "ok": true,
+  "public_s": 1.1,
+  "files": 404,
+  "parent": "8eb618e889c003457d73f7c54777603835677ff4",
+  "date": "2026-09-17"
+ },
+ "bytes-sign": {
+  "name": "bytes-sign",
+  "ok": true,
+  "public_s": 0.05,
+  "files": 47,
+  "parent": "d5c8ad3227afe459c09f1d0d85455abf00f0381a",
+  "date": "2026-09-03"
+ },
+ "petgraph-dsatur": {
+  "name": "petgraph-dsatur",
+  "ok": true,
+  "public_s": 0.03,
+  "files": 175,
+  "parent": "bcae5c71950e26440ebbc813a954e1f6ba1067f2",
+  "date": "2026-08-15"
+ },
+ "commander-ipv6": {
+  "name": "commander-ipv6",
+  "ok": true,
+  "public_s": 0.18,
+  "files": 219,
+  "parent": "b2be0c76ceb565c0833aaeba8baed1d546f61bae",
+  "date": "2026-10-05"
+ },
+ "marked-table": {
+  "name": "marked-table",
+  "ok": true,
+  "public_s": 7.33,
+  "files": 859,
+  "parent": "966cede1975a3df8fb2255894c5c7611b161cc9f",
+  "date": "2026-12-14"
+ },
+ "itertools-dedup": {
+  "name": "itertools-dedup",
+  "ok": true,
+  "public_s": 0.11,
+  "files": 90,
+  "parent": "5860bd99cb36e5ba63273a8bda4a3cdd7fb74a57",
+  "date": "2026-12-10"
+ },
+ "dev-moreit": {
+  "name": "dev-moreit",
+  "ok": true,
+  "public_s": 0.11,
+  "files": 39,
+  "parent": "08dca284ba5446a026afdc34067b658f9da989eb",
+  "date": "2026-10-31"
+ },
+ "dev-yaml": {
+  "name": "dev-yaml",
+  "ok": true,
+  "public_s": 1.1,
+  "files": 404,
+  "parent": "2e9c9d44e921de80830cf8e426784e1e6f30f776",
+  "date": "2026-09-08"
+ },
+ "syn-generated": {
+  "name": "syn-generated",
+  "ok": true,
+  "files": 8
+ },
+ "syn-plugins": {
+  "name": "syn-plugins",
+  "ok": true,
+  "files": 251
+ },
+ "syn-migration": {
+  "name": "syn-migration",
+  "ok": true,
+  "files": 11
+ },
+ "syn-schedule": {
+  "name": "syn-schedule",
+  "ok": true,
+  "files": 4
+ }
+}

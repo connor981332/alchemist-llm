@@ -1,0 +1,42 @@
+== pp 8192 tokens, ubatch 8192
+pp-8192.txt total 10.03 s
+     3008 ms  30.0%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,8192,2,1),  v(256,8192,2,1),  m(18432,8,1,1024)
+     1186 ms  11.8%    30 x MUL_MAT q8_0 m=12288 n=U k=2048
+      550 ms   5.5%    48 x MUL_MAT_ID q4_K m=512 n=8 k=2048 n_expert=256 batch=8192
+      486 ms   4.9%    40 x MUL_MAT q8_0 m=2048 n=U k=4096
+      434 ms   4.3%    30 x MUL_MAT_ID q5_K m=512 n=8 k=2048 n_expert=256 batch=8192
+      418 ms   4.2%    79 x MUL_MAT q8_0 m=260 n=U k=8192
+      389 ms   3.9%    23 x MUL_MAT_ID q6_K m=2048 n=8 k=512 n_expert=256 batch=8192
+      382 ms   3.8%    90 x GATED_DELTA_NET
+      300 ms   3.0%    79 x MUL_MAT_VEC q8_0 m=260 n=2 k=8192
+      270 ms   2.7%    79 x MUL_MAT q8_0 m=U n=U k=256
+      269 ms   2.7%    16 x MUL_MAT_ID q5_K m=2048 n=8 k=512 n_expert=256 batch=8192
+      252 ms   2.5%    10 x MUL_MAT q8_0 m=U n=U k=2048
+== pp 16384 tokens, ubatch 8192
+pp-16384.txt total 21.90 s
+     5590 ms  25.5%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,16384,2,1),  v(256,16384,2,1),  m(18432,8,1,1024)
+     3006 ms  13.7%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,8192,2,1),  v(256,8192,2,1),  m(18432,8,1,1024)
+     2319 ms  10.6%    60 x MUL_MAT q8_0 m=12288 n=U k=2048
+     1062 ms   4.8%    96 x MUL_MAT_ID q4_K m=512 n=8 k=2048 n_expert=256 batch=8192
+      956 ms   4.4%    80 x MUL_MAT q8_0 m=2048 n=U k=4096
+      872 ms   4.0%    60 x MUL_MAT_ID q5_K m=512 n=8 k=2048 n_expert=256 batch=8192
+      805 ms   3.7%   158 x MUL_MAT q8_0 m=260 n=U k=8192
+      777 ms   3.5%    46 x MUL_MAT_ID q6_K m=2048 n=8 k=512 n_expert=256 batch=8192
+      705 ms   3.2%   120 x GATED_DELTA_NET
+      528 ms   2.4%   158 x MUL_MAT q8_0 m=U n=U k=256
+      527 ms   2.4%    32 x MUL_MAT_ID q5_K m=2048 n=8 k=512 n_expert=256 batch=8192
+      504 ms   2.3%    20 x MUL_MAT q8_0 m=U n=U k=2048
+== pp 32768 tokens, ubatch 8192
+pp-32768.txt total 48.64 s
+     6883 ms  14.2%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,32768,2,1),  v(256,32768,2,1),  m(18432,8,1,1024)
+     6495 ms  13.4%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,24576,2,1),  v(256,24576,2,1),  m(18432,8,1,1024)
+     5594 ms  11.5%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,16384,2,1),  v(256,16384,2,1),  m(18432,8,1,1024)
+     4660 ms   9.6%   120 x MUL_MAT q8_0 m=12288 n=U k=2048
+     3007 ms   6.2%    10 x FLASH_ATTN_EXT dst(256,16,8,1024),  q(256,8,16,1024),  k(256,8192,2,1),  v(256,8192,2,1),  m(18432,8,1,1024)
+     2122 ms   4.4%   192 x MUL_MAT_ID q4_K m=512 n=8 k=2048 n_expert=256 batch=8192
+     1918 ms   3.9%   160 x MUL_MAT q8_0 m=2048 n=U k=4096
+     1750 ms   3.6%   120 x MUL_MAT_ID q5_K m=512 n=8 k=2048 n_expert=256 batch=8192
+     1586 ms   3.3%   316 x MUL_MAT q8_0 m=260 n=U k=8192
+     1559 ms   3.2%    92 x MUL_MAT_ID q6_K m=2048 n=8 k=512 n_expert=256 batch=8192
+     1432 ms   2.9%   180 x GATED_DELTA_NET
+     1060 ms   2.2%   316 x MUL_MAT q8_0 m=U n=U k=256

@@ -1,0 +1,672 @@
+From 0041100780697a413bb6a0a07caf6bde41960d10 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 16 Dec 2026 18:23:57 -0700
+Subject: [PATCH 1/3] research: two-lane prefill and diagnostics
+
+---
+ examples/CMakeLists.txt      |   1 +
+ examples/ms28/CMakeLists.txt |   3 +
+ examples/ms28/diag.cpp       | 198 +++++++++++++++++++++++
+ ggml/include/ggml-backend.h  |   4 +
+ ggml/src/ggml-backend.cpp    |  23 +++
+ src/llama-context.cpp        | 305 ++++++++++++++++++++++++++++++++++-
+ src/llama-context.h          |   9 ++
+ 7 files changed, 542 insertions(+), 1 deletion(-)
+ create mode 100644 examples/ms28/CMakeLists.txt
+ create mode 100644 examples/ms28/diag.cpp
+
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index 39f802d25..62b5de40a 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -28,6 +28,7 @@ else()
+     add_subdirectory(passkey)
+     add_subdirectory(retrieval)
+     add_subdirectory(simple)
++    add_subdirectory(ms28)
+     add_subdirectory(simple-chat)
+     add_subdirectory(speculative)
+     add_subdirectory(speculative-simple)
+diff --git a/examples/ms28/CMakeLists.txt b/examples/ms28/CMakeLists.txt
+new file mode 100644
+index 000000000..d9af5c5d9
+--- /dev/null
++++ b/examples/ms28/CMakeLists.txt
+@@ -0,0 +1,3 @@
++add_executable(ms28-diag diag.cpp)
++target_link_libraries(ms28-diag PRIVATE llama-common llama ${CMAKE_THREAD_LIBS_INIT})
++target_compile_features(ms28-diag PRIVATE cxx_std_17)
+diff --git a/examples/ms28/diag.cpp b/examples/ms28/diag.cpp
+new file mode 100644
+index 000000000..6cb8f3270
+--- /dev/null
++++ b/examples/ms28/diag.cpp
+@@ -0,0 +1,198 @@
++// Checkpoint and batch-boundary diagnostics. Options through the environment:
++//   DIAG_TOKENS  JSON array of token ids            DIAG_N     prompt length
++//   DIAG_GEN     greedy tokens after the prompt     DIAG_MODE  state | pp
++//   DIAG_DUMP    append last logits and state of every run to this file (pp)
++#include "arg.h"
++#include "common.h"
++#include "llama.h"
++#include <cmath>
++#include <cstdio>
++#include <cstring>
++#include <fstream>
++#include <string>
++#include <vector>
++
++static int env(const char * n, int d) { const char * v = getenv(n); return v ? atoi(v) : d; }
++
++struct result {
++    std::vector<std::vector<float>> logits; // after the prompt, then after every generated token
++    std::vector<llama_token> ids;
++    std::vector<uint8_t> partial, full;     // state after the prompt
++    double ms = 0;
++};
++
++static llama_context * ctx;
++static int n_vocab;
++static std::vector<llama_token> toks;
++
++static void dec(const llama_token * t, int n, int pos, bool last) {
++    llama_batch b = llama_batch_init(n, 0, 1);
++    for (int i = 0; i < n; ++i) {
++        b.token[i] = t[i]; b.pos[i] = pos + i; b.n_seq_id[i] = 1; b.seq_id[i][0] = 0; b.logits[i] = last && i == n - 1;
++    }
++    b.n_tokens = n;
++    GGML_ASSERT(llama_decode(ctx, b) == 0);
++    llama_batch_free(b);
++}
++
++static std::vector<uint8_t> state(int flags) {
++    std::vector<uint8_t> d(llama_state_seq_get_size_ext(ctx, 0, flags));
++    GGML_ASSERT(llama_state_seq_get_data_ext(ctx, d.data(), d.size(), 0, flags) == d.size());
++    return d;
++}
++
++// decode [from, n) cut at the given positions, then generate
++static result run(int from, int n, const std::vector<int> & cuts, int gen, int save_at = -1, std::vector<uint8_t> * ckpt = nullptr, bool states = true) {
++    result r;
++    const int64_t t0 = ggml_time_us();
++    int p = from;
++    for (int c : cuts) {
++        if (c <= p) continue;
++        dec(&toks[p], c - p, p, c == n);
++        p = c;
++        if (p == save_at && ckpt) *ckpt = state(LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY);
++    }
++    if (p < n) dec(&toks[p], n - p, p, true);
++    llama_synchronize(ctx);
++    r.ms = (ggml_time_us() - t0)/1000.0;
++    if (states) { r.partial = state(LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY); r.full = state(0); }
++    for (int g = 0; ; ++g) {
++        const float * l = llama_get_logits_ith(ctx, -1);
++        r.logits.emplace_back(l, l + n_vocab);
++        llama_token best = 0;
++        for (int i = 1; i < n_vocab; ++i) if (l[i] > l[best]) best = i;
++        r.ids.push_back(best);
++        if (g == gen) break;
++        dec(&best, 1, n + g, true);
++    }
++    return r;
++}
++
++static std::vector<int> grid(int from, int n, int step) {
++    std::vector<int> c;
++    for (int p = from + step; p < n; p += step) c.push_back(p);
++    c.push_back(n);
++    return c;
++}
++
++static void compare(const char * name, const result & a, const result & b) {
++    auto diff = [](const std::vector<uint8_t> & x, const std::vector<uint8_t> & y, double & rms, double & mx) {
++        size_t n = 0; rms = mx = 0;
++        if (x.size() != y.size()) return (size_t) -1;
++        double s2 = 0, d2 = 0;
++        for (size_t i = 0; i + 4 <= x.size(); i += 4) {
++            if (memcmp(&x[i], &y[i], 4)) n++;
++            float u, v; memcpy(&u, &x[i], 4); memcpy(&v, &y[i], 4);
++            if (std::isfinite(u) && std::isfinite(v) && fabsf(u) < 1e6f && fabsf(v) < 1e6f) { s2 += (double) u*u; d2 += ((double) u - v)*((double) u - v); mx = std::max(mx, fabs((double) u - v)); }
++        }
++        rms = s2 > 0 ? sqrt(d2/s2) : 0;
++        return n;
++    };
++    double rp, mp, rf, mf;
++    const size_t np = diff(a.partial, b.partial, rp, mp), nf = diff(a.full, b.full, rf, mf);
++    size_t first = 0;
++    while (first < a.ids.size() && first < b.ids.size() && a.ids[first] == b.ids[first]) first++;
++    size_t exact = 0;
++    while (exact < a.logits.size() && exact < b.logits.size() && !memcmp(a.logits[exact].data(), b.logits[exact].data(), n_vocab*4)) exact++;
++    auto kl = [](const std::vector<float> & x, const std::vector<float> & y, double & mx, double & rel) {
++        double mxx = -1e9, mxy = -1e9, zx = 0, zy = 0, k = 0, s2 = 0, d2 = 0; mx = 0;
++        for (size_t i = 0; i < x.size(); ++i) { mxx = std::max(mxx, (double) x[i]); mxy = std::max(mxy, (double) y[i]); }
++        for (size_t i = 0; i < x.size(); ++i) { zx += exp(x[i] - mxx); zy += exp(y[i] - mxy); }
++        for (size_t i = 0; i < x.size(); ++i) {
++            const double lp = x[i] - mxx - log(zx), lq = y[i] - mxy - log(zy);
++            k += exp(lp)*(lp - lq); mx = std::max(mx, fabs((double) x[i] - y[i])); s2 += (double) x[i]*x[i]; d2 += ((double) x[i] - y[i])*((double) x[i] - y[i]);
++        }
++        rel = sqrt(d2/s2);
++        return k;
++    };
++    double mx, rel; const double k = kl(a.logits[0], b.logits[0], mx, rel);
++    printf("%-44s partial words %zu/%zu rel %.2e | full words %zu/%zu | prompt logits max %.4f rel %.2e KL %.2e | bitwise logits %zu/%zu | ids %zu/%zu",
++        name, np, a.partial.size()/4, rp, nf, a.full.size()/4, mx, rel, k, exact, a.logits.size(), first, a.ids.size());
++    if (first < a.ids.size()) {
++        const auto & la = a.logits[first]; const auto & lb = b.logits[first];
++        double m2, r2; const double k2 = kl(la, lb, m2, r2);
++        printf(" | at split: %d vs %d, margin a %.4f b %.4f, max %.4f KL %.2e", a.ids[first], b.ids[first],
++            la[a.ids[first]] - la[b.ids[first]], lb[b.ids[first]] - lb[a.ids[first]], m2, k2);
++    }
++    printf(" | ms %.0f %.0f\n", a.ms, b.ms);
++    fflush(stdout);
++}
++
++int main(int argc, char ** argv) {
++    common_params params;
++    if (!common_params_parse(argc, argv, params, LLAMA_EXAMPLE_COMMON)) return 1;
++    common_init();
++    llama_backend_init();
++    auto init = common_init_from_params(params);
++    ctx = init->context();
++    auto * mem = llama_get_memory(ctx);
++    n_vocab = llama_vocab_n_tokens(llama_model_get_vocab(init->model()));
++    {
++        std::ifstream f(getenv("DIAG_TOKENS"));
++        std::string s((std::istreambuf_iterator<char>(f)), {});
++        for (char * p = s.data(); *p; ) { if (isdigit(*p)) toks.push_back(strtol(p, &p, 10)); else p++; }
++    }
++    const int N = env("DIAG_N", 4095), G = env("DIAG_GEN", 64);
++    while ((int) toks.size() < N + 8192) toks.insert(toks.end(), toks.begin() + 100, toks.begin() + 100 + std::min<size_t>(toks.size() - 100, 8192));
++    const std::string mode = getenv("DIAG_MODE") ? getenv("DIAG_MODE") : "state";
++    auto fresh = [&](std::vector<int> cuts, int save = -1, std::vector<uint8_t> * ck = nullptr) {
++        llama_memory_clear(mem, true);
++        return run(0, N, cuts, G, save, ck);
++    };
++    if (mode == "pp") {
++        const int reps = env("DIAG_REPS", 2);
++        for (int i = 0; i < reps; ++i) {
++            llama_memory_clear(mem, true);
++            auto r = run(0, N, grid(0, N, llama_n_batch(ctx)), G, -1, nullptr, i == 0);
++            uint64_t h = 1469598103934665603ull, hs = h;
++            for (auto & l : r.logits) for (size_t k = 0; k < l.size()*4; ++k) h = (h ^ ((uint8_t *) l.data())[k])*1099511628211ull;
++            for (uint8_t c : r.full) hs = (hs ^ c)*1099511628211ull;
++            printf("pp %d tokens %.1f ms %.2f tok/s logits %016llx state %016llx ids", N, r.ms, N*1000.0/r.ms, (unsigned long long) h, (unsigned long long) hs);
++            for (int k = 0; k < std::min<int>(8, r.ids.size()); ++k) printf(" %d", r.ids[k]);
++            printf("\n"); fflush(stdout);
++        }
++        return 0;
++    }
++    const int U = llama_n_ubatch(ctx), P = N - 4 - U;
++    auto server = [&](int n) { // the server's cuts: every n_batch, before the last 4 + n_ubatch and the last 4 tokens
++        std::vector<int> c;
++        for (int p = llama_n_batch(ctx); p < n - 4 - U; p += llama_n_batch(ctx)) c.push_back(p);
++        c.push_back(n - 4 - U); c.push_back(n - 4); c.push_back(n);
++        return c;
++    };
++    std::vector<uint8_t> ck, ck1;
++    printf("N %d, checkpoint %d, n_batch %d, n_ubatch %d\n", N, P, llama_n_batch(ctx), U);
++    auto A  = fresh(server(N), P, &ck);
++    auto restore = [&](int p, std::vector<uint8_t> & c, std::vector<int> cuts) {
++        GGML_ASSERT(llama_state_seq_set_data_ext(ctx, c.data(), c.size(), 0, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY) == c.size());
++        GGML_ASSERT(llama_memory_seq_rm(mem, 0, p, -1));
++        return run(p, N, cuts, G);
++    };
++    auto R1 = restore(P, ck, server(N));
++    auto R2 = restore(P, ck, server(N));
++    auto A2 = fresh(server(N));
++    compare("fresh / fresh, same cuts", A, A2);
++    compare("restored / restored, same cuts", R1, R2);
++    compare("fresh / restored, same cuts", A, R1);
++    // the checkpoint of a prompt one token longer: the case of finding 27
++    { auto c = server(N); for (int & x : c) if (x == P) x = P + 1; fresh(c, P + 1, &ck1);
++      auto R3 = restore(P + 1, ck1, {N - 4, N});
++      auto F3 = fresh(c);
++      compare("fresh server cuts / restored at P+1", A, R3);
++      compare("fresh cut at P+1 / restored at P+1", F3, R3);
++      compare("fresh cut at P / fresh cut at P+1", A, F3); }
++    { auto c = server(N); c.erase(std::find(c.begin(), c.end(), N - 4)); compare("fresh / fresh without the last-4 cut", A, fresh(c)); }
++    compare("fresh / fresh in batches of 512", A, fresh(grid(0, N, 512)));
++    compare("fresh / fresh in batches of 1000", A, fresh(grid(0, N, 1000)));
++    { // several checkpoints and restores after unrelated continuations
++        auto R4 = restore(P, ck, server(N));
++        for (int i = 0; i < 4; ++i) {
++            GGML_ASSERT(llama_state_seq_set_data_ext(ctx, ck.data(), ck.size(), 0, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY) == ck.size());
++            GGML_ASSERT(llama_memory_seq_rm(mem, 0, P, -1));
++            dec(&toks[N + 700*i], 700, P, true);
++        }
++        auto R5 = restore(P, ck, server(N));
++        compare("restored / restored after 4 other branches", R4, R5);
++    }
++    return 0;
++}
+diff --git a/ggml/include/ggml-backend.h b/ggml/include/ggml-backend.h
+index 359314f12..2eafcd579 100644
+--- a/ggml/include/ggml-backend.h
++++ b/ggml/include/ggml-backend.h
+@@ -398,6 +398,10 @@ extern "C" {
+     GGML_API void                 ggml_backend_sched_reset(ggml_backend_sched_t sched);
+ 
+     // Set a callback to be called for each resulting node during graph compute
++    // Research: called around every split, stage 0 before its inputs are copied, 1 before it computes, 2 after it completed.
++    // With a callback every split is synchronized before stage 2.
++    typedef void (*ggml_backend_sched_split_callback)(int split_id, int n_splits, ggml_backend_t backend, int stage, void * user_data);
++    GGML_API void                 ggml_backend_sched_set_split_callback(ggml_backend_sched_t sched, ggml_backend_sched_split_callback callback, void * user_data);
+     GGML_API void                 ggml_backend_sched_set_eval_callback(ggml_backend_sched_t sched, ggml_backend_sched_eval_callback callback, void * user_data);
+ 
+     // Set a callback to be called when the inputs weights of a split are being copied
+diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
+index 019f4141c..714eecf34 100644
+--- a/ggml/src/ggml-backend.cpp
++++ b/ggml/src/ggml-backend.cpp
+@@ -1253,6 +1253,9 @@ struct ggml_backend_sched {
+     ggml_backend_sched_copy_callback callback_copy;
+     void * callback_copy_user_data;
+ 
++    ggml_backend_sched_split_callback callback_split;
++    void * callback_split_user_data;
++
+     ggml_backend_sched_realloc_callback callback_realloc;
+     void * callback_realloc_user_data;
+ 
+@@ -2384,6 +2387,10 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         int split_backend_id = split->backend_id;
+         ggml_backend_t split_backend = sched->backends[split_backend_id];
+ 
++        if (sched->callback_split) {
++            sched->callback_split(split_id, sched->n_splits, split_backend, 0, sched->callback_split_user_data);
++        }
++
+         // ensure the previous split's async work has completed before we start
+         // this split, the allocator may have reused buffer regions across splits
+         if (split->n_inputs == 0 && prev_backend_id >= 0 && prev_backend_id != split_backend_id) {
+@@ -2417,6 +2424,11 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+             }
+         }
+ 
++        if (sched->callback_split) {
++            // the host copies of a split that runs on the host are complete here, the device reads them asynchronously
++            sched->callback_split(split_id, sched->n_splits, split_backend, 1, sched->callback_split_user_data);
++        }
++
+         if (!sched->callback_eval) {
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
+             if (ec != GGML_STATUS_SUCCESS) {
+@@ -2461,6 +2473,11 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+             ggml_backend_event_record(sched->events[split_backend_id][sched->cur_copy], split_backend);
+         }
+ 
++        if (sched->callback_split) {
++            ggml_backend_synchronize(split_backend);
++            sched->callback_split(split_id, sched->n_splits, split_backend, 2, sched->callback_split_user_data);
++        }
++
+         prev_backend_id = split_backend_id;
+     }
+ 
+@@ -2750,6 +2767,12 @@ void ggml_backend_sched_synchronize(ggml_backend_sched_t sched) {
+     }
+ }
+ 
++void ggml_backend_sched_set_split_callback(ggml_backend_sched_t sched, ggml_backend_sched_split_callback callback, void * user_data) {
++    GGML_ASSERT(sched);
++    sched->callback_split = callback;
++    sched->callback_split_user_data = user_data;
++}
++
+ void ggml_backend_sched_set_eval_callback(ggml_backend_sched_t sched, ggml_backend_sched_eval_callback callback, void * user_data) {
+     GGML_ASSERT(sched);
+     sched->callback_eval = callback;
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index f074ae53a..c7b7d0910 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -18,6 +18,9 @@
+ #include <cinttypes>
+ #include <cmath>
+ #include <cstring>
++#include <thread>
++#include <mutex>
++#include <condition_variable>
+ #include <limits>
+ #include <stdexcept>
+ #include <string>
+@@ -2384,6 +2387,297 @@ static bool needs_raw_logits(const llama_ubatch & ubatch, const std::map<llama_s
+     return false; // all sequences use backend sampling
+ }
+ 
++struct llama_context::lane {
++    // swapped with the members of the context while the graph of this lane is built
++    std::vector<ggml_backend_ptr>       backends;
++    std::vector<ggml_backend_t>         backend_ptrs;
++    ggml_backend_t                      backend_cpu = nullptr;
++    std::vector<std::pair<ggml_backend_t, ggml_backend_set_n_threads_t>> set_n_threads_fns;
++    ggml_backend_sched_ptr              sched;
++    std::array<llm_graph_result_ptr, 2> gf_res_prev;
++    llm_graph_result *                  gf_res_prev_active = nullptr;
++
++    std::thread th;
++    ggml_status status = GGML_STATUS_SUCCESS;
++};
++
++namespace {
++struct lane_sync {
++    std::mutex              m;
++    std::condition_variable cv;
++    std::vector<int>        done;     // per ubatch: completed splits
++    std::vector<int>        n_splits; // per ubatch, 0 = not started
++    std::mutex              cpu;      // one host split at a time, the lanes share the threads
++};
++
++struct lane_job {
++    lane_sync * sync = nullptr;
++    int         u    = 0;             // ubatch
++    int64_t     t[3] = {0, 0, 0};
++    int64_t     t_wait = 0;
++    FILE *      trace = nullptr;
++};
++
++bool lane_is_cpu(ggml_backend_t backend) {
++    return ggml_backend_dev_type(ggml_backend_get_device(backend)) == GGML_BACKEND_DEVICE_TYPE_CPU;
++}
++
++FILE * lane_trace_file() {
++    static FILE * f = getenv("LLAMA_LANES_TRACE") ? fopen(getenv("LLAMA_LANES_TRACE"), "a") : nullptr;
++    return f;
++}
++
++void lane_split_cb(int split_id, int n_splits, ggml_backend_t backend, int stage, void * user_data) {
++    auto & job = *static_cast<lane_job *>(user_data);
++    auto * s   = job.sync;
++    const bool cpu = lane_is_cpu(backend);
++    auto mark = [&](int n) {
++        std::lock_guard<std::mutex> lock(s->m);
++        if (s->done[job.u] < n) {
++            s->done[job.u] = n;
++            s->cv.notify_all();
++        }
++    };
++    if (stage == 0) {
++        job.t[0] = ggml_time_us();
++        if (s) {
++            std::unique_lock<std::mutex> lock(s->m);
++            s->n_splits[job.u] = n_splits;
++            if (job.u > 0) {
++                s->cv.wait(lock, [&] {
++                    const int prev = s->n_splits[job.u - 1];
++                    return prev > 0 && s->done[job.u - 1] >= (prev == n_splits ? split_id + 1 : prev);
++                });
++            }
++        }
++        job.t_wait = ggml_time_us();
++    } else if (stage == 1) {
++        if (s) {
++            if (cpu) {
++                // the results of the device split before this one are on the host now: the next ubatch can take the device
++                mark(split_id);
++                s->cpu.lock();
++            }
++        }
++        job.t[1] = ggml_time_us();
++    } else {
++        job.t[2] = ggml_time_us();
++        if (s) {
++            if (cpu) {
++                s->cpu.unlock();
++                mark(split_id + 1);
++            } else if (split_id + 1 == n_splits) {
++                mark(split_id + 1);
++            }
++        }
++        if (job.trace) {
++            // ubatch, split, host?, start, inputs allowed, compute start, end
++            fprintf(job.trace, "%d %d %d %lld %lld %lld %lld\n", job.u, split_id, cpu, (long long) job.t[0],
++                    (long long) job.t_wait, (long long) job.t[1], (long long) job.t[2]);
++        }
++    }
++}
++}
++
++void llama_context::lane_swap(lane & l) {
++    std::swap(backends,           l.backends);
++    std::swap(backend_ptrs,       l.backend_ptrs);
++    std::swap(backend_cpu,        l.backend_cpu);
++    std::swap(set_n_threads_fns,  l.set_n_threads_fns);
++    std::swap(sched,              l.sched);
++    std::swap(gf_res_prev,        l.gf_res_prev);
++    std::swap(gf_res_prev_active, l.gf_res_prev_active);
++}
++
++bool llama_context::lanes_init() {
++    if (!lanes.empty()) {
++        return true;
++    }
++    const char * env = getenv("LLAMA_LANES");
++    const int n = env ? atoi(env) : 0;
++    // the lanes do not run the copy callback that uploads only the used experts, so the experts must stay on the host
++    if (n < 1 || moe_cache || sched_child || cparams.pipeline_parallel || cparams.cb_eval || !memory ||
++        cparams.ctx_type != LLAMA_CONTEXT_TYPE_DEFAULT) {
++        return false;
++    }
++    lanes.push_back(std::make_unique<lane>()); // lane 0: the members of the context
++    for (int i = 1; i < n; ++i) {
++        auto l = std::make_unique<lane>();
++        for (auto & b : backends) {
++            ggml_backend_t backend = ggml_backend_dev_init(ggml_backend_get_device(b.get()), nullptr);
++            GGML_ASSERT(backend);
++            l->backends.emplace_back(backend);
++            l->backend_ptrs.push_back(backend);
++            if (b.get() == backend_cpu) {
++                l->backend_cpu = backend;
++            }
++            for (const auto & fn : set_n_threads_fns) {
++                if (fn.first == b.get()) {
++                    l->set_n_threads_fns.emplace_back(backend, fn.second);
++                }
++            }
++        }
++        l->sched.reset(ggml_backend_sched_new(l->backend_ptrs.data(), backend_buft.data(), l->backend_ptrs.size(),
++                    sched_params_cur.max_nodes, false, sched_params_cur.op_offload));
++        for (auto & res : l->gf_res_prev) {
++            res = std::make_unique<llm_graph_result>(sched_params_cur.max_nodes);
++        }
++        lane_swap(*l);
++        auto mctx = memory->init_full();
++        const uint32_t n_tokens = std::min(cparams.n_ctx, cparams.n_ubatch);
++        auto * gf = graph_reserve(n_tokens, cparams.n_seq_max, std::min(n_tokens, cparams.n_outputs_max), mctx.get());
++        size_t size = 0;
++        for (auto * b : backend_ptrs) {
++            size += lane_is_cpu(b) ? 0 : ggml_backend_sched_get_buffer_size(sched.get(), b);
++        }
++        lane_swap(*l);
++        if (!gf) {
++            lanes.clear();
++            return false;
++        }
++        LLAMA_LOG_WARN("%s: lane %d, device compute buffer %.2f MiB\n", __func__, i, size/1024.0/1024.0);
++        lanes.push_back(std::move(l));
++    }
++    return true;
++}
++
++bool llama_context::decode_lanes(llama_memory_context_i * mctx, uint32_t n_outputs_all, uint32_t n_tokens_all, ggml_status & status) {
++    const int64_t n_vocab    = model.vocab.n_tokens();
++    const int64_t n_embd_out = model.hparams.n_embd_out();
++    const bool    masked     = cparams.embeddings_nextn_masked;
++    const bool    host_nextn = embd_nextn.data && cparams.embeddings_nextn && cparams.pooling_type == LLAMA_POOLING_TYPE_NONE &&
++                               !(cparams.embeddings_nextn_dev && h_nextn_dev != nullptr);
++
++    const size_t n_max = n_tokens_all;
++    lane_sync sync;
++    sync.done.assign(n_max, 0);
++    sync.n_splits.assign(n_max, 0);
++
++    int64_t n_outputs_prev = 0;
++    int64_t n_tokens_prev  = 0;
++    int     u = 0;
++    status = GGML_STATUS_SUCCESS;
++
++    do {
++        const auto & ubatch = mctx->get_ubatch();
++        n_outputs = 0;
++        if (n_outputs_all == n_tokens_all) {
++            n_outputs = ubatch.n_tokens;
++        } else {
++            for (uint32_t i = 0; i < ubatch.n_tokens; i++) {
++                n_outputs += ubatch.output[i] != 0;
++            }
++        }
++
++        const int id = u % (int) lanes.size();
++        lane & l = *lanes[id];
++        if (l.th.joinable()) {
++            l.th.join();
++            if (l.status != GGML_STATUS_SUCCESS) {
++                status = l.status;
++                break;
++            }
++        }
++        if (id > 0) {
++            lane_swap(l);
++        }
++
++        // build, allocate and fill the inputs here, in order: all the cache bookkeeping stays on this thread
++        bool ok = mctx->apply();
++        auto * res = get_gf_res_prev();
++        if (ok) {
++            const auto gparams = graph_params(res, ubatch, mctx, ctx_type_to_graph_type(cparams.ctx_type));
++            if (!graph_reuse_disable && gf_res_prev_active == res && res->can_reuse(gparams) && ggml_backend_sched_can_reuse(sched.get())) {
++                n_reused++;
++            } else {
++                gf_res_prev_active = nullptr;
++                res->reset();
++                ggml_backend_sched_reset(sched.get());
++                auto * gf = model.build_graph(gparams);
++                ok = gf && ggml_backend_sched_alloc_graph(sched.get(), gf);
++                gf_res_prev_active = ok ? res : nullptr;
++            }
++        }
++        if (ok) {
++            res->set_inputs(&ubatch);
++            if (backend_cpu) {
++                ggml_backend_cpu_set_threadpool(backend_cpu, threadpool_batch);
++            }
++            for (const auto & fn : set_n_threads_fns) {
++                fn.second(fn.first, cparams.n_threads_batch);
++            }
++            ggml_backend_sched_t sch = sched.get();
++            ggml_cgraph * gf         = res->get_gf();
++            ggml_tensor * t_logits   = res->get_logits();
++            ggml_tensor * t_h        = host_nextn ? res->get_h_nextn() : nullptr;
++            float * logits_out = logits.data && t_logits && n_outputs > 0 ? logits.data + n_outputs_prev*n_vocab : nullptr;
++            const size_t logits_size = n_outputs*n_vocab*sizeof(float);
++            const int64_t n_rows     = masked ? n_outputs : ubatch.n_tokens;
++            float * h_out = t_h && n_rows > 0 ? embd_nextn.data + (masked ? n_outputs_prev : n_tokens_prev)*n_embd_out : nullptr;
++            const size_t h_size = n_rows*n_embd_out*sizeof(float);
++            auto * st = &l.status;
++            l.th = std::thread([=, &sync] {
++                lane_job job;
++                job.sync  = &sync;
++                job.u     = u;
++                job.trace = lane_trace_file();
++                ggml_backend_sched_set_split_callback(sch, lane_split_cb, &job);
++                *st = ggml_backend_sched_graph_compute_async(sch, gf);
++                ggml_backend_sched_set_split_callback(sch, nullptr, nullptr);
++                if (*st == GGML_STATUS_SUCCESS) {
++                    if (logits_out) {
++                        ggml_backend_tensor_get_async(ggml_backend_sched_get_tensor_backend(sch, t_logits), t_logits, logits_out, 0, logits_size);
++                    }
++                    if (h_out) {
++                        ggml_backend_tensor_get_async(ggml_backend_sched_get_tensor_backend(sch, t_h), t_h, h_out, 0, h_size);
++                    }
++                }
++                ggml_backend_sched_synchronize(sch);
++                {
++                    // also on failure, so that the next ubatch does not wait forever
++                    std::lock_guard<std::mutex> lock(sync.m);
++                    sync.done[u] = sync.n_splits[u] = std::max(1, sync.n_splits[u]);
++                    sync.cv.notify_all();
++                }
++            });
++        } else {
++            status = GGML_STATUS_ALLOC_FAILED;
++        }
++        if (id > 0) {
++            lane_swap(l);
++        }
++        if (!ok) {
++            break;
++        }
++
++        if (extract_layer_inputs(res, n_tokens_prev, ubatch.n_tokens) || (host_nextn && res->get_h_nextn() && !masked)) {
++            const auto & batch_idxs = ubatch.data->batch_idxs;
++            embd_batch_idxs.insert(embd_batch_idxs.end(), batch_idxs.begin(), batch_idxs.end());
++        }
++
++        n_outputs_prev += n_outputs;
++        n_tokens_prev  += ubatch.n_tokens;
++        u++;
++    } while (mctx->next());
++
++    for (auto & l : lanes) {
++        if (l->th.joinable()) {
++            l->th.join();
++            if (l->status != GGML_STATUS_SUCCESS && status == GGML_STATUS_SUCCESS) {
++                status = l->status;
++            }
++        }
++    }
++    if (threadpool_batch) {
++        ggml_threadpool_pause(threadpool_batch);
++    }
++    if (lane_trace_file()) {
++        fprintf(lane_trace_file(), "end %u\n", n_tokens_all);
++        fflush(lane_trace_file());
++    }
++    return status == GGML_STATUS_SUCCESS;
++}
++
+ int llama_context::decode(const llama_batch_ext & batch_inp) {
+     if (!memory) {
+         LLAMA_LOG_DEBUG("%s: cannot decode batches with this context (calling encode() instead)\n", __func__);
+@@ -2612,7 +2906,16 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+         ggml_backend_event_wait(h_nextn_backend, ev_h_nextn_read.get());
+     }
+ 
+-    do {
++    const bool use_lanes = n_tokens_all > cparams.n_ubatch && !has_samplers && !cparams.embeddings && !inject_src && !state_src &&
++                           !layer_inp_dev && lanes_init();
++    if (use_lanes) {
++        ggml_status status;
++        if (!decode_lanes(mctx.get(), n_outputs_all, n_tokens_all, status)) {
++            LLAMA_LOG_ERROR("%s: lanes failed, status %d\n", __func__, status);
++            memory->clear(true);
++            return -3;
++        }
++    } else do {
+         const auto & ubatch = mctx->get_ubatch();
+ 
+         // count the outputs in this ubatch
+diff --git a/src/llama-context.h b/src/llama-context.h
+index 2da9e49b4..2562448d1 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -295,6 +295,15 @@ public:
+ private:
+     llm_graph_result * get_gf_res_prev();
+ 
++    // Research (LLAMA_LANES=2): consecutive ubatches of a prompt run on two schedulers, a split apart, so that the host
++    // computes the experts of one while the device computes the other. Every ubatch runs the same splits on the same data
++    // as without lanes: split i of a ubatch starts after split i of the ubatch before it completed.
++    struct lane;
++    std::vector<std::unique_ptr<lane>> lanes;
++    bool lanes_init();
++    void lane_swap(lane & l);
++    bool decode_lanes(llama_memory_context_i * mctx, uint32_t n_outputs_all, uint32_t n_tokens_all, ggml_status & status);
++
+     llm_graph_params graph_params(
+                         llm_graph_result * res,
+                       const llama_ubatch & ubatch,
+-- 
+2.56.1
+

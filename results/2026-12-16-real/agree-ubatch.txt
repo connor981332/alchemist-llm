@@ -1,0 +1,9 @@
+== argparse
+uploaded ub 8192: other run / this run       n 2048 top-1 agree 0.9932 (p>0.9: 1907/1907) KL mean 3.13e-03 median 8.31e-06 p99 7.43e-02 | nll 0.15297 vs 0.15106, top-1 hits 0.965
+uploaded ub 1024 (deployed): other run / this run       n 2048 top-1 agree 0.9927 (p>0.9: 1907/1907) KL mean 2.87e-03 median 5.96e-06 p99 5.85e-02 | nll 0.15297 vs 0.15152, top-1 hits 0.965
+== build
+uploaded ub 8192: other run / this run       n 2048 top-1 agree 0.9497 (p>0.9: 1226/1229) KL mean 3.99e-02 median 2.37e-03 p99 6.52e-01 | nll 1.18789 vs 1.18465, top-1 hits 0.750
+uploaded ub 1024 (deployed): other run / this run       n 2048 top-1 agree 0.9541 (p>0.9: 1227/1229) KL mean 3.26e-02 median 1.94e-03 p99 5.83e-01 | nll 1.18789 vs 1.19119, top-1 hits 0.750
+== batch
+uploaded ub 8192: other run / this run       n 2048 top-1 agree 0.9873 (p>0.9: 1482/1482) KL mean 4.77e-03 median 1.23e-04 p99 6.48e-02 | nll 0.49962 vs 0.50278, top-1 hits 0.868
+uploaded ub 1024 (deployed): other run / this run       n 2048 top-1 agree 0.9902 (p>0.9: 1482/1482) KL mean 2.43e-03 median 8.08e-05 p99 3.20e-02 | nll 0.49962 vs 0.50077, top-1 hits 0.868

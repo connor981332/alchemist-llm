@@ -1,0 +1,9 @@
+== argparse
+no cut / 1023              n 2048 top-1 agree 0.9897 (p>0.9: 1644/1644) KL mean 4.71e-03 median 8.35e-05 p99 8.12e-02 | nll 0.38388 vs 0.38902, top-1 hits 0.908
+no cut / 3001              n 2048 top-1 agree 0.9897 (p>0.9: 1644/1644) KL mean 3.32e-03 median 4.93e-05 p99 5.98e-02 | nll 0.38388 vs 0.38792, top-1 hits 0.908
+== build
+no cut / 1023              n 2048 top-1 agree 0.9365 (p>0.9: 1336/1341) KL mean 5.12e-02 median 2.22e-03 p99 7.20e-01 | nll 1.23128 vs 1.20817, top-1 hits 0.751
+no cut / 3001              n 2048 top-1 agree 0.9385 (p>0.9: 1340/1341) KL mean 3.78e-02 median 1.80e-03 p99 4.80e-01 | nll 1.23128 vs 1.21290, top-1 hits 0.751
+== batch
+no cut / 1023              n 2048 top-1 agree 0.9868 (p>0.9: 1497/1497) KL mean 4.65e-03 median 1.65e-04 p99 8.29e-02 | nll 0.56394 vs 0.56022, top-1 hits 0.865
+no cut / 3001              n 2048 top-1 agree 0.9863 (p>0.9: 1497/1497) KL mean 2.82e-03 median 9.92e-05 p99 5.02e-02 | nll 0.56394 vs 0.56235, top-1 hits 0.865

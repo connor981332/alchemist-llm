@@ -1,0 +1,36 @@
+ub 1024
+0.00.329.768 I load_tensors:      Vulkan0 model buffer size =  8179.23 MiB
+0.02.628.993 I llama_kv_cache:    Vulkan0 KV buffer size =  2720.00 MiB
+0.02.629.404 I init_rotation:    Vulkan0 rotation buffer size =     2.66 MiB
+0.02.631.503 I llama_memory_recurrent:    Vulkan0 RS buffer size =    63.09 MiB
+0.02.642.193 I llama_kv_cache:    Vulkan0 KV buffer size =   680.00 MiB
+0.02.642.657 I init_rotation:    Vulkan0 rotation buffer size =     2.50 MiB
+0.02.755.597 I sched_reserve:    Vulkan0 compute buffer size =  1571.33 MiB
+pp 16384 tokens 48194.6 ms 339.96 tok/s logits f79f9a26130ca984 state 51767a437e8821e1 ids 19 27794 11 23 11
+ub 2048
+0.00.334.374 I load_tensors:      Vulkan0 model buffer size =  8179.23 MiB
+0.02.628.774 I llama_kv_cache:    Vulkan0 KV buffer size =  2720.00 MiB
+0.02.629.198 I init_rotation:    Vulkan0 rotation buffer size =     2.66 MiB
+0.02.631.308 I llama_memory_recurrent:    Vulkan0 RS buffer size =    63.09 MiB
+0.02.641.989 I llama_kv_cache:    Vulkan0 KV buffer size =   680.00 MiB
+0.02.642.414 I init_rotation:    Vulkan0 rotation buffer size =     2.50 MiB
+0.02.757.185 I sched_reserve:    Vulkan0 compute buffer size =  3091.01 MiB
+pp 16384 tokens 35603.9 ms 460.17 tok/s logits b3e03ac6e137a3e8 state 0775cf7bb21733b9 ids 19 27794 11 220 653
+ub 4096
+0.00.327.901 I load_tensors:      Vulkan0 model buffer size =  8179.23 MiB
+0.02.628.741 I llama_kv_cache:    Vulkan0 KV buffer size =  2720.00 MiB
+0.02.629.069 I init_rotation:    Vulkan0 rotation buffer size =     2.66 MiB
+0.02.631.044 I llama_memory_recurrent:    Vulkan0 RS buffer size =    63.09 MiB
+0.02.641.671 I llama_kv_cache:    Vulkan0 KV buffer size =   680.00 MiB
+0.02.642.014 I init_rotation:    Vulkan0 rotation buffer size =     2.50 MiB
+ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
+0.02.730.573 E ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 6612403584
+ub 8192
+0.00.327.221 I load_tensors:      Vulkan0 model buffer size =  8179.23 MiB
+0.02.631.502 I llama_kv_cache:    Vulkan0 KV buffer size =  2720.00 MiB
+0.02.631.840 I init_rotation:    Vulkan0 rotation buffer size =     2.66 MiB
+0.02.633.856 I llama_memory_recurrent:    Vulkan0 RS buffer size =    63.09 MiB
+0.02.644.625 I llama_kv_cache:    Vulkan0 KV buffer size =   680.00 MiB
+0.02.644.968 I init_rotation:    Vulkan0 rotation buffer size =     2.50 MiB
+ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
+0.02.734.908 E ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 5083923840

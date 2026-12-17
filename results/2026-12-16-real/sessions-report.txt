@@ -1,0 +1,30 @@
+deployed  append 300                               base   6000 len   6300 evaluated    237 cached   2.28 s fresh  20.84 s  first difference 25  gap [0.6987, 0.119]  rss 21781
+deployed  undo last turn, other turn               base   6000 len   6300 evaluated    304 cached   2.32 s fresh  20.84 s  first difference 18  gap [0.1873, 0.5776]  rss 21864
+deployed  retry the same prompt                    base   6000 len   6000 evaluated      4 cached   0.12 s fresh  18.88 s  first difference None  gap None  rss 21867
+deployed  tool result after the answer             base   6000 len   6264 evaluated    201 cached   1.98 s fresh  20.64 s  first difference None  gap None  rss 21877
+deployed  undo three of six turns                  base   6000 len   7200 evaluated    304 cached   2.27 s fresh  22.76 s  first difference 4  gap [0.041, 0.1944]  rss 22119
+deployed  edit in the middle                       base   6000 len   6000 evaluated   6000 cached  18.92 s fresh  18.89 s  first difference None  gap None  rss 22426
+deployed  return after three other conversations   base   6000 len   6300 evaluated    237 cached   2.29 s fresh  20.80 s  first difference 25  gap [0.6987, 0.119]  rss 24156
+deployed  append 300                               base  16000 len  16300 evaluated    304 cached   2.45 s fresh  53.11 s  first difference None  gap None  rss 24686
+deployed  undo last turn, other turn               base  16000 len  16300 evaluated    304 cached   2.26 s fresh  53.10 s  first difference 12  gap [0.0025, 0.3512]  rss 24702
+deployed  retry the same prompt                    base  16000 len  16000 evaluated      4 cached   0.11 s fresh  52.61 s  first difference None  gap None  rss 24705
+deployed  tool result after the answer             base  16000 len  16264 evaluated    201 cached   1.97 s fresh  53.10 s  first difference 14  gap [1.0204, 1.1844]  rss 24713
+deployed  undo three of six turns                  base  16000 len  17200 evaluated    304 cached   2.30 s fresh  56.45 s  first difference None  gap None  rss 24817
+deployed  edit in the middle                       base  16000 len  16000 evaluated  16000 cached  52.66 s fresh  52.75 s  first difference None  gap None  rss 25281
+deployed  return after three other conversations   base  16000 len  16300 evaluated    304 cached   2.45 s fresh  53.12 s  first difference None  gap None  rss 25283
+deployed  thirty turns, then one more              base   6000 len  14420 evaluated    201 cached   1.96 s fresh  47.84 s  first difference 20  gap [0.0855, 0.2152]  rss 25779
+ubatch    append 300                               base   6000 len   6300 evaluated    237 cached   1.08 s fresh  11.51 s  first difference 33  gap [0.9961, 0.2523]  rss 21909
+ubatch    undo last turn, other turn               base   6000 len   6300 evaluated    304 cached   1.31 s fresh  11.24 s  first difference 15  gap [0.0919, 0.0174]  rss 21995
+ubatch    retry the same prompt                    base   6000 len   6000 evaluated      4 cached   0.11 s fresh  10.82 s  first difference None  gap None  rss 21999
+ubatch    tool result after the answer             base   6000 len   6264 evaluated    201 cached   0.98 s fresh  11.21 s  first difference 16  gap [0.2741, 0.1279]  rss 22015
+ubatch    undo three of six turns                  base   6000 len   7200 evaluated    304 cached   1.27 s fresh  12.83 s  first difference 4  gap [0.0768, 0.0492]  rss 22264
+ubatch    edit in the middle                       base   6000 len   6000 evaluated   6000 cached  10.85 s fresh  10.93 s  first difference None  gap None  rss 22571
+ubatch    return after three other conversations   base   6000 len   6300 evaluated    237 cached   1.11 s fresh  11.33 s  first difference 33  gap [0.9961, 0.2523]  rss 24284
+ubatch    append 300                               base  16000 len  16300 evaluated    304 cached   1.34 s fresh  28.22 s  first difference None  gap None  rss 24755
+ubatch    undo last turn, other turn               base  16000 len  16300 evaluated    304 cached   1.31 s fresh  28.10 s  first difference 6  gap [0.3912, 0.2636]  rss 24775
+ubatch    retry the same prompt                    base  16000 len  16000 evaluated      4 cached   0.12 s fresh  27.83 s  first difference None  gap None  rss 24778
+ubatch    tool result after the answer             base  16000 len  16264 evaluated    201 cached   0.99 s fresh  28.45 s  first difference 14  gap [0.3345, 1.4898]  rss 24786
+ubatch    undo three of six turns                  base  16000 len  17200 evaluated    304 cached   1.36 s fresh  30.28 s  first difference 6  gap [0.0813, 0.0066]  rss 24874
+ubatch    edit in the middle                       base  16000 len  16000 evaluated  16000 cached  28.35 s fresh  28.67 s  first difference None  gap None  rss 25339
+ubatch    return after three other conversations   base  16000 len  16300 evaluated    304 cached   1.32 s fresh  29.08 s  first difference None  gap None  rss 25340
+ubatch    thirty turns, then one more              base   6000 len  14420 evaluated    201 cached   0.95 s fresh  25.42 s  first difference 14  gap [1.1767, 0.9308]  rss 25834

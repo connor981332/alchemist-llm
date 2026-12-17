@@ -1,0 +1,16 @@
+ctx 32768 ub 1024 compute buffer size =   205.90 MiB  n_tokens = 1024, n_seqs = 1, n_outputs = 1 
+ctx 32768 ub 2048 compute buffer size =   539.13 MiB  n_tokens = 2048, n_seqs = 1, n_outputs = 1 
+ctx 32768 ub 4096 compute buffer size =   901.80 MiB  n_tokens = 4096, n_seqs = 1, n_outputs = 1 
+ctx 32768 ub 8192 compute buffer size =  1597.13 MiB  n_tokens = 8192, n_seqs = 1, n_outputs = 1 
+ctx 65536 ub 1024 compute buffer size =   266.52 MiB  n_tokens = 1024, n_seqs = 1, n_outputs = 1 
+ctx 65536 ub 2048 compute buffer size =   571.60 MiB  n_tokens = 2048, n_seqs = 1, n_outputs = 1 
+ctx 65536 ub 4096 compute buffer size =  1143.27 MiB  n_tokens = 4096, n_seqs = 1, n_outputs = 1 
+ctx 65536 ub 8192 compute buffer size =  1901.60 MiB  n_tokens = 8192, n_seqs = 1, n_outputs = 1 
+ctx 131072 ub 1024 compute buffer size =   363.49 MiB  n_tokens = 1024, n_seqs = 1, n_outputs = 1 
+ctx 131072 ub 2048 compute buffer size =   709.04 MiB  n_tokens = 2048, n_seqs = 1, n_outputs = 1 
+ctx 131072 ub 4096 compute buffer size =  1528.30 MiB  n_tokens = 4096, n_seqs = 1, n_outputs = 1 
+ctx 131072 ub 8192 compute buffer size =  3182.91 MiB  n_tokens = 8192, n_seqs = 1, n_outputs = 1 
+ctx 262144 ub 1024 compute buffer size =   601.33 MiB  n_tokens = 1024, n_seqs = 1, n_outputs = 1 
+ctx 262144 ub 2048 compute buffer size =  1151.01 MiB  n_tokens = 2048, n_seqs = 1, n_outputs = 1 
+ctx 262144 ub 4096 compute buffer size =  2426.08 MiB  n_tokens = 4096, n_seqs = 1, n_outputs = 1 
+ctx 262144 ub 8192 ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 5083923840  n_tokens = 8192, n_seqs = 1, n_outputs = 1 
