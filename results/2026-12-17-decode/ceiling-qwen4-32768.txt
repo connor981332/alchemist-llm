@@ -1,0 +1,24 @@
+# /tmp/ms29-perf
+# 21 GPU graph(s) per token; logger GPU time 28.46 ms/token; measured 26.18 tok/s, CPU part 3.70 ms; times below scaled x1.212 to the real token
+class                               disp      ms  share       MB   GB/s   ms@408   ms@560
+-----------------------------------------------------------------------------------------
+other ops                           1371   17.46  50.6%      0.0      -        -        -
+weights: dense q8_0                  412    9.94  28.8%   1860.8    187     4.56     3.32
+weights: output q6_K                   1    1.59   4.6%    417.2    263     1.02     0.74
+attention (33024 cells)               10    1.51   4.4%    359.3    239     0.88     0.64
+weights: dense f32                    80    1.05   3.0%     84.2     80     0.21     0.15
+weights: experts q5_K                 32    0.94   2.7%    184.5    197     0.45     0.33
+weights: experts q6_K                 20    0.91   2.6%    137.6    151     0.34     0.25
+small f32 products                    40    0.53   1.5%      5.6     11     0.01     0.01
+weights: dense bf16                   22    0.39   1.1%     68.2    174     0.17     0.12
+weights: experts q4_K                  8    0.19   0.6%     37.7    194     0.09     0.07
+-----------------------------------------------------------------------------------------
+all weight mat-vecs                  575   15.00  43.5%   2790.3    186     6.84     4.98
+all attention                         10    1.51   4.4%    359.3    239     0.88     0.64
+GPU total                           1996   34.50 100.0%   3155.2     91     7.73     5.63
+
+largest 'other ops' (ms, scaled): RMS_NORM_MUL RMS_NORM 2.55, TOP_K K=512 2.01, TOPK_MOE_EARLY_SOFTMAX_NORM SOFT_MAX 1.68, SCALE 1.50, RMS_NORM 0.68, ADD 0.65, LIGHTNING_INDEXER 0.64, MUL 0.62
+
+token 38.20 ms measured; GPU bytes 3155.2 MB -> 11.43 ms (87.5 tok/s) at 408 GB/s, 9.33 ms (107.1 tok/s) at 560 GB/s (incl. CPU 3.70 ms)
+  at 408 GB/s: measured is 30% of the ceiling speed
+  at 560 GB/s: measured is 24% of the ceiling speed

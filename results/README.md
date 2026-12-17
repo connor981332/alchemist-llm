@@ -149,3 +149,8 @@ thresholds and restored state. See [attempts](2026-12-15-general/aggregate.txt) 
 [Finding 28](../docs/findings/28-realistic.md) runs Qwen4 agents on 21 held-out steps from real repositories.
 See the [evaluation](2026-12-16-real/eval-report.txt), [identical-work replay](2026-12-16-real/replay-report.txt),
 [persistent sessions](2026-12-16-real/sessions-report.txt) and [prefill kernels](2026-12-16-real/pp-ops.txt).
+
+## 2026-12-17-decode
+
+[Session 7](2026-12-17-decode/NOTES.md) covers 168 step runs, host and Vulkan traces,
+draft-width replay, barriers, expert placement and the full-context device loss.
