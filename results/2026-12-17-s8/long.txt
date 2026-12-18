@@ -1,0 +1,25 @@
+set cell n ok false correct/h median p90 wall prompt decode peakMiB cacheTokens rejected
+all bounded-guided 10 8 2 169.01 15.19 21.54 170.4 76.91 92.18 9065 395532 0
+all deployed-guided 10 8 2 142.94 18.6 33.35 201.49 101.8 98.4 13728 287883 0
+transfer bounded-guided 10 8 2 169.01 15.19 21.54 170.4 76.91 92.18 9065 395532 0
+transfer deployed-guided 10 8 2 142.94 18.6 33.35 201.49 101.8 98.4 13728 287883 0
+deployed 0 True True 38.18 13664 3187
+deployed 1 False True 13.7 13664 3799
+deployed 2 False True 21.71 13664 4790
+deployed 3 True True 17.29 13669 6213
+deployed 4 True True 13.44 13668 7141
+deployed 5 True True 19.91 13680 8584
+deployed 6 True True 20.39 13712 10717
+deployed 7 True True 33.35 13728 16108
+deployed 8 True True 11.83 13728 16893
+deployed 9 True True 11.69 13728 17420
+bounded 0 True True 40.48 9021 8160
+bounded 1 False True 13.75 9021 9451
+bounded 2 False True 21.54 9026 11070
+bounded 3 True True 18.87 9035 13072
+bounded 4 True True 15.17 9043 14955
+bounded 5 True True 15.21 9043 16338
+bounded 6 True True 16.51 9059 18758
+bounded 7 True True 13.94 9065 21114
+bounded 8 True True 6.48 9065 21559
+bounded 9 True True 8.45 9065 22095

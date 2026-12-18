@@ -270,3 +270,40 @@ Keep three drafts. Instrument CPU expert graphs separately from control graphs, 
 prototype shape-specific narrow q8_0 dispatch. Run full Vulkan tests, reversed depth
 sweeps and identical-work replay before claiming a gain. Measure completed correct
 tasks and false completions. Ask before deployment and submit nothing upstream.
+
+## Session 8 decision — build a Qwen4 planner inside llama.cpp
+
+[Finding 30](findings/30-planner.md) recommends D, with B as the first implementation.
+Keep the generic path as an executable reference and fallback. Give a model-specific
+plan ownership of placement, temporary lifetimes and dependencies for a repeated
+decoder block. Reuse ggml-vulkan for dispatch and add specialized kernels only
+where the whole block benefits. Keep the validated patch interface independently
+replaceable. No deployment decision follows from this choice.
+
+The evidence accumulated in order matters. [23](findings/23-a770-stream.md)
+measured 421 GB/s streaming against a 560 GB/s specification. Neither is a
+guarantee for scattered expert reads. [24](findings/24-perfect-draft.md)
+demonstrated headroom with perfect drafts on short prefixes, with divergence
+on longer replay. [25](findings/25-coding-turns.md) and
+[26](findings/26-agent.md) showed how avoiding generated text and validation
+round trips changes wall time. [27](findings/27-general.md) narrowed that lead
+against a stronger patch agent. [28](findings/28-realistic.md) found exact
+checkpoints but batch-sensitive output, and large batches beat the two-lane
+prototype. [29](findings/29-decode.md) exposed the reserve error and little
+value in a fourth draft. This session finds an isolated workgroup win can
+disappear in the actual graph.
+
+| Direction | Scheduling and memory | Bandwidth, XMX and fusion | Compatibility, speculation and cost |
+|---|---|---|---|
+| A. Vulkan backend redesign | Can improve command recording and local allocation. Server fit and cross-device splits still need coordination. | Good place for tiled prefill and local fusions. Generic dispatch lacks future expert placement. | Broad reuse, low integration cost. Retains draft semantics. |
+| B. Compiler inside llama.cpp | Can plan static segments and reserve across allowed batch widths. Dynamic routes still need runtime decisions. | Can schedule consumers with producers and select XMX paths for suitable shapes. | Existing loader, cache and MTP. Model-specific plans need guards against graph changes. |
+| C. Separate runtime | Full control over queues, residency and memory lifetimes. No measured advantage from independence yet. | Same hardware limits. Would need its own fusion selection and tuning. | Highest maintenance risk for KV, rollback, new models, numerics and serving. |
+| D. Hybrid | B owns the repeated region and fit contract. Fall back outside validated signatures. | Reuse A kernels and test selected fusions in context. Avoid duplicate buffers at boundaries. | Moderate integration cost, with explicit parity tests at each boundary. Preserve three drafts and generic serving. |
+
+The present fit abstraction demonstrably misses post-reservation growth. Isolated
+kernel selection also fails to predict the best in-graph choice. CPU expert time
+is material, but a split timer cannot establish that scheduling caused it.
+There is no evidence here that a new API, more XMX use in one-row decode or
+a standalone runtime would remove that time. XMX utilization was not measured.
+The [Session 9 experiment](findings/30-planner.md#session-9) tests whether a
+different schedule inside the existing runtime buys enough to expand it.

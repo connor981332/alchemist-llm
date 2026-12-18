@@ -1,0 +1,40 @@
+control1 ms/interval
+CPU 3 6.198
+CPU 0 0.029
+Vulkan0 3.455
+260 us/dispatch 19.693
+64 us/dispatch 7.883
+calls per split 1 us/dispatch 7.56
+calls per split 15 us/dispatch 8.206
+calls per split 2 us/dispatch 21.286
+calls per split 40 us/dispatch 18.101
+narrow1 ms/interval
+CPU 3 5.965
+CPU 0 0.028
+Vulkan0 3.121
+260 us/dispatch 13.732
+64 us/dispatch 8.013
+calls per split 1 us/dispatch 7.616
+calls per split 15 us/dispatch 8.41
+calls per split 2 us/dispatch 14.81
+calls per split 40 us/dispatch 12.653
+narrow2 ms/interval
+CPU 3 6.466
+CPU 0 0.029
+Vulkan0 3.169
+260 us/dispatch 13.614
+64 us/dispatch 7.858
+calls per split 1 us/dispatch 7.607
+calls per split 15 us/dispatch 8.109
+calls per split 2 us/dispatch 14.551
+calls per split 40 us/dispatch 12.678
+control2 ms/interval
+CPU 3 6.491
+CPU 0 0.029
+Vulkan0 3.143
+260 us/dispatch 19.783
+64 us/dispatch 7.963
+calls per split 1 us/dispatch 7.529
+calls per split 15 us/dispatch 8.396
+calls per split 2 us/dispatch 21.464
+calls per split 40 us/dispatch 18.103

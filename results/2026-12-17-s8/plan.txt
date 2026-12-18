@@ -1,0 +1,9 @@
+runtime residual 1045
+guard 0 choice 8192
+guard 256 choice 4096
+guard 512 choice 4096
+guard 1024 choice 4096
+guard 2048 choice None
+cap 1024 estimate 10204 observed 9996 error 208
+cap 4096 estimate 10754 observed 10636 error 118
+cap 8192 estimate 12019 observed 12021 error -2
