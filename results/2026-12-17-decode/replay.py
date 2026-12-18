@@ -6,6 +6,8 @@ P, OUT, SRC, ARM, CONF = sys.argv[2:7]
 sys.argv = ['bench.py', sys.argv[1], '/dev/null', 'deployed']
 import bench
 base = bench.COMMON
+from memory.bounded import configure
+bounded = configure(bench)
 for width in (2, 3, 4):
     bench.INFER[f"w{width}"] = bench.INFER["deployed"]
 rows = [json.loads(l) for l in gzip.open(P, 'rt')]
@@ -15,6 +17,7 @@ conf = CONF.split(',')
 for rep, c in enumerate(conf+conf[::-1]):
     bench.INF = c
     bench.COMMON = base.rsplit(" ", 1)[0]+" "+c[1:] if c.startswith("w") else base
+    if c == "bounded": bench.COMMON = bounded
     with bench.Server() as srv:
         tot = [0, 0.0, 0, 0.0]; t0 = time.time(); bad = 0
         for inf, arm, task, k, r, i, force, prompt, text in rows:

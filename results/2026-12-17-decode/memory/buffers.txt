@@ -1,0 +1,27 @@
+server-mem-6400-8192.log
+common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (41 overflowing),   8130 MiB used,   6528 MiB free
+load_tensors:      Vulkan0 model buffer size =  2821.47 MiB
+sched_reserve:    Vulkan0 compute buffer size =   677.53 MiB
+h_nextn_dev_alloc:    Vulkan0 h_nextn buffer size =   256.03 MiB
+sched_reserve:    Vulkan0 compute buffer size =   677.53 MiB
+~llama_context:    Vulkan0 compute buffer size of 1919.3129 MiB, does not match expectation of 677.5317 MiB
+server-mem-5376-1024.log
+common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (39 overflowing),   9159 MiB used,   5499 MiB free
+load_tensors:      Vulkan0 model buffer size =  3894.53 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+h_nextn_dev_alloc:    Vulkan0 h_nextn buffer size =   256.03 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+server-mem-5376-4096.log
+common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (39 overflowing),   9159 MiB used,   5499 MiB free
+load_tensors:      Vulkan0 model buffer size =  3894.53 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+h_nextn_dev_alloc:    Vulkan0 h_nextn buffer size =   256.03 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+~llama_context:    Vulkan0 compute buffer size of 1150.6622 MiB, does not match expectation of 601.3339 MiB
+server-mem-5376-8192.log
+common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (39 overflowing),   9159 MiB used,   5499 MiB free
+load_tensors:      Vulkan0 model buffer size =  3894.53 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+h_nextn_dev_alloc:    Vulkan0 h_nextn buffer size =   256.03 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+~llama_context:    Vulkan0 compute buffer size of 2416.2588 MiB, does not match expectation of 601.3339 MiB

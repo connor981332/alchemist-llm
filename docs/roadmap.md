@@ -35,7 +35,7 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
   `alchemist-b13326-backup`, `alchemist-b13338-backup`, `alchemist-b13345-backup`, `alchemist-b13359-backup`). The `alchemist`
-  branch is on b13411 (fork 18d47a1cb, backup alchemist-b13397-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.26 vs 38.14 installed). Shaders compile at first use
+  branch is on b13442 (fork 77a70aff4, backups alchemist-b13397-backup and alchemist-b13411-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.32 vs 38.17 installed). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
@@ -90,7 +90,7 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   ubatches. Attention dequantize-once +2.4% prefill. Inkling loss bisected to upstream #33830 (−0.55%).
   Research branches `moonshot-lanes`, `moonshot-ubatch`, `moonshot-fa` (patches in the archive). [Archive](../results/2026-12-16-real/NOTES.md).
 - **Session 7, [finding 29](findings/29-decode.md).** Adaptive guided led at 1.55× correct steps/hour. Installed guided solved most. Four drafts saved only 2.2 s per 1336 s replay. Keep three.
-- **Maintainer decision pending.** Recommend holding adaptive deployment after Vulkan device loss at 262080 tokens. Services unchanged. [Session 8](moonshot.md#suggested-session-8-prompt) should fix capacity planning before further width work, then target dense decode.
+- **Maintainer decision pending.** [Memory follow-up](findings/29-decode.md#adaptive-memory-follow-up) confirmed ENOMEM. Fit target 5376 MiB and adaptive cap 4096 completed 262080 tokens in both orders at 10636 MiB peak across depths. Revised replay 1.11×, all outputs matched. Production unchanged. [Session 8](moonshot.md#suggested-session-8-prompt) should validate agent outcomes with this placement and target dense decode.
 - **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
   same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
   k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
@@ -170,6 +170,7 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [x] Measure proposal coverage and end-to-end gains on synthetic coding turns (finding 25).
 - [x] Measure validated multi-step edits, prompt reuse, recovery and latency through passing tests.
 
+- [x] Diagnose full-context device loss and retest with desktop headroom (finding 29 follow-up).
 - [x] Re-measure four cells twice and replay MTP widths (finding 29).
 - [ ] Validate guided edits and context selection on unseen repositories with a strong patch baseline.
 
