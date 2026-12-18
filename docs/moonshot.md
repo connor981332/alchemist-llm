@@ -261,10 +261,11 @@ this proposal.
 ### Suggested Session 8 prompt
 
 Continue from finding 29 and results/2026-12-17-decode/NOTES.md. Follow AGENTS.md.
-Keep production unchanged and preserve the research branches. Investigate adaptive
-buffer reservation and fit accounting offline before retrying the full-context case
-that lost the Vulkan device. Reserve 4 GiB for the desktop, measure actual residency,
-and test a bounded batch policy in both orders through 262K without sacrificing context.
+Keep production unchanged and preserve the research branches. Start with the
+[bounded configuration](../results/2026-12-17-decode/memory/NOTES.md). Repeat
+the guided agent comparison with independent correctness checks. Test an actual
+long repository session for retrieval quality and memory reuse. Make fit include
+adaptive graph growth before generalizing across models or changing placement.
 Keep three drafts. Instrument CPU expert graphs separately from control graphs, then
 prototype shape-specific narrow q8_0 dispatch. Run full Vulkan tests, reversed depth
 sweeps and identical-work replay before claiming a gain. Measure completed correct

@@ -6,6 +6,8 @@ sys.argv=['bench.py',sys.argv[1],'/dev/null','deployed']
 import bench
 ids=json.load(open(os.environ['TOKENS']))
 assert len(ids)>=32768
+from memory.bounded import configure
+bounded=configure(bench)
 base=bench.COMMON
 depths=[2048,16384,32768]
 binary=os.environ.get('BIN','/tmp/ms29-instrument/build/bin/llama-server')
@@ -22,6 +24,7 @@ def timed(prompt, count):
     raise RuntimeError('missing final event')
 def run(conf,width,env,order,rep):
     bench.COMMON=base.rsplit(' ',1)[0]+' '+str(width) if width else base.split('--spec-type')[0]
+    if conf == 'bounded': bench.COMMON=bounded
     bench.INF=conf
     if mode!='deployment':
         bench.INFER[conf]=(binary,env,'-b 2048 -ub 1024 -ngl 99 -ncmoe 32 --fit off -c 35000')
@@ -50,7 +53,7 @@ if mode=='profile':
         for label,env in [('host',{'MS29_TIME':'1'}),('device',{'GGML_VK_PERF_LOGGER':'1','GGML_VK_PERF_LOGGER_FREQUENCY':'1'})]:
             run(label+str(width),width,env,depths,0)
 else:
-    configs=[('deployed',3),('ubatch',3)] if mode=='deployment' else [('w'+str(i),i) for i in (3,1,2,4,6,0)]
+    configs=[('deployed',3),('bounded',3)] if mode=='deployment' else [('w'+str(i),i) for i in (3,1,2,4,6,0)]
     if mode=='deployment': depths.append(262080)
     for rep in range(2):
         for conf,width in configs[::1-2*rep]: run(conf,width,{},depths[::1-2*rep],rep)

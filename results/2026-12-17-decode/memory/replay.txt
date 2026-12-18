@@ -1,0 +1,4 @@
+deployed/explore on deployed  requests 252 prompt 127312 tokens 707.9 s, generated 29063 in 623.5 s, sum 1331.4 s, output differs 0, {'mhz': 2400, 'throttled': 0.093, 'cpu': 0.049, 'gpu': 0.569, 'rss_mib': 32694, 'vram_mib': 13735}
+deployed/explore on bounded   requests 252 prompt 128694 tokens 512.7 s, generated 29078 in 679.3 s, sum 1192.1 s, output differs 0, {'mhz': 2400, 'throttled': 0.062, 'cpu': 0.082, 'gpu': 0.466, 'rss_mib': 36251, 'vram_mib': 9190}
+deployed/explore on bounded   requests 252 prompt 128694 tokens 516.1 s, generated 29078 in 682.3 s, sum 1198.5 s, output differs 0, {'mhz': 2400, 'throttled': 0.064, 'cpu': 0.083, 'gpu': 0.464, 'rss_mib': 36233, 'vram_mib': 9190}
+deployed/explore on deployed  requests 252 prompt 127312 tokens 706.6 s, generated 29063 in 626.5 s, sum 1333.1 s, output differs 0, {'mhz': 2400, 'throttled': 0.091, 'cpu': 0.049, 'gpu': 0.568, 'rss_mib': 33009, 'vram_mib': 13735}

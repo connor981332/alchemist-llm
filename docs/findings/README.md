@@ -33,4 +33,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 26 | [Completed coding tasks, prompt checkpoints and CPU expert execution](26-agent.md) | 2.95× on four short edits, 1.65× with guided protocol fixed. Cold 60K still 203 s |
 | 27 | [Generalization, imports and expert crossover](27-general.md) | 1.32× against a strong short patch baseline, 1.48× indexing versus exploration. Restored continuations diverged |
 | 28 | [Real repositories: inference 1.24×, no representative 2×](28-realistic.md) | replay of identical work 1.24×, best agent pairing 1.59×, primary 0.88×. Checkpoints exact; divergence is batch cuts. Decode is now the larger half |
-| 29 | [Decode and correct coding throughput](29-decode.md) | 1.55× adaptive guided, four drafts save 0.16% on replay, adaptive full-context device loss |
+| 29 | [Decode and correct coding throughput](29-decode.md) | 1.55× adaptive guided, four drafts save 0.16% on replay, adaptive full-context device loss resolved in two configuration retests |

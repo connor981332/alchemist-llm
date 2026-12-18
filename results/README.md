@@ -154,3 +154,4 @@ See the [evaluation](2026-12-16-real/eval-report.txt), [identical-work replay](2
 
 [Session 7](2026-12-17-decode/NOTES.md) covers 168 step runs, host and Vulkan traces,
 draft-width replay, barriers, expert placement and the full-context device loss.
+The [memory follow-up](2026-12-17-decode/memory/NOTES.md) tests a 4096 cap with extra fit headroom.

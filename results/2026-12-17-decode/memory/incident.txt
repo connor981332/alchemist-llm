@@ -1,0 +1,21 @@
+common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers,   8135 MiB used,   6523 MiB free
+common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (30 overflowing),  13482 MiB used,   1176 MiB free
+load_tensors:      Vulkan0 model buffer size =  8217.60 MiB
+llama_kv_cache:    Vulkan0 KV buffer size =  2720.00 MiB
+llama_kv_cache:    Vulkan0 KV buffer size =   680.00 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+llama_kv_cache:    Vulkan0 KV buffer size =   512.00 MiB
+llama_kv_cache:    Vulkan0 KV buffer size =   128.00 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+sched_reserve:    Vulkan0 compute buffer size =   601.33 MiB
+sched_graph_realloc: graph reallocation: nodes = 212 (changed = 0), splits = 5, n_same = 1, n_diff = 0
+sched_graph_realloc: graph reallocation: nodes = 7239 (changed = 0), splits = 85, n_same = 1, n_diff = 0
+sched_graph_realloc: graph reallocation: nodes = 7239 (changed = 0), splits = 85, n_same = 2, n_diff = 0
+slot   operator(): id  0 | task 67 | cached n_tokens = 24576, memory_seq_rm [24576, end)
+slot   operator(): id  0 | task 99 | cached n_tokens = 24576, memory_seq_rm [24576, end)
+sched_graph_realloc: graph reallocation: nodes = 7239 (changed = 0), splits = 85, n_same = 3, n_diff = 0
+intel: the execbuf ioctl keeps returning ENOMEM
+Batch on queue 0 (aperture: 17291.1Mb, 16207.7Mb VRAM only)
+ggml_vulkan: device lost on Vulkan0
+ggml_vulkan: device lost on Vulkan0
