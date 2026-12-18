@@ -1,0 +1,20 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4754,7 +4754,7 @@
+         for (uint32_t i = 0; i < mul_mat_vec_max_cols; ++i) {
+             ggml_vk_create_pipeline(device, device->pipeline_mul_mat_vec_q8_0_lean_f32[i], "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {4, 1, 1}, {64, 4, i+1}, 1, true, true, 16);
+             if (i == 0 && getenv("S8_NARROW")) {
+-                ggml_vk_create_pipeline(device, device->narrow, "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {1, 1, 1}, {64, 1, 1}, 1, true, true, 16);
++                ggml_vk_create_pipeline(device, device->narrow, "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {2, 1, 1}, {256, 2, 1}, 1, true, true, 16);
+             }
+         }
+     }
+@@ -7110,7 +7110,7 @@
+     }
+
+     if (a_type == GGML_TYPE_Q8_0 && b_type == GGML_TYPE_F32 && num_cols == 1 && ggml_vk_q8_0_lean(ctx->device)) {
+-        if (ctx->device->narrow && ((m == 260 && k == 8192) || (m == 64 && k == 2048))) {
++        if (ctx->device->narrow && (m == 260 && k == 8192)) {
+             return ctx->device->narrow;
+         }
+         return ctx->device->pipeline_mul_mat_vec_q8_0_lean_f32[0];

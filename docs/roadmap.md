@@ -35,7 +35,7 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
   `alchemist-b13326-backup`, `alchemist-b13338-backup`, `alchemist-b13345-backup`, `alchemist-b13359-backup`). The `alchemist`
-  branch is on b13442 (fork 77a70aff4, backups alchemist-b13397-backup and alchemist-b13411-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.32 vs 38.17 installed). Shaders compile at first use
+  branch is on b13450 (fork f291f85b6, backups alchemist-b13397-backup, alchemist-b13411-backup and alchemist-b13442-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.31 vs 38.17 installed). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:
@@ -90,10 +90,10 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   ubatches. Attention dequantize-once +2.4% prefill. Inkling loss bisected to upstream #33830 (−0.55%).
   Research branches `moonshot-lanes`, `moonshot-ubatch`, `moonshot-fa` (patches in the archive). [Archive](../results/2026-12-16-real/NOTES.md).
 - **Session 7, [finding 29](findings/29-decode.md).** Adaptive guided led at 1.55× correct steps/hour. Installed guided solved most. Four drafts saved only 2.2 s per 1336 s replay. Keep three.
-- **Maintainer decision pending.** [Memory follow-up](findings/29-decode.md#adaptive-memory-follow-up) confirmed ENOMEM. Fit target 5376 MiB and adaptive cap 4096 completed 262080 tokens in both orders at 10636 MiB peak across depths. Revised replay 1.11×, all outputs matched. Production unchanged. [Session 8](moonshot.md#suggested-session-8-prompt) should validate agent outcomes with this placement and target dense decode.
-- **Fork queue:** (1) **Qwen4's narrow q8_0 mat-vecs**: 40 x 260x8192 at 38 µs per call in the model vs 17 µs for the
-  same kernel standalone (11.6 with 256 threads x 2 rows); 15 x 64x2048 at 13.6 vs 3 µs. Pick the workgroup shape by
-  k / rows and find out why the model's calls take 2x the standalone time (the "hc_*_down_inject 3-4x" lead). (2) The
+- **Maintainer decision pending.** [Memory follow-up](findings/29-decode.md#adaptive-memory-follow-up) confirmed ENOMEM. Fit target 5376 MiB and adaptive cap 4096 completed 262080 tokens in both orders at 10636 MiB peak across depths. Revised replay 1.11×, all outputs matched. Production unchanged.
+- **Session 8, [finding 30](findings/30-planner.md).** Phases 3 and 4 continue. Bounded guidance achieved 1.42× versus installed exploration on prior steps but lost one correct step versus installed guidance. Both agents stalled on sustained maintenance. The 256×2 workgroup cut 260×8192 from 19.74 to 13.67 µs in-model with no consistent whole-turn gain. Keep production b13312 and MTP3. No deployment recommended. [Archive](../results/2026-12-17-s8/NOTES.md).
+- **Session 9 first priority** is the [hybrid plan](findings/30-planner.md#session-9). Measure a Qwen4 CPU expert boundary with its actual dependencies, build lifetime-aware scratch reservation and test recovery separately. Check noisy Qwen4 tg128 against the b13442 backup. No root update identified locally.
+- **Fork queue:** (1) the block plan above. (2) The
   dispatch count: Inkling's 944 non-mat-vec dispatches cost 8.3 ms, several of which mostly wait (depth mix, routing);
   measure what the barriers cost (sync logger) and what further fusion or reordering would save. (3) The fork's
   RMS_NORM+MUL slower than stock's for 4 rows (MTP verification). (4) Long-context attention (finding 18). Revisit the

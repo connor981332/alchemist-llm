@@ -155,3 +155,9 @@ See the [evaluation](2026-12-16-real/eval-report.txt), [identical-work replay](2
 [Session 7](2026-12-17-decode/NOTES.md) covers 168 step runs, host and Vulkan traces,
 draft-width replay, barriers, expert placement and the full-context device loss.
 The [memory follow-up](2026-12-17-decode/memory/NOTES.md) tests a 4096 cap with extra fit headroom.
+
+## 2026-12-17-s8
+
+[Session 8](2026-12-17-s8/NOTES.md) includes 108 agent steps, two continuous
+editing studies, shape-specific dispatch patches, split timing, replay and
+an offline fit study. See [finding 30](../docs/findings/30-planner.md).

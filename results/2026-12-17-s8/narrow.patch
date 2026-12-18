@@ -1,0 +1,52 @@
+--- a/ggml/src/ggml-backend.cpp
++++ b/ggml/src/ggml-backend.cpp
+@@ -2418,7 +2418,17 @@
+         }
+
+         if (!sched->callback_eval) {
++            static const bool trace = getenv("S8_TRACE") != nullptr;
++            const auto start = trace ? ggml_time_us() : 0;
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
++            if (trace) {
++                auto elapsed = ggml_time_us() - start;
++                int experts = 0;
++                for (int j = 0; j < split->graph.n_nodes; ++j) {
++                    experts += split->graph.nodes[j]->op == GGML_OP_MUL_MAT_ID;
++                }
++                fprintf(stderr, "S8 %s %d %lld\n", ggml_backend_name(split_backend), experts, (long long) elapsed);
++            }
+             if (ec != GGML_STATUS_SUCCESS) {
+                 return ec;
+             }
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -4753,6 +4753,9 @@
+     if (ggml_vk_alchemist_sg16(device) && device->subgroup_arithmetic && device->subgroup_require_full_support) {
+         for (uint32_t i = 0; i < mul_mat_vec_max_cols; ++i) {
+             ggml_vk_create_pipeline(device, device->pipeline_mul_mat_vec_q8_0_lean_f32[i], "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {4, 1, 1}, {64, 4, i+1}, 1, true, true, 16);
++            if (i == 0 && getenv("S8_NARROW")) {
++                ggml_vk_create_pipeline(device, device->narrow, "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {1, 1, 1}, {64, 1, 1}, 1, true, true, 16);
++            }
+         }
+     }
+     if (device->subgroup_arithmetic) {
+@@ -7107,6 +7110,9 @@
+     }
+
+     if (a_type == GGML_TYPE_Q8_0 && b_type == GGML_TYPE_F32 && num_cols == 1 && ggml_vk_q8_0_lean(ctx->device)) {
++        if (ctx->device->narrow && ((m == 260 && k == 8192) || (m == 64 && k == 2048))) {
++            return ctx->device->narrow;
++        }
+         return ctx->device->pipeline_mul_mat_vec_q8_0_lean_f32[0];
+     }
+
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1161,6 +1161,7 @@
+     vk_pipeline pipeline_depth_mix_f32;
+     vk_pipeline pipeline_rot_fused_f32, pipeline_rot_fused_f16, pipeline_rot_fused_q8_0;
+     // lean one-token q8_0 mat-vec (Intel Alchemist), replaces the dequant shader and MMVQ for n = 1
++    vk_pipeline narrow;
+     vk_pipeline pipeline_mul_mat_vec_q8_0_lean_f32[mul_mat_vec_max_cols] = {};
+     vk_pipeline pipeline_short_conv_f32;
+     vk_pipeline pipeline_loop_ctrl_down_f32;
