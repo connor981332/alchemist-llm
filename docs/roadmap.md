@@ -30,12 +30,19 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **Session 9 is unfinished:** preparatory rebase and serial checks only, no
+  execution planner implemented. Research `alchemist` is now on b13465 at
+  `d6d660faf`; `alchemist-b13450-backup` preserves the previous tip. Full
+  Vulkan backend tests passed 27432/27432. Inkling tg128 installed/research
+  was 38.15/40.28; noisy Qwen4 was 25.89/25.97. Compare the b13442 backup,
+  then complete the planner implementation and A/B/C validation in the
+  Session 9 request. Production is unchanged. [Preliminary archive](../results/2026-12-18-s9-preliminary/NOTES.md).
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
   `alchemist-b13326-backup`, `alchemist-b13338-backup`, `alchemist-b13345-backup`, `alchemist-b13359-backup`). The `alchemist`
-  branch is on b13450 (fork f291f85b6, backups alchemist-b13397-backup, alchemist-b13411-backup and alchemist-b13442-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.31 vs 38.17 installed). Shaders compile at first use
+  branch is on b13465 (fork d6d660faf, backups alchemist-b13397-backup, alchemist-b13411-backup, alchemist-b13442-backup and alchemist-b13450-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.31 vs 38.17 installed). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:

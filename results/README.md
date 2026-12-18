@@ -161,3 +161,8 @@ The [memory follow-up](2026-12-17-decode/memory/NOTES.md) tests a 4096 cap with 
 [Session 8](2026-12-17-s8/NOTES.md) includes 108 agent steps, two continuous
 editing studies, shape-specific dispatch patches, split timing, replay and
 an offline fit study. See [finding 30](../docs/findings/30-planner.md).
+
+## Session 9 preliminary work
+
+[Rebase and serial baseline](2026-12-18-s9-preliminary/NOTES.md). The
+execution planner and the requested Session 9 experiments remain unfinished.
