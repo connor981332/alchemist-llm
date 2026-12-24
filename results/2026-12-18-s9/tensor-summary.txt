@@ -1,0 +1,1 @@
+Three trace files had identical 340 records, containing no zero fallback hashes.

@@ -1,0 +1,6 @@
+mtp-0-0.json equal= True prompt_tokens= 10996 prompt_ms= 46184.913 decode_ms= 1017.29 drafts= 35 accepted= 17
+mtp-1-1.json equal= True prompt_tokens= 10996 prompt_ms= 46333.097 decode_ms= 1015.733 drafts= 35 accepted= 17
+mtp-2-3.json equal= True prompt_tokens= 10996 prompt_ms= 46207.517 decode_ms= 986.821 drafts= 35 accepted= 17
+mtp-3-3.json equal= True prompt_tokens= 10996 prompt_ms= 46233.227 decode_ms= 1003.902 drafts= 35 accepted= 17
+mtp-4-1.json equal= True prompt_tokens= 10996 prompt_ms= 46467.351 decode_ms= 1026.123 drafts= 35 accepted= 17
+mtp-5-0.json equal= True prompt_tokens= 10996 prompt_ms= 46284.333 decode_ms= 1010.736 drafts= 35 accepted= 17

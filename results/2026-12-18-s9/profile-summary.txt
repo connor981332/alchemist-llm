@@ -1,0 +1,12 @@
+0-off0.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.22 ± 2.87 |
+1-on0.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         25.75 ± 2.87 |
+S9_PROFILE sync_other=20822 sync_other_ms=0.226 sync_vulkan=19537 sync_vulkan_ms=6670.644 tensor_copy=13107 tensor_copy_ms=939.527
+2-on3.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.23 ± 2.48 |
+S9_PROFILE sync_other=5402 sync_other_ms=0.071 sync_vulkan=14397 sync_vulkan_ms=6522.671 tensor_copy=2827 tensor_copy_ms=0.705
+3-off3.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.63 ± 2.11 |
+4-off3.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.27 ± 3.41 |
+5-on3.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.13 ± 3.21 |
+S9_PROFILE sync_other=5402 sync_other_ms=0.074 sync_vulkan=14397 sync_vulkan_ms=6496.584 tensor_copy=2827 tensor_copy_ms=0.720
+6-on0.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.31 ± 2.32 |
+S9_PROFILE sync_other=20822 sync_other_ms=0.231 sync_vulkan=19537 sync_vulkan_ms=6404.813 tensor_copy=13107 tensor_copy_ms=865.218
+7-off0.log | qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.32 ± 1.79 |

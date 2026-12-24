@@ -30,13 +30,29 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **Session 9 is unfinished:** preparatory rebase and serial checks only, no
-  execution planner implemented. Research `alchemist` is now on b13465 at
-  `d6d660faf`; `alchemist-b13450-backup` preserves the previous tip. Full
-  Vulkan backend tests passed 27432/27432. Inkling tg128 installed/research
-  was 38.15/40.28; noisy Qwen4 was 25.89/25.97. Compare the b13442 backup,
-  then complete the planner implementation and A/B/C validation in the
-  Session 9 request. Production is unchanged. [Preliminary archive](../results/2026-12-18-s9-preliminary/NOTES.md).
+- **December 23 continuation:** upstream b13679 was integrated and tested in
+  isolated branch `moonshot-b13679-integration` (`d9ca12a94`); `alchemist` and
+  backup `alchemist-b13465-backup` remain at b13465. Full Vulkan tests passed
+  28646/28646, but Inkling tg128 fell 40.27 to 26.52 tok/s. Generated epilogues
+  recovered 30.74 tok/s, still below baseline. Old depth-mix, loop-controller
+  and short-conv fusion labels disappeared from an intrusive trace. Do not
+  promote until the regression is resolved and both models revalidated.
+  [Resume notes](../results/2026-12-23-s9-resume/NOTES.md).
+- **Session 9, [finding 31](findings/31-expert-boundary-plan.md):** research fork
+  b13465 (`d6d660faf`), full Vulkan suite 27432/27432. The opt-in branch
+  `moonshot-s9-planner` (`a8ed8b872`) preplans Qwen4 cross-device splits and can
+  batch activation plus route reads at CPU expert boundaries. Matched tg128
+  means A/B/C were 26.62/27.10/27.85 tok/s with substantial noise. Boundary
+  hashes and tested server outputs matched; the 10,996-token MTP request showed
+  no convincing total-time gain. No full-context, complete coding-turn or
+  independent memory-admission validation. Production b13312 is unchanged.
+  [Archive and reproduction](../results/2026-12-18-s9/NOTES.md).
+- **Next:** validate the experimental plan and transfer batching at two unseen
+  placements, forward/reverse depths and full context with conservative memory
+  admission; collect full logits and rollback checks, queue timing and real
+  coding-turn replay. Develop lifetime-aware admission and prioritize prompt
+  processing. Keep the bounded 5376 MiB / 4096 cap / MTP3 configuration and
+  production unchanged until evidence supports a separate decision.
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
@@ -99,8 +115,9 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 - **Session 7, [finding 29](findings/29-decode.md).** Adaptive guided led at 1.55× correct steps/hour. Installed guided solved most. Four drafts saved only 2.2 s per 1336 s replay. Keep three.
 - **Maintainer decision pending.** [Memory follow-up](findings/29-decode.md#adaptive-memory-follow-up) confirmed ENOMEM. Fit target 5376 MiB and adaptive cap 4096 completed 262080 tokens in both orders at 10636 MiB peak across depths. Revised replay 1.11×, all outputs matched. Production unchanged.
 - **Session 8, [finding 30](findings/30-planner.md).** Phases 3 and 4 continue. Bounded guidance achieved 1.42× versus installed exploration on prior steps but lost one correct step versus installed guidance. Both agents stalled on sustained maintenance. The 256×2 workgroup cut 260×8192 from 19.74 to 13.67 µs in-model with no consistent whole-turn gain. Keep production b13312 and MTP3. No deployment recommended. [Archive](../results/2026-12-17-s8/NOTES.md).
-- **Session 9 first priority** is the [hybrid plan](findings/30-planner.md#session-9). Measure a Qwen4 CPU expert boundary with its actual dependencies, build lifetime-aware scratch reservation and test recovery separately. Check noisy Qwen4 tg128 against the b13442 backup. No root update identified locally.
-- **Fork queue:** (1) the block plan above. (2) The
+- **Session 9 follow-up:** the b13442/b13465 Qwen4 serial comparison remained noisy (26.05/26.56 tok/s). Planner and full-context validation remain research work; see finding 31. No relevant package update was listed in the local database.
+- **Fork queue:** (1) resolve the b13679 Inkling regression and validate the planner
+  against the resulting upstream baseline. (2) The
   dispatch count: Inkling's 944 non-mat-vec dispatches cost 8.3 ms, several of which mostly wait (depth mix, routing);
   measure what the barriers cost (sync logger) and what further fusion or reordering would save. (3) The fork's
   RMS_NORM+MUL slower than stock's for 4 rows (MTP verification). (4) Long-context attention (finding 18). Revisit the

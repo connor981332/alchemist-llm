@@ -9,7 +9,7 @@ driver and SYCL work focuses on newer Xe2/Xe3 GPUs. Our measurements say the A77
 mostly by **software**, not hardware. This project documents what works today and works on
 closing the gap.
 
-> Status: active. One machine (A770 16 GB), two models, 30 findings. Our llama.cpp fork roughly doubles
+> Status: active. One machine (A770 16 GB), two models, 31 findings. Our llama.cpp fork roughly doubles
 > decode speed on one of them (see below). Results from other Alchemist cards are very welcome — see
 > [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -19,8 +19,10 @@ How fast could a 16 GB Arc A770 run a modern language model if we designed the
 whole inference system for it? Our target is to halve the time for representative
 coding turns. The production llama.cpp fork remains the reference.
 [Session 8](docs/findings/30-planner.md) found that bounded adaptive batching
-trailed the installed guided agent on correct steps per hour. The next experiment
-will plan a complete Qwen4 block inside llama.cpp.
+trailed the installed guided agent on correct steps per hour. [Session 9](docs/findings/31-expert-boundary-plan.md)
+implemented an experimental Qwen4 cross-device plan and batched CPU expert inputs.
+Short serial decode improved in noisy tests; a longer MTP request showed no
+convincing end-to-end gain. Full-context and coding-task validation remain open.
 
 [Finding 23](docs/findings/23-a770-stream.md) measured sustained Vulkan reads
 at 421 GB/s and Inkling’s Q5_K output at 408 GB/s. [Finding 24](docs/findings/24-perfect-draft.md) measured

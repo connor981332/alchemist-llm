@@ -35,3 +35,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 28 | [Real repositories: inference 1.24×, no representative 2×](28-realistic.md) | replay of identical work 1.24×, best agent pairing 1.59×, primary 0.88×. Checkpoints exact; divergence is batch cuts. Decode is now the larger half |
 | 29 | [Decode and correct coding throughput](29-decode.md) | 1.55× adaptive guided, four drafts save 0.16% on replay, adaptive full-context device loss resolved in two configuration retests |
 | 30 | [Plan a complete Qwen4 block](30-planner.md) | bounded guidance 1.42× on previous tasks, behind installed guidance. Isolated wins did not carry through to decode |
+| 31 | [Plan Qwen4 expert boundaries and batch Vulkan reads](31-expert-boundary-plan.md) | experimental; short decode gains with parity checks, long request gain not established |
