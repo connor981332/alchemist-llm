@@ -1,0 +1,50 @@
+dispatches per token: 1637   GPU time: 28.5 ms (~35.1 tok/s at logger overhead)
+weight matmuls:    385 dispatches    14.1 ms  (50%)
+everything else:  1252 dispatches    14.4 ms  (50%), avg 11.5 us each
+
+top 20 ops by GPU time:
+  MUL_MAT_ID_MUL MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128          44 x      3465 us
+  MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128                       29 x      2651 us
+  DEPTH_MIX RMS_NORM(2304,1,1,1)                                              91 x      1941 us
+  FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,    48 x      1921 us
+  MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                                          72 x      1706 us
+  MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128                         17 x      1551 us
+  SHORT_CONV CONCAT                                                          192 x      1541 us
+  LOOP_CTRL CONT                                                              96 x      1532 us
+  RMS_NORM_MUL RMS_NORM(2304,1,1,1)                                          108 x      1171 us
+  MUL_MAT_VEC q8_0 m=2304 n=1 k=3072                                          43 x      1027 us
+  MUL_MAT_VEC q8_0 m=1024 n=1 k=2304                                          86 x      1001 us
+  MUL_MAT_VEC q5_K m=201024 n=1 k=2304                                         1 x       780 us
+  TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID                                          48 x       759 us
+  MUL_MAT_VEC bf16 m=24 n=1 k=2304                                            48 x       573 us
+  DEPTH_MIX CONCAT                                                            28 x       536 us
+  MUL_MAT_VEC f32 m=128 n=1 k=2304                                            48 x       448 us
+  MUL_MAT_VEC q6_K m=3072 n=1 k=2304                                          13 x       415 us
+  REL_BIAS PAD                                                                48 x       399 us
+  ROT L2_NORM                                                                 48 x       397 us
+  MULTI_ADD ADD                                                               48 x       383 us
+dispatches per token: 4036   GPU time: 44.9 ms (~22.3 tok/s at logger overhead)
+weight matmuls:    337 dispatches    10.8 ms  (24%)
+everything else:  3699 dispatches    34.1 ms  (76%), avg 9.2 us each
+
+top 20 ops by GPU time:
+  MOE_DOWN_SUM MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128            44 x      5037 us
+  MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128                       29 x      2681 us
+  CONCAT                                                                     413 x      2639 us
+  ADD                                                                        408 x      2281 us
+  FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,    48 x      2039 us
+  MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                                          72 x      1887 us
+  MUL                                                                        274 x      1880 us
+  RMS_NORM_MUL RMS_NORM(2304,1,1,1)                                          152 x      1772 us
+  RMS_NORM(2304,1,1,1)                                                       104 x      1578 us
+  MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128                         17 x      1500 us
+  SCALE                                                                      197 x      1459 us
+  RMS_NORM(2304,2,1,1)                                                        96 x      1399 us
+  MUL_MAT_VEC f32 m=64 n=1 k=4608                                             96 x      1185 us
+  MUL_MAT_VEC f32 m=2304 n=1 k=64                                            192 x      1170 us
+  MUL_MAT_VEC q8_0 m=1024 n=1 k=2304                                          86 x      1167 us
+  MUL_MAT_VEC q8_0 m=2304 n=1 k=3072                                          43 x      1047 us
+  CPY                                                                        193 x       965 us
+  SOFT_MAX                                                                   120 x       938 us
+  TANH                                                                       193 x       857 us
+  SSM_CONV                                                                   192 x       821 us

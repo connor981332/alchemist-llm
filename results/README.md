@@ -164,5 +164,12 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 
 ## Session 9 preliminary work
 
-[Rebase and serial baseline](2026-12-18-s9-preliminary/NOTES.md). The
-execution planner and the requested Session 9 experiments remain unfinished.
+[Preliminary rebase and serial baseline](2026-12-18-s9-preliminary/NOTES.md), recorded before the planner experiment.
+
+## 2026-12-18-s9
+
+[Session 9 planner, batched transfers and validation](2026-12-18-s9/NOTES.md).
+
+## 2026-12-23-s9-resume
+
+[Upstream rebase attempt and continuation notes](2026-12-23-s9-resume/NOTES.md).

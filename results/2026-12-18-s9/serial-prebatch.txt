@@ -1,0 +1,64 @@
+== 1-b13442.log
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         25.26 ± 3.38 |
+== 2-b13465.log
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.51 ± 2.04 |
+== 3-generic.log
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.46 ± 2.48 |
+== 4-planned.log
+moonshot plan built: mode=1 prepare_us=11 splits=42
+moonshot plan: mode=1 prepare_us=11 executions=2 splits=42
+moonshot plan built: mode=1 prepare_us=12 splits=42
+moonshot plan: mode=1 prepare_us=12 executions=127 splits=42
+moonshot plan built: mode=1 prepare_us=11 splits=42
+moonshot plan: mode=1 prepare_us=11 executions=1 splits=42
+moonshot plan built: mode=1 prepare_us=12 splits=42
+moonshot plan: mode=1 prepare_us=12 executions=127 splits=42
+moonshot plan built: mode=1 prepare_us=11 splits=42
+moonshot plan: mode=1 prepare_us=11 executions=1 splits=42
+moonshot plan built: mode=1 prepare_us=15 splits=42
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.00 ± 2.79 |
+== 5-special.log
+moonshot plan built: mode=2 prepare_us=11 splits=42
+moonshot plan: mode=2 prepare_us=11 executions=2 splits=42
+moonshot plan built: mode=2 prepare_us=14 splits=42
+moonshot plan: mode=2 prepare_us=14 executions=127 splits=42
+moonshot plan built: mode=2 prepare_us=13 splits=42
+moonshot plan: mode=2 prepare_us=13 executions=1 splits=42
+moonshot plan built: mode=2 prepare_us=17 splits=42
+moonshot plan: mode=2 prepare_us=17 executions=127 splits=42
+moonshot plan built: mode=2 prepare_us=11 splits=42
+moonshot plan: mode=2 prepare_us=11 executions=1 splits=42
+moonshot plan built: mode=2 prepare_us=13 splits=42
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.57 ± 2.59 |
+== 6-special.log
+moonshot plan built: mode=2 prepare_us=10 splits=42
+moonshot plan: mode=2 prepare_us=10 executions=2 splits=42
+moonshot plan built: mode=2 prepare_us=11 splits=42
+moonshot plan: mode=2 prepare_us=11 executions=127 splits=42
+moonshot plan built: mode=2 prepare_us=12 splits=42
+moonshot plan: mode=2 prepare_us=12 executions=1 splits=42
+moonshot plan built: mode=2 prepare_us=11 splits=42
+moonshot plan: mode=2 prepare_us=11 executions=127 splits=42
+moonshot plan built: mode=2 prepare_us=11 splits=42
+moonshot plan: mode=2 prepare_us=11 executions=1 splits=42
+moonshot plan built: mode=2 prepare_us=14 splits=42
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.31 ± 2.93 |
+== 7-planned.log
+moonshot plan built: mode=1 prepare_us=11 splits=42
+moonshot plan: mode=1 prepare_us=11 executions=2 splits=42
+moonshot plan built: mode=1 prepare_us=12 splits=42
+moonshot plan: mode=1 prepare_us=12 executions=127 splits=42
+moonshot plan built: mode=1 prepare_us=12 splits=42
+moonshot plan: mode=1 prepare_us=12 executions=1 splits=42
+moonshot plan built: mode=1 prepare_us=13 splits=42
+moonshot plan: mode=1 prepare_us=13 executions=127 splits=42
+moonshot plan built: mode=1 prepare_us=11 splits=42
+moonshot plan: mode=1 prepare_us=11 executions=1 splits=42
+moonshot plan built: mode=1 prepare_us=13 splits=42
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.50 ± 2.51 |
+== 8-generic.log
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         27.11 ± 1.63 |
+== 9-b13465.log
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.60 ± 2.01 |
+== 10-b13442.log
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |   q8_0 |   q8_0 |   1 |           tg128 |         26.83 ± 1.95 |

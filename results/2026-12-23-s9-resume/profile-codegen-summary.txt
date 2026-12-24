@@ -1,0 +1,25 @@
+dispatches per token: 2782   GPU time: 38.2 ms (~26.2 tok/s at logger overhead)
+weight matmuls:     48 dispatches     4.6 ms  (12%)
+everything else:  2734 dispatches    33.6 ms  (88%), avg 12.3 us each
+
+top 20 ops by GPU time:
+  MOE_DOWN_SUM MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128            44 x      4916 us
+  MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq    29 x      2804 us
+  FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,    48 x      2036 us
+  MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq    17 x      1594 us
+  RMS_NORM+MUL RMS_NORM(2304,1,1,1)                                          154 x      1415 us
+  RMS_NORM(2304,2,1,1)                                                        96 x      1386 us
+  RMS_NORM+CONCAT RMS_NORM(2304,1,1,1)                                        96 x      1335 us
+  SOFT_MAX                                                                   120 x      1218 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q8_0 m=1024 n=1 k=2304                       86 x      1187 us
+  MUL_MAT_VEC f32 m=64 n=1 k=4608                                             96 x      1174 us
+  MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                          42 x      1163 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q8_0 m=2304 n=1 k=3072                       43 x      1074 us
+  CPY                                                                        193 x       853 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                      30 x       841 us
+  MUL_MAT+TANH+MUL+SUB MUL_MAT_VEC f32 m=2304 n=1 k=64                        96 x       831 us
+  MUL_MAT+SCALE+TANH+SCALE+[CONT] MUL_MAT_VEC q5_K m=201024 n=1 k=2304         1 x       801 us
+  TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID                                          48 x       746 us
+  CONCAT                                                                     100 x       706 us
+  ADD+SCALE ADD                                                               88 x       633 us
+  ROT L2_NORM                                                                 88 x       606 us

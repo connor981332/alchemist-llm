@@ -307,3 +307,53 @@ There is no evidence here that a new API, more XMX use in one-row decode or
 a standalone runtime would remove that time. XMX utilization was not measured.
 The [Session 9 experiment](findings/30-planner.md#session-9) tests whether a
 different schedule inside the existing runtime buys enough to expand it.
+
+
+## Session 9 assessment — keep the hybrid, validate transfer batching
+
+[Finding 31](findings/31-expert-boundary-plan.md) implements an opt-in Qwen4
+cross-device schedule within the existing ggml scheduler. Equivalent preplanned
+copies did not produce a reliable gain. A separate mode batches activation and
+route transfers into the CPU expert boundary using Vulkan's existing multi-read
+capability; short serial decode improved in a noisy comparison, while a
+10,996-token MTP request showed no convincing total-time gain. The tested CPU
+expert boundary hashes, top-five probabilities, continuations and observed draft
+acceptance matched. These checks do not establish full-logit or full-context
+correctness.
+
+Direction D remains the working choice: keep llama.cpp as compatibility and
+correctness infrastructure, with targeted scheduler and Vulkan changes. The
+per-input transfer path can be improved without proving that ggml or Vulkan must
+be replaced. The present measurements do not justify a standalone runtime or
+establish the total removable framework cost. The planner uses ggml's existing
+lifetime allocator and does not yet perform safe model-level admission; keep
+the manual bounded configuration. Focus next on validated long-context prompt
+processing and complete coding turns, while testing transfer batching across
+new placements, signatures, rollback paths and memory limits.
+
+### Suggested Session 10 prompt
+
+Continue Project Moonshot from finding 31 and the Session 9 archive. Preserve
+production and the bounded adaptive configuration. First investigate the b13679
+Inkling regression and restore its fusion coverage, then rebase and validate
+the experimental planner before testing mode 3's batched Qwen4 CPU expert boundary
+against generic execution at two unseen placements, forward and reverse context
+depths, MTP rejection/rollback, complete logits and selected exact intermediate
+tensors. Safely validate full configured context and desktop headroom before
+changing admission. Measure per-queue and host critical paths with tracing
+overhead, then repeat identical-work server replay and independent coding-task
+checks. Compare the retained dense specialization separately before combining it.
+Use the results to decide whether to expand the planner or focus instead on
+prompt-processing and memory admission. Preserve reproducible patches, raw
+data, findings, and the automatic repository workflow; do not deploy or submit
+upstream without approval.
+
+### Upstream change since the Session 9 measurements
+
+On December 23 the isolated b13679 integration passed backend tests but reduced
+Inkling serial decode from 40.27 to 26.52 tok/s; generated epilogues recovered
+30.74. The research branch therefore remains at b13465. Upstream includes
+Vulkan command-buffer reuse and fused MoE kernels, among other changes, and the
+old Inkling fusion labels disappeared in an intrusive trace. The upstream commits
+were not isolated individually. Reconcile the performance loss and establish
+matched controls before expanding or deploying any result. See [the continuation notes](../results/2026-12-23-s9-resume/NOTES.md).

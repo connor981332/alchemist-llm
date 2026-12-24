@@ -1,0 +1,18 @@
+serial 0 0 equal= True decode_ms= [1628.491, 1646.519] drafts= [(None, None), (None, None)]
+serial 1 1 equal= True decode_ms= [1607.478, 1652.529] drafts= [(None, None), (None, None)]
+serial 2 3 equal= True decode_ms= [1535.478, 1548.663] drafts= [(None, None), (None, None)]
+serial 3 3 equal= True decode_ms= [1549.211, 1569.953] drafts= [(None, None), (None, None)]
+serial 4 1 equal= True decode_ms= [1618.054, 1634.677] drafts= [(None, None), (None, None)]
+serial 5 0 equal= True decode_ms= [1598.811, 1626.774] drafts= [(None, None), (None, None)]
+serial 0 mean_decode_ms 1613.651 1636.646
+serial 1 mean_decode_ms 1612.766 1643.603
+serial 3 mean_decode_ms 1542.345 1559.308
+mtp 0 0 equal= True decode_ms= [1189.363, 890.621] drafts= [(46, 30), (35, 35)]
+mtp 1 1 equal= True decode_ms= [1177.156, 896.773] drafts= [(46, 30), (35, 35)]
+mtp 2 3 equal= True decode_ms= [1172.559, 874.799] drafts= [(46, 30), (35, 35)]
+mtp 3 3 equal= True decode_ms= [1173.541, 863.814] drafts= [(46, 30), (35, 35)]
+mtp 4 1 equal= True decode_ms= [1188.247, 883.774] drafts= [(46, 30), (35, 35)]
+mtp 5 0 equal= True decode_ms= [1194.53, 890.56] drafts= [(46, 30), (35, 35)]
+mtp 0 mean_decode_ms 1191.947 890.591
+mtp 1 mean_decode_ms 1182.702 890.274
+mtp 3 mean_decode_ms 1173.05 869.306
