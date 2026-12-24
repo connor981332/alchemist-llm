@@ -1,0 +1,36 @@
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan-types.h w/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+index 0e0ef98bd..52ae006c3 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ w/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -1213,6 +1213,7 @@ struct vk_device_struct {
+     vk_pipeline pipeline_depth_mix_f32;
+     vk_pipeline pipeline_rot_fused_f32, pipeline_rot_fused_f16, pipeline_rot_fused_q8_0;
+     // lean one-token q8_0 mat-vec (Intel Alchemist), replaces the dequant shader and MMVQ for n = 1
++    vk_pipeline pipeline_q8_wide;
+     vk_pipeline pipeline_mul_mat_vec_q8_0_lean_f32[mul_mat_vec_max_cols] = {};
+     vk_pipeline pipeline_short_conv_f32;
+     vk_pipeline pipeline_loop_ctrl_down_f32;
+diff --git i/ggml/src/ggml-vulkan/ggml-vulkan.cpp w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 198b15939..3aa850b17 100644
+--- i/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5016,6 +5016,9 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     if (ggml_vk_alchemist_sg16(device) && device->subgroup_arithmetic && device->subgroup_require_full_support) {
+         for (uint32_t i = 0; i < mul_mat_vec_max_cols; ++i) {
+             ggml_vk_create_pipeline(device, device->pipeline_mul_mat_vec_q8_0_lean_f32[i], "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {4, 1, 1}, {64, 4, i+1}, 1, true, true, 16);
++            if (i == 0 && getenv("S8_NARROW")) {
++                ggml_vk_create_pipeline(device, device->pipeline_q8_wide, "mul_mat_vec_q8_0_lean_f32_f32", mul_mat_vec_q8_0_lean_f32_f32_len, mul_mat_vec_q8_0_lean_f32_f32_data, "main", 5, sizeof(vk_mat_vec_push_constants), {2, 1, 1}, {256, 2, 1}, 1, true, true, 16);
++            }
+         }
+     }
+     if (device->subgroup_arithmetic) {
+@@ -7429,6 +7432,9 @@ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec(ggml_backend_vk_context *
+     }
+ 
+     if (a_type == GGML_TYPE_Q8_0 && b_type == GGML_TYPE_F32 && d_type == GGML_TYPE_F32 && num_cols == 1 && ggml_vk_q8_0_lean(ctx->device)) {
++        if (ctx->device->pipeline_q8_wide && m == 260 && k == 8192) {
++            return ctx->device->pipeline_q8_wide;
++        }
+         return ctx->device->pipeline_mul_mat_vec_q8_0_lean_f32[0];
+     }
+ 

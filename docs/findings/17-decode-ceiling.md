@@ -34,6 +34,14 @@ when upstreaming starts (roadmap Principles).
 | Qwen4, 16K | 2,978 + 309 | 11.0 ms, 91 | 9.0 ms, 111 | 24.65 | 27% | 22% |
 | Qwen4, 32K | 3,156 + 309 | 11.4 ms, 88 | 9.3 ms, 107 | 25.47 | 29% | 24% |
 
+Session 10 update (b13681, [finding 32](32-pinned-offload.md)), against the short-context ceilings of finding 29. The methods differ from
+the table above (Inkling llama-bench tg128; Qwen4 llama-server at depth 512 with the helper, batched transfers, `-ncmoe 20`, one order):
+
+| model | ceiling @408 GB/s | measured | % of @408 |
+|---|---|---|---|
+| Inkling | 116 | 41.49 | **36%** |
+| Qwen4 | 94 | 33.7 | **36%** |
+
 Qwen4's attention bytes assume every cell is read; its lightning indexer picks 512 cells per token for the attention
 layers, so the true K/V bytes at depth are probably lower (and the 32K row being faster than 16K is measured, not
 explained; the 32K profile's attention is 1.7 ms vs 3.6 ms at 16K).

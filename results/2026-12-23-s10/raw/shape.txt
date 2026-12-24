@@ -1,0 +1,8 @@
+control        order 0: 48 requests, prompt 19480 in   81.8 s, generated 2417 in   90.9 s, sum  172.6 s, wall  172.9 s, differs 0, peak 9614 MiB
+pin            order 0: 48 requests, prompt 19480 in   79.1 s, generated 2417 in   91.2 s, sum  170.3 s, wall  170.6 s, differs 0, peak 9651 MiB
+pin-plan4      order 0: 48 requests, prompt 19480 in   79.7 s, generated 2417 in   88.2 s, sum  167.9 s, wall  168.3 s, differs 0, peak 9651 MiB
+pin-plan4-admit order 0: 48 requests, prompt 19480 in   81.5 s, generated 2417 in   87.9 s, sum  169.4 s, wall  169.7 s, differs 0, peak 10338 MiB
+pin-plan4-admit order 1: 48 requests, prompt 19480 in   81.0 s, generated 2417 in   88.1 s, sum  169.1 s, wall  169.4 s, differs 0, peak 10338 MiB
+pin-plan4      order 1: 48 requests, prompt 19480 in   80.7 s, generated 2417 in   88.2 s, sum  168.8 s, wall  169.1 s, differs 0, peak 9651 MiB
+pin            order 1: 48 requests, prompt 19480 in   78.7 s, generated 2417 in   91.0 s, sum  169.7 s, wall  170.0 s, differs 0, peak 9651 MiB
+control        order 1: 48 requests, prompt 19480 in   81.5 s, generated 2417 in   90.8 s, sum  172.3 s, wall  172.6 s, differs 0, peak 9614 MiB

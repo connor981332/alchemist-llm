@@ -1,0 +1,84 @@
+--- 256 MiB
+BAR nt= 1 r=0 write   76.1 ms (3.5 GB/s)  read1  36.32 ms  read2   0.39 ms
+BAR nt= 1 r=1 write   58.7 ms (4.6 GB/s)  read1   0.36 ms  read2   0.28 ms
+BAR nt= 1 r=2 write   27.1 ms (9.9 GB/s)  read1   0.32 ms  read2   0.30 ms
+BAR nt= 1 r=3 write   26.3 ms (10.2 GB/s)  read1   0.32 ms  read2   0.36 ms
+BAR nt= 4 r=0 write   25.5 ms (10.5 GB/s)  read1   0.35 ms  read2   0.25 ms
+BAR nt= 4 r=1 write   25.6 ms (10.5 GB/s)  read1   0.31 ms  read2   0.31 ms
+BAR nt= 4 r=2 write   25.5 ms (10.5 GB/s)  read1   0.32 ms  read2   0.29 ms
+BAR nt= 4 r=3 write   25.5 ms (10.5 GB/s)  read1   0.40 ms  read2   0.20 ms
+BAR nt= 8 r=0 write   25.7 ms (10.4 GB/s)  read1   0.24 ms  read2   0.32 ms
+BAR nt= 8 r=1 write   25.3 ms (10.6 GB/s)  read1   0.23 ms  read2   0.29 ms
+BAR nt= 8 r=2 write   25.5 ms (10.5 GB/s)  read1   0.21 ms  read2   0.33 ms
+BAR nt= 8 r=3 write   25.5 ms (10.5 GB/s)  read1   0.22 ms  read2   0.39 ms
+BAR nt=12 r=0 write   25.6 ms (10.5 GB/s)  read1   0.22 ms  read2   0.33 ms
+BAR nt=12 r=1 write   25.5 ms (10.5 GB/s)  read1   0.39 ms  read2   0.33 ms
+BAR nt=12 r=2 write   26.8 ms (10.0 GB/s)  read1   0.36 ms  read2   0.51 ms
+BAR nt=12 r=3 write   25.7 ms (10.5 GB/s)  read1   0.32 ms  read2   0.23 ms
+GPU copy from pinned r=0   12.2 ms (22.1 GB/s)
+GPU copy from pinned r=1   12.1 ms (22.1 GB/s)
+GPU copy from pinned r=2   12.1 ms (22.1 GB/s)
+GPU copy from pinned r=3   12.1 ms (22.2 GB/s)
+BAR nt= 1 r=0 write   27.3 ms (9.8 GB/s)  read1   0.62 ms  read2   0.28 ms
+BAR nt= 1 r=1 write   27.9 ms (9.6 GB/s)  read1   0.53 ms  read2   0.42 ms
+BAR nt= 1 r=2 write   27.5 ms (9.8 GB/s)  read1   0.34 ms  read2   0.35 ms
+BAR nt= 1 r=3 write   26.2 ms (10.2 GB/s)  read1   0.37 ms  read2   0.53 ms
+BAR nt= 4 r=0 write   25.3 ms (10.6 GB/s)  read1   0.26 ms  read2   0.47 ms
+BAR nt= 4 r=1 write   25.5 ms (10.5 GB/s)  read1   0.41 ms  read2   0.37 ms
+BAR nt= 4 r=2 write   25.3 ms (10.6 GB/s)  read1   0.25 ms  read2   0.40 ms
+BAR nt= 4 r=3 write   25.4 ms (10.6 GB/s)  read1   0.31 ms  read2   0.35 ms
+BAR nt= 8 r=0 write   25.8 ms (10.4 GB/s)  read1   0.37 ms  read2   0.41 ms
+BAR nt= 8 r=1 write   27.0 ms (9.9 GB/s)  read1   0.31 ms  read2   0.34 ms
+BAR nt= 8 r=2 write   26.9 ms (10.0 GB/s)  read1   0.31 ms  read2   0.33 ms
+BAR nt= 8 r=3 write   26.1 ms (10.3 GB/s)  read1   0.28 ms  read2   0.41 ms
+BAR nt=12 r=0 write   25.2 ms (10.7 GB/s)  read1   0.26 ms  read2   0.14 ms
+BAR nt=12 r=1 write   25.5 ms (10.5 GB/s)  read1   0.31 ms  read2   0.52 ms
+BAR nt=12 r=2 write   25.3 ms (10.6 GB/s)  read1   0.28 ms  read2   0.14 ms
+BAR nt=12 r=3 write   25.3 ms (10.6 GB/s)  read1   0.28 ms  read2   0.39 ms
+GPU copy from pinned r=0   14.6 ms (18.4 GB/s)
+GPU copy from pinned r=1   14.5 ms (18.6 GB/s)
+GPU copy from pinned r=2   14.4 ms (18.7 GB/s)
+GPU copy from pinned r=3   14.5 ms (18.6 GB/s)
+verify: ok
+--- 1024 MiB
+BAR nt= 1 r=0 write  286.2 ms (3.8 GB/s)  read1 174.62 ms  read2   0.29 ms
+BAR nt= 1 r=1 write  202.0 ms (5.3 GB/s)  read1   0.41 ms  read2   0.24 ms
+BAR nt= 1 r=2 write  101.3 ms (10.6 GB/s)  read1   0.36 ms  read2   0.29 ms
+BAR nt= 1 r=3 write  105.2 ms (10.2 GB/s)  read1   0.37 ms  read2   0.28 ms
+BAR nt= 4 r=0 write  101.7 ms (10.6 GB/s)  read1   0.43 ms  read2   0.46 ms
+BAR nt= 4 r=1 write  101.5 ms (10.6 GB/s)  read1   0.37 ms  read2   0.36 ms
+BAR nt= 4 r=2 write  104.0 ms (10.3 GB/s)  read1   0.39 ms  read2   0.43 ms
+BAR nt= 4 r=3 write  100.6 ms (10.7 GB/s)  read1   0.42 ms  read2   0.39 ms
+BAR nt= 8 r=0 write  101.0 ms (10.6 GB/s)  read1   0.41 ms  read2   0.46 ms
+BAR nt= 8 r=1 write  103.8 ms (10.3 GB/s)  read1   0.34 ms  read2   0.36 ms
+BAR nt= 8 r=2 write  100.6 ms (10.7 GB/s)  read1   0.30 ms  read2   0.47 ms
+BAR nt= 8 r=3 write  101.2 ms (10.6 GB/s)  read1   0.30 ms  read2   0.65 ms
+BAR nt=12 r=0 write  101.4 ms (10.6 GB/s)  read1   0.49 ms  read2   0.41 ms
+BAR nt=12 r=1 write  101.5 ms (10.6 GB/s)  read1   0.33 ms  read2   0.52 ms
+BAR nt=12 r=2 write  101.4 ms (10.6 GB/s)  read1   0.30 ms  read2   0.65 ms
+BAR nt=12 r=3 write  102.0 ms (10.5 GB/s)  read1   0.33 ms  read2   0.48 ms
+GPU copy from pinned r=0   57.4 ms (18.7 GB/s)
+GPU copy from pinned r=1   57.0 ms (18.8 GB/s)
+GPU copy from pinned r=2   57.2 ms (18.8 GB/s)
+GPU copy from pinned r=3   56.8 ms (18.9 GB/s)
+BAR nt= 1 r=0 write  105.9 ms (10.1 GB/s)  read1   0.53 ms  read2   0.53 ms
+BAR nt= 1 r=1 write  107.2 ms (10.0 GB/s)  read1   0.40 ms  read2   0.48 ms
+BAR nt= 1 r=2 write  107.4 ms (10.0 GB/s)  read1   0.53 ms  read2   0.47 ms
+BAR nt= 1 r=3 write  108.1 ms (9.9 GB/s)  read1   0.32 ms  read2   0.51 ms
+BAR nt= 4 r=0 write  106.3 ms (10.1 GB/s)  read1   0.35 ms  read2   0.46 ms
+BAR nt= 4 r=1 write  103.9 ms (10.3 GB/s)  read1   0.39 ms  read2   0.42 ms
+BAR nt= 4 r=2 write  106.1 ms (10.1 GB/s)  read1   0.50 ms  read2   0.44 ms
+BAR nt= 4 r=3 write  105.9 ms (10.1 GB/s)  read1   0.43 ms  read2   0.34 ms
+BAR nt= 8 r=0 write  101.6 ms (10.6 GB/s)  read1   0.37 ms  read2   0.38 ms
+BAR nt= 8 r=1 write  102.5 ms (10.5 GB/s)  read1   0.38 ms  read2   0.48 ms
+BAR nt= 8 r=2 write  103.5 ms (10.4 GB/s)  read1   0.49 ms  read2   0.37 ms
+BAR nt= 8 r=3 write  102.8 ms (10.4 GB/s)  read1   0.49 ms  read2   0.38 ms
+BAR nt=12 r=0 write  101.7 ms (10.6 GB/s)  read1   0.49 ms  read2   0.35 ms
+BAR nt=12 r=1 write  100.1 ms (10.7 GB/s)  read1   0.39 ms  read2   0.50 ms
+BAR nt=12 r=2 write  101.9 ms (10.5 GB/s)  read1   0.43 ms  read2   0.38 ms
+BAR nt=12 r=3 write  100.3 ms (10.7 GB/s)  read1   0.52 ms  read2   0.31 ms
+GPU copy from pinned r=0   57.0 ms (18.8 GB/s)
+GPU copy from pinned r=1   57.0 ms (18.8 GB/s)
+GPU copy from pinned r=2   57.1 ms (18.8 GB/s)
+GPU copy from pinned r=3   57.2 ms (18.8 GB/s)
+verify: ok

@@ -1,0 +1,12 @@
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 0, "pn": 546, "pms": 1926.094, "gn": 9, "gms": 206.72, "dn": 6, "da": 6, "vram": 9607.21875}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 1, "pn": 433, "pms": 1744.051, "gn": 22, "gms": 697.743, "dn": 24, "da": 13, "vram": 9601.33203125}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 2, "pn": 520, "pms": 2130.054, "gn": 30, "gms": 1769.687, "dn": 57, "da": 10, "vram": 9604.08984375}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 3, "pn": 272, "pms": 1309.401, "gn": 11, "gms": 379.856, "dn": 12, "da": 6, "vram": 9604.08984375}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 4, "pn": 63, "pms": 717.349, "gn": 33, "gms": 2487.023, "dn": 78, "da": 6, "vram": 9612.10546875}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 5, "pn": 473, "pms": 1929.082, "gn": 10, "gms": 293.459, "dn": 9, "da": 6, "vram": 9607.34375}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 6, "pn": 82, "pms": 668.26, "gn": 22, "gms": 641.884, "dn": 21, "da": 14, "vram": 9613.35546875}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 7, "pn": 435, "pms": 1690.988, "gn": 12, "gms": 922.601, "dn": 30, "da": 1, "vram": 9607.34375}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 8, "pn": 61, "pms": 654.454, "gn": 22, "gms": 529.251, "dn": 18, "da": 15, "vram": 9613.35546875}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 9, "pn": 435, "pms": 1773.007, "gn": 20, "gms": 456.703, "dn": 15, "da": 14, "vram": 9607.34375}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 10, "pn": 585, "pms": 2252.673, "gn": 564, "gms": 24733.967, "dn": 792, "da": 299, "vram": 9610.10546875}
+{"arm": "pinned", "order": 0, "task": "moreit-even", "step": 0, "i": 11, "pn": 25, "pms": 511.156, "gn": 5, "gms": 109.271, "dn": 3, "da": 3, "vram": 9616.1171875}
