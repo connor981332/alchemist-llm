@@ -75,3 +75,5 @@ in the backup and research branches.
 The local package database listed no relevant updates. No model service was
 stopped; the GPU helper remained active. The final kernel journal check found
 zero Machine Check matches. `sysinfo.txt` records the resumed environment.
+
+Session handoff: [project PR #24](https://github.com/connor981332/alchemist-llm/pull/24).
