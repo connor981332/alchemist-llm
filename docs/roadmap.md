@@ -30,35 +30,29 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **December 23 continuation:** upstream b13679 was integrated and tested in
-  isolated branch `moonshot-b13679-integration` (`d9ca12a94`); `alchemist` and
-  backup `alchemist-b13465-backup` remain at b13465. Full Vulkan tests passed
-  28646/28646, but Inkling tg128 fell 40.27 to 26.52 tok/s. Generated epilogues
-  recovered 30.74 tok/s, still below baseline. Old depth-mix, loop-controller
-  and short-conv fusion labels disappeared from an intrusive trace. Do not
-  promote until the regression is resolved and both models revalidated.
-  [Resume notes](../results/2026-12-23-s9-resume/NOTES.md).
-- **Session 9, [finding 31](findings/31-expert-boundary-plan.md):** research fork
-  b13465 (`d6d660faf`), full Vulkan suite 27432/27432. The opt-in branch
-  `moonshot-s9-planner` (`a8ed8b872`) preplans Qwen4 cross-device splits and can
-  batch activation plus route reads at CPU expert boundaries. Matched tg128
-  means A/B/C were 26.62/27.10/27.85 tok/s with substantial noise. Boundary
-  hashes and tested server outputs matched; the 10,996-token MTP request showed
-  no convincing total-time gain. No full-context, complete coding-turn or
-  independent memory-admission validation. Production b13312 is unchanged.
-  [Archive and reproduction](../results/2026-12-18-s9/NOTES.md).
-- **Next:** validate the experimental plan and transfer batching at two unseen
-  placements, forward/reverse depths and full context with conservative memory
-  admission; collect full logits and rollback checks, queue timing and real
-  coding-turn replay. Develop lifetime-aware admission and prioritize prompt
-  processing. Keep the bounded 5376 MiB / 4096 cap / MTP3 configuration and
-  production unchanged until evidence supports a separate decision.
+- **Session 10, [finding 32](findings/32-pinned-offload.md):** the Inkling regression is fixed. The fork's local `alchemist` is on
+  **b13681** (`3ab5a2feb`, 28636/28636, backup `alchemist-b13465-backup`): Inkling tg128 41.49 vs 40.19, prompt -1%, Qwen4 serial -5.3%
+  ms/token. Not pushed: `origin/alchemist` still holds the production commit. Research branch `moonshot-s10` (`365dffd91`, local; patch in
+  the archive). Qwen4 with pinned host weights, offload threshold 288 and batched CPU expert transfers: coding-turn shapes 171.1 → 156.5 s
+  (-8.6%), cold 262,000 tokens 934 → 659 s. Preplanning alone, the 256x2 shader and upstream's MoE cache are rejected.
+  [Archive](../results/2026-12-23-s10/NOTES.md).
+- **New research control (Qwen4):** `-lm none`, `GGML_OP_OFFLOAD_MIN_BATCH=288`, `GGML_MOONSHOT_PLAN=4`, `LLAMA_ADMIT=2`, with the same
+  5376 MiB fit target, `LLAMA_UBATCH_MAX=4096`, `-b 8192 -ub 1024`, q8_0 KV and MTP3. 288 only makes sense with `-lm none`.
+- **Session 11 starts here:**
+  1. **Expert-granular placement.** Decode is 56% of a turn and the CPU and GPU take turns. Keep the hot experts of every layer in VRAM and run
+     the misses on the CPU *at the same time*, with the lookup inside the Vulkan graph. A trace puts a cache of half the experts at 95% hits;
+     upstream's cache loses only through its host round trip per layer. Start with a one-layer prototype and its overlap.
+  2. The same hot set should cut uploads for prompts of 100-1023 tokens (41% of a turn). Measure the upload share first.
+  3. Count the backend scratch (~4 KB per cell, 930 MiB at 262K) in admission, then retry a lower fit target.
+  4. Record a new set of agent prompts that can be kept, and run the correct-steps evaluation on the new control.
+- **Waiting on the maintainer:** whether to deploy b13681 plus the Qwen4 settings (production is still b13312), and whether to push
+  the rebased `alchemist` (needs a force push).
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
   `alchemist-b13259-backup`, `alchemist-b13269-backup`, `alchemist-b13298-backup`, `alchemist-b13312-backup`,
   `alchemist-b13326-backup`, `alchemist-b13338-backup`, `alchemist-b13345-backup`, `alchemist-b13359-backup`). The `alchemist`
-  branch is on b13465 (fork d6d660faf, backups alchemist-b13397-backup, alchemist-b13411-backup, alchemist-b13442-backup and alchemist-b13450-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.31 vs 38.17 installed). Shaders compile at first use
+  branch was on b13465 until session 10 (fork d6d660faf, backups alchemist-b13397-backup, alchemist-b13411-backup, alchemist-b13442-backup and alchemist-b13450-backup) with generated epilogues off on Alchemist by default (Inkling tg128 40.31 vs 38.17 installed). Shaders compile at first use
   (shaderc): GLSL errors show up as an abort the first time a pipeline is used, not at build time.
 - **GPU helper installed** (2026-12-15, maintainer): `llama-gpu-awake`, forcewake + 2400 MHz floor while llama-server
   works (`FORCEWAKE=1`). Service numbers from now on are with it; llama-bench doesn't trigger it. Off:

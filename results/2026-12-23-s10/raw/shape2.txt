@@ -1,0 +1,6 @@
+control        order 0: 48 requests, prompt 19480 in   80.8 s, generated 2417 in   90.6 s, sum  171.4 s, wall  171.7 s, differs 0, peak 9614 MiB
+pin-t288       order 0: 48 requests, prompt 19480 in   68.8 s, generated 2397 in   90.6 s, sum  159.3 s, wall  159.6 s, differs 0, peak 9655 MiB
+pin-t288-plan4 order 0: 48 requests, prompt 19480 in   68.7 s, generated 2397 in   87.8 s, sum  156.5 s, wall  156.8 s, differs 0, peak 9651 MiB
+pin-t288-plan4 order 1: 48 requests, prompt 19480 in   68.7 s, generated 2397 in   87.7 s, sum  156.4 s, wall  156.7 s, differs 0, peak 9651 MiB
+pin-t288       order 1: 48 requests, prompt 19480 in   70.0 s, generated 2397 in   92.2 s, sum  162.1 s, wall  162.4 s, differs 0, peak 9655 MiB
+control        order 1: 48 requests, prompt 19480 in   80.3 s, generated 2417 in   90.6 s, sum  170.8 s, wall  171.1 s, differs 0, peak 9614 MiB

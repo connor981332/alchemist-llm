@@ -173,3 +173,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-23-s9-resume
 
 [Upstream rebase attempt and continuation notes](2026-12-23-s9-resume/NOTES.md).
+
+## 2026-12-23-s10
+
+[Session 10: b13681 port, pinned offload, transfer batching and admission](2026-12-23-s10/NOTES.md).

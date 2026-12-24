@@ -1,0 +1,19 @@
+arm             depth   pp t/s   ms/tok    sd  tok/s  busy   VRAM  per-order ms/tok | hashes
+final           32768    552.0   25.906  0.00  38.60  0.49  10375  25.91 | 43218305eb
+control         32768    457.2   25.492  0.00  39.23  0.51  10509  25.49 | 43218305eb
+final          262000    397.4   26.357  0.00  37.94  0.47  11665  26.36 | 0c4eea3699
+control        262000    280.4   24.464  0.00  40.88  0.52  11397  24.46 | 0c4eea3699
+I common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (38 overflowing),   9165 MiB used,   5493 MiB free
+ W ~llama_context:    Vulkan0 compute buffer size of 1279.6232 MiB, does not match expectation of 587.0839 MiB
+ W ~llama_context: Vulkan_Host compute buffer size of 321.4297 MiB, does not match expectation of 180.0352 MiB
+I common_params_fit_impl:   - Vulkan0 (Intel(R) Arc(tm) A770 Graphics (DG2)): 42 layers (39 overflowing),   9267 MiB used,   5391 MiB free
+I admit_probe: ubatch  2048 fits up to 237568 of 262144 cells (the estimate allows 131072)
+I admit_probe: ubatch  4096 fits up to 73728 of 262144 cells (the estimate allows 65536)
+I admit_probe: ubatch  2048 fits up to 204800 of 262144 cells (the estimate allows 131072)
+I admit_probe: ubatch  4096 fits up to 65536 of 262144 cells (the estimate allows 65536)
+I admit_probe: ubatch  2048 fits up to 204800 of 262144 cells (the estimate allows 131072)
+I admit_probe: ubatch  4096 fits up to 65536 of 262144 cells (the estimate allows 65536)
+I admit_probe: ubatch  2048 fits up to 237568 of 262144 cells (the estimate allows 131072)
+I admit_probe: ubatch  4096 fits up to 73728 of 262144 cells (the estimate allows 65536)
+ W ~llama_context:    Vulkan0 compute buffer size of 1279.6232 MiB, does not match expectation of 1272.2675 MiB
+ W ~llama_context: Vulkan_Host compute buffer size of 337.4688 MiB, does not match expectation of 322.0078 MiB

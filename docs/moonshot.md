@@ -357,3 +357,25 @@ Vulkan command-buffer reuse and fused MoE kernels, among other changes, and the
 old Inkling fusion labels disappeared in an intrusive trace. The upstream commits
 were not isolated individually. Reconcile the performance loss and establish
 matched controls before expanding or deploying any result. See [the continuation notes](../results/2026-12-23-s9-resume/NOTES.md).
+
+## Session 10 reassessment — the schedule is the limit, not Vulkan
+
+[Finding 32](findings/32-pinned-offload.md) resolves the regression above and tests the Session 9 planner.
+
+**How far the existing backend goes.** Every gain this session was a targeted change or a setting: matchers for the new graph (+3.2% Inkling),
+command-buffer replay from upstream (Qwen4 -5% ms/token), one submission per CPU boundary (-5 to -6% serial), pinned weights with a
+lower threshold (-6% per turn). Nothing here needed a new engine, and upstream now does the persistent execution that was one
+argument for one.
+
+**Removable with targeted changes.** Upload path, offload threshold, boundary submissions, fusion coverage, scheduler memory estimates.
+Mostly done. Backend scratch accounting is next.
+
+**Needs a specialized scheduler.** The CPU and GPU take turns on whole layers, so the GPU is busy 57-69% of a serial Qwen4 token.
+Splitting *within* a layer, hot experts on the GPU and misses on the CPU at the same time, needs a lookup inside the graph and a
+partial-result merge that ggml's split model does not express. This is the next investment. It can live inside llama.cpp.
+
+**Would need a compiler.** Whole-layer kernels to remove the wait between small dispatches. Replay removed the recording cost and left the
+rest, so the case is narrower than in session 8. Not supported by evidence yet.
+
+**Assumptions corrected.** The 1024-token threshold belonged to mmap'd weights. The planner's value was the batching. Isolated prompt
+gains (+27%) were worth 1.4% per turn until the threshold moved, because most agent prompts are a few hundred tokens.

@@ -1,0 +1,7 @@
+40 layers, 256 experts, 827 one-token steps, 20400 MiB experts, per expert 1.81-2.20 MiB
+static top 25% per layer, ranked on the first half: hit 70.0%, lookups with no miss 19.7%, misses/token 96 of 320
+static top 50% per layer, ranked on the first half: hit 85.8%, lookups with no miss 46.2%, misses/token 45 of 320
+static top 75% per layer, ranked on the first half: hit 91.2%, lookups with no miss 59.7%, misses/token 28 of 320
+global LRU 25%: hit 84.4%, no miss 36.9%, misses/token 50
+global LRU 50%: hit 94.9%, no miss 69.8%, misses/token 16
+global LRU 75%: hit 98.7%, no miss 91.0%, misses/token 4

@@ -36,3 +36,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 29 | [Decode and correct coding throughput](29-decode.md) | 1.55× adaptive guided, four drafts save 0.16% on replay, adaptive full-context device loss resolved in two configuration retests |
 | 30 | [Plan a complete Qwen4 block](30-planner.md) | bounded guidance 1.42× on previous tasks, behind installed guidance. Isolated wins did not carry through to decode |
 | 31 | [Plan Qwen4 expert boundaries and batch Vulkan reads](31-expert-boundary-plan.md) | experimental; short decode gains with parity checks, long request gain not established |
+| 32 | [Pin the host experts and send smaller prompts to the GPU](32-pinned-offload.md) | coding-turn shapes -8.6%, cold 262K prompt -29%. Inkling regression fixed on b13681. Not deployed |

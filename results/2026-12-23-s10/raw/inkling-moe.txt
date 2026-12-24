@@ -1,0 +1,8 @@
+OLD=1 :          40.25 ± 0.10 
+GGML_VK_MOE_FUSE=3 :          37.99 ± 0.12 
+GGML_VK_MOE_FUSE=1 :          41.39 ± 0.25 
+GGML_VK_DISABLE_GRAPH_REPLAY=1 :          37.75 ± 0.13 
+GGML_VK_DISABLE_GRAPH_REPLAY=1 :          37.75 ± 0.11 
+GGML_VK_MOE_FUSE=1 :          41.47 ± 0.15 
+GGML_VK_MOE_FUSE=3 :          38.00 ± 0.05 
+OLD=1 :          40.23 ± 0.04 

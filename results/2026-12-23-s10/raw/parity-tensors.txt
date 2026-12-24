@@ -1,0 +1,6 @@
+serial mode 0: 3432 boundary records, sha 87654e4d93de, zero hashes 156
+serial mode 3: 3432 boundary records, sha 87654e4d93de, zero hashes 156
+serial mode 4: 3432 boundary records, sha 87654e4d93de, zero hashes 156
+mtp mode 0: 1352 boundary records, sha 8654c6c6d1a4, zero hashes 1352
+mtp mode 3: 1352 boundary records, sha 8654c6c6d1a4, zero hashes 1352
+mtp mode 4: 1352 boundary records, sha 8654c6c6d1a4, zero hashes 1352
