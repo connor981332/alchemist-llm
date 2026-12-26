@@ -1,0 +1,12 @@
+== layers
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           pp512 |        545.33 ± 3.61 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           tg128 |         31.55 ± 0.17 |
+== split
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         40 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           pp512 |       608.05 ± 47.85 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         40 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           tg128 |         39.94 ± 0.24 |
+== split
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         40 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           pp512 |       642.05 ± 11.53 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         40 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           tg128 |         39.58 ± 0.59 |
+== layers
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           pp512 |        547.37 ± 4.92 |
+| qwen4exp 35B.A3B Q4_K - Medium |  33.74 GiB |    56.38 B | Vulkan     |  99 |         20 |    1024 |     1024 |   q8_0 |   q8_0 |   1 |       none |           tg128 |         33.03 ± 0.51 |

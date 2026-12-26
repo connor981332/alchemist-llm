@@ -25,6 +25,8 @@ Short serial decode improved in noisy tests; a longer MTP request showed no
 convincing end-to-end gain. Full-context and coding-task validation remain open.
 [Session 10](docs/findings/32-pinned-offload.md) pinned the host experts, moved smaller prompts to the GPU and batched the CPU
 transfers: a replay of coding-turn sizes fell from 171 to 157 s and a cold 262K-token prompt from 934 to 659 s. Not deployed.
+[Session 11](docs/findings/34-split-experts.md) splits each layer's experts between the GPU and the CPU, which work at the same time: against
+Session 10's configuration, Qwen4 decode took 24% less time with MTP and the replay ran 1.19× faster. A 52K-token prompt was 5% slower. A prototype.
 
 [Finding 23](docs/findings/23-a770-stream.md) measured sustained Vulkan reads
 at 421 GB/s and Inkling’s Q5_K output at 408 GB/s. [Finding 24](docs/findings/24-perfect-draft.md) measured

@@ -1,0 +1,12 @@
+layers {"label": "layers", "prompt_tokens": 52036, "prompt_tps": 511.6, "gen_tokens": 256, "gen_tps": 30.1, "wall_s": 110.2, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 298, "draft_accepted": 155}
+layers peak MiB 10690.1
+layers error lines 0
+split {"label": "split", "prompt_tokens": 52036, "prompt_tps": 489.2, "gen_tokens": 256, "gen_tps": 36.9, "wall_s": 113.3, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 299, "draft_accepted": 154}
+split peak MiB 10311.3
+split error lines 0
+split {"label": "split", "prompt_tokens": 52036, "prompt_tps": 486.1, "gen_tokens": 256, "gen_tps": 37.2, "wall_s": 113.9, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 299, "draft_accepted": 154}
+split peak MiB 10311.3
+split error lines 0
+layers {"label": "layers", "prompt_tokens": 52036, "prompt_tps": 515.6, "gen_tokens": 256, "gen_tps": 29.9, "wall_s": 109.5, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 298, "draft_accepted": 155}
+layers peak MiB 10690.1
+layers error lines 0

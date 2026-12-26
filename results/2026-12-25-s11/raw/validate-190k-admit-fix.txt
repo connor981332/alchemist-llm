@@ -1,0 +1,6 @@
+split {"label": "split", "prompt_tokens": 52036, "prompt_tps": 492.1, "gen_tokens": 256, "gen_tps": 37.6, "wall_s": 112.5, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 299, "draft_accepted": 154}
+split peak MiB 10507.1
+split error lines 0
+layers {"label": "layers", "prompt_tokens": 52036, "prompt_tps": 512.0, "gen_tokens": 256, "gen_tps": 30.6, "wall_s": 110.0, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 300, "draft_accepted": 155}
+layers peak MiB 10543
+layers error lines 0

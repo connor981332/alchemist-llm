@@ -1,0 +1,3 @@
+split {"label": "split", "prompt_tokens": 242727, "prompt_tps": 398.4, "gen_tokens": 256, "gen_tps": 39.5, "wall_s": 615.8, "finish": "length", "reasoning_chars": 0, "needle_found": true, "draft_n": 258, "draft_accepted": 168}
+split peak MiB 11755
+split error lines 0

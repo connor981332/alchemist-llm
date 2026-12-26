@@ -1,0 +1,2 @@
+layers       correct 22/24   148.3 s     534 correct/h  5804 tokens  21.76 ms/tok  accepted 86.7%  failed tasks [4]
+bal          correct 22/24   108.9 s     727 correct/h  5334 tokens  16.85 ms/tok  accepted 88.5%  failed tasks [1]

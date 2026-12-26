@@ -38,3 +38,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 31 | [Plan Qwen4 expert boundaries and batch Vulkan reads](31-expert-boundary-plan.md) | experimental; short decode gains with parity checks, long request gain not established |
 | 32 | [Pin the host experts and send smaller prompts to the GPU](32-pinned-offload.md) | coding-turn shapes -8.6%, cold 262K prompt -29%. Inkling regression fixed on b13681. Not deployed |
 | 33 | [A770 release check before Session 11](33-refresh.md) | b13719 passed 28,911 tests. Serial tg128 improved versus installed b13312 on both models |
+| 34 | [Split a layer's experts between the GPU and the CPU](34-split-experts.md) | Qwen4 decode -24% with MTP3, replay 1.19× at equal VRAM. Overlap alone about 8%. A 52K prompt 5% slower. Prototype |

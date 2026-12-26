@@ -30,6 +30,18 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **Session 11, [finding 34](findings/34-split-experts.md).** Qwen4's experts are now split one by one: the GPU runs the resident ones while the
+  CPU computes the misses, inside one Vulkan graph. Research branch `moonshot-s11` (`bc1a55382`, local, on b13719; patch in the archive). At the
+  Session 10 control's peak VRAM and 262K context: MTP3 25.8 → 19.5 ms/token, serial 36.9 → 26.1, coding-turn replay 96.1 → 80.7 s (1.19×),
+  300-600 token cold prompts -26 to -32%. The overlap alone is 7.6-8.8% of decode. A 52K prompt is 5% **slower**. Run-time expert swaps are
+  rejected in simulation. No agent evaluation. [Archive](../results/2026-12-25-s11/NOTES.md).
+- **Session 12 (phase 4), in this order.** (1) The long-prompt loss: why admission caps 4096-token ubatches at 24,576 cells for the split graph
+  (probe and allocator sizes disagree), and test that this is the cause. (2) Teach `--fit` about `LLAMA_HOT_MIB` and count the
+  ~930 MiB scratch, then give the experts all VRAM that is safely free: hits are only 25-30% at 262K against 90% at 32K. (3) Stability:
+  several slots, context shift, cancelled requests, sampling, a long soak. (4) A real multi-step agent evaluation before any deployment
+  proposal. (5) Try the split on Inkling, which has other experts and loops.
+- **Pending maintainer decisions** — whether to publish the rebased fork and the research branch, and changing production. The split is a prototype:
+  don't deploy it before items 1-4.
 - **Pre-Session 11 refresh, [finding 33](findings/33-refresh.md).** Local `alchemist` is now b13719
   (`71fe491ed`, 28,911/28,911 Vulkan tests). Backup `alchemist-b13681-backup` and remote `origin/alchemist`
   were both verified at `3ab5a2feb`. [Start Session 11 with this prompt](session-11.md).
@@ -40,12 +52,6 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   [Archive](../results/2026-12-23-s10/NOTES.md).
 - **New research control (Qwen4):** `-lm none`, `GGML_OP_OFFLOAD_MIN_BATCH=288`, `GGML_MOONSHOT_PLAN=4`, `LLAMA_ADMIT=2`, with the same
   5376 MiB fit target, `LLAMA_UBATCH_MAX=4096`, `-b 8192 -ub 1024`, q8_0 KV and MTP3. 288 only makes sense with `-lm none`.
-- **Session 11** (phase 4). Port the four research commits to a separate branch before using the control above.
-  Measure one layer with concurrent CPU misses and GPU hits. Half capacity gave 85.8% static hits and 94.9% global
-  LRU hits on one trace. Include refresh costs. Decode was 56% of replay time. Then profile short-prompt uploads,
-  account for scratch at 262K and evaluate correct steps on reusable prompts.
-- **Pending maintainer decisions** — publishing rebased fork history and changing production. The b13719 base
-  alone lacks the Session 10 planner and admission changes.
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
@@ -175,8 +181,10 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [x] Decode ceiling table (finding 17, `scripts/decode_ceiling.py`): both models at 27-30% of 408 GB/s.
 - [x] Count the xe FA scratch in memory planning (finding 13): reserved in the compute buffer.
 - [ ] Loop-aware `--fit` / `--n-cpu-moe` (finding 03): small upstream patch.
-- [ ] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
-      expert placement, hotness, prefetch.
+- [~] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
+      expert placement, hotness, prefetch. Session 11's prototype places by expert and leaves rarely used ones to the CPU (finding 34).
+- [~] Split a layer's experts between GPU and CPU with overlap (finding 34): works for Qwen4 decode and prompts in the research branch.
+      Left: the loss on long prompts, `--fit`, stability, an agent evaluation.
 - [ ] Smaller: repack NVFP4 to an integer format at load (~7% of Inkling decode); DSpark speculative
       decoding for Inkling (PR #32218); xe kernel driver vs i915; OpenVINO backend.
 

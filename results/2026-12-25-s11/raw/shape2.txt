@@ -1,0 +1,4 @@
+layers         order 0: 28 requests, prompt 12451 in   42.7 s, generated 1358 in   53.6 s, sum   96.3 s, wall   96.5 s, differs 0, peak 9874 MiB
+bal            order 0: 28 requests, prompt 12451 in   33.9 s, generated 1377 in   44.3 s, sum   78.2 s, wall   78.4 s, differs 0, peak 9874 MiB
+bal            order 1: 28 requests, prompt 12451 in   33.6 s, generated 1373 in   44.3 s, sum   78.0 s, wall   78.2 s, differs 0, peak 9874 MiB
+layers         order 1: 28 requests, prompt 12451 in   42.6 s, generated 1358 in   53.1 s, sum   95.8 s, wall   95.9 s, differs 0, peak 9874 MiB

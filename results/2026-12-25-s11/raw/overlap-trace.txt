@@ -1,0 +1,8 @@
+GGML_VK_HOT_TRACE=1, 10200 MiB of resident experts, 32K context, held-out prompts, 64 tokens each (summary; the trace logs were not kept)
+GPU hits = the GPU's own experts, GPU wait = in the wait for the host after them, add = adding the host's sum, host = the host's time per call. us
+serial, 16602 layer calls, 23.75 ms/token while tracing
+  no miss (51%): hits mean 87.9 p50 81.6 p95 98.1 | wait mean 10.2 p50 7.4 p95 15.6 | add 3.6 | host mean 2.0
+  miss (49%):    hits mean 84.1 p50 78.4 p95 95.9 | wait mean 19.0 p50 9.7 p95 74.4 | add 3.4 | host mean 61.4 p50 43.7 p95 139.6 | 69% of the host's time hidden
+MTP3, 5680 layer calls, 15.59 ms/token while tracing
+  no miss (14%): hits mean 175.3 p50 167.3 p95 359.8 | wait mean 10.7 p50 7.8 p95 15.7 | add 4.3 | host mean 4.9
+  miss (86%):    hits mean 163.4 p50 161.2 p95 191.7 | wait mean 29.1 p50 14.6 p95 145.8 | add 4.3 | host mean 112.1 p50 92.0 p95 274.8 | 74% hidden

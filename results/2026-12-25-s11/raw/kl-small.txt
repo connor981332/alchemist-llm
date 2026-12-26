@@ -1,0 +1,9 @@
+cpu        NLL 0.5171 over 640 tokens (reference)
+cpu-again  NLL 0.5171  KL mean 0.00000 median 0.00000 p99 0.0000 max 0.0000  same top token 100.0%
+gpu        NLL 0.5136  KL mean 0.01327 median 0.00019 p99 0.2734 max 0.5432  same top token 98.1%
+split0     NLL 0.5125  KL mean 0.01102 median 0.00017 p99 0.2099 max 1.0756  same top token 97.5%
+hot: 720 calls, 0.0% without a miss, 204800 ids, 0.00% hits, 3591.3 us CPU per call with misses, 686 late (28.8 us)
+split3000  NLL 0.5111  KL mean 0.01324 median 0.00020 p99 0.2911 max 0.6421  same top token 98.1%
+hot: 720 calls, 0.1% without a miss, 204800 ids, 46.59% hits, 2407.6 us CPU per call with misses, 710 late (32.1 us)
+split9000  NLL 0.5165  KL mean 0.01296 median 0.00019 p99 0.2697 max 0.8015  same top token 97.5%
+hot: 720 calls, 6.5% without a miss, 204800 ids, 76.64% hits, 1302.4 us CPU per call with misses, 686 late (31.2 us)

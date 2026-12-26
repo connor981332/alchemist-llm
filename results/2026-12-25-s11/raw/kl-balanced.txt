@@ -1,0 +1,8 @@
+cpu        NLL 0.6650 over 1900 tokens (reference)
+gpu        NLL 0.6570  KL mean 0.01732 median 0.00028 p99 0.3401 max 0.9427  same top token 97.0%
+bal0       NLL 0.6579  KL mean 0.01473 median 0.00028 p99 0.2239 max 1.1049  same top token 97.7%
+hot: 0 calls, 0.0% without a miss, 0 ids, 0.00% hits, 0.0 us CPU per call with misses, 0 late (0.0 us)
+hot: 120 balanced calls, mean 65.4 experts uploaded, 110.5 computed by the host (10.2% of the uses), 15.96 us per use
+bal1150    NLL 0.6584  KL mean 0.01570 median 0.00026 p99 0.2795 max 0.6818  same top token 97.2%
+hot: 0 calls, 0.0% without a miss, 0 ids, 0.00% hits, 0.0 us CPU per call with misses, 0 late (0.0 us)
+hot: 120 balanced calls, mean 57.3 experts uploaded, 104.9 computed by the host (9.4% of the uses), 16.07 us per use

@@ -1,0 +1,4 @@
+layers         order 0: 48 requests, prompt 19480 in   69.3 s, generated 2397 in   90.2 s, sum  159.5 s, wall  159.8 s, differs 0, peak 9874 MiB
+split          order 0: 48 requests, prompt 19480 in   67.5 s, generated 2375 in   72.6 s, sum  140.1 s, wall  140.4 s, differs 0, peak 9874 MiB
+split          order 1: 48 requests, prompt 19480 in   67.6 s, generated 2375 in   72.6 s, sum  140.2 s, wall  140.5 s, differs 0, peak 9874 MiB
+layers         order 1: 48 requests, prompt 19480 in   69.6 s, generated 2397 in   89.0 s, sum  158.6 s, wall  158.9 s, differs 0, peak 9874 MiB
