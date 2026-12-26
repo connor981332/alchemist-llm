@@ -1,0 +1,5 @@
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+layers             36.90  27.10    0.0%  0.57   9494       771  36.80 37.00 | 12/12
+split-serial       28.67  34.88    0.0%  0.94   7731       788  28.63 28.72 | 4/12
+split              26.14  38.25    0.0%  0.94   7731       694  26.15 26.13 | 4/12
+split-t16          26.52  37.71    0.0%  0.93   7731       668  26.46 26.58 | 4/12

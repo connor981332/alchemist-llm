@@ -1,0 +1,35 @@
+1227 one-token steps, 320 lookups each
+1000 MiB, 500 of 10240 experts
+  static, training profile           hits  29.1%  misses/token  227.0 ( 5.45 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  static, oracle for these prompts   hits  32.6%  misses/token  215.7 ( 5.18 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  LRU                                hits  43.7%  misses/token  180.0 ( 4.32 ms CPU)  uploads/token 179.84 (20.06 ms GPU)
+  decayed counts hl 64 max 1 x2.0    hits  33.1%  misses/token  214.2 ( 5.14 ms CPU)  uploads/token  0.98 ( 0.11 ms GPU)
+  decayed counts hl 64 max 2 x1.5    hits  34.6%  misses/token  209.2 ( 5.02 ms CPU)  uploads/token  1.80 ( 0.20 ms GPU)
+  decayed counts hl 256 max 1 x1.5   hits  31.8%  misses/token  218.1 ( 5.24 ms CPU)  uploads/token  0.50 ( 0.06 ms GPU)
+  decayed counts hl 256 max 4 x1.25  hits  32.6%  misses/token  215.6 ( 5.17 ms CPU)  uploads/token  0.74 ( 0.08 ms GPU)
+1700 MiB, 850 of 10240 experts
+  static, training profile           hits  40.6%  misses/token  190.0 ( 4.56 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  static, oracle for these prompts   hits  44.5%  misses/token  177.5 ( 4.26 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  LRU                                hits  58.9%  misses/token  131.5 ( 3.16 ms CPU)  uploads/token 131.31 (14.65 ms GPU)
+  decayed counts hl 64 max 1 x2.0    hits  43.6%  misses/token  180.3 ( 4.33 ms CPU)  uploads/token  0.99 ( 0.11 ms GPU)
+  decayed counts hl 64 max 2 x1.5    hits  45.6%  misses/token  174.2 ( 4.18 ms CPU)  uploads/token  1.98 ( 0.22 ms GPU)
+  decayed counts hl 256 max 1 x1.5   hits  43.2%  misses/token  181.7 ( 4.36 ms CPU)  uploads/token  0.77 ( 0.09 ms GPU)
+  decayed counts hl 256 max 4 x1.25  hits  44.2%  misses/token  178.5 ( 4.28 ms CPU)  uploads/token  1.18 ( 0.13 ms GPU)
+1227 one-token steps, 320 lookups each
+4000 MiB, 2000 of 10240 experts
+  static, training profile           hits  63.0%  misses/token  118.4 ( 2.84 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  static, oracle for these prompts   hits  67.6%  misses/token  103.8 ( 2.49 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  LRU                                hits  78.7%  misses/token   68.1 ( 1.63 ms CPU)  uploads/token 67.87 ( 7.57 ms GPU)
+  decayed counts hl 64 max 1 x2.0    hits  65.5%  misses/token  110.5 ( 2.65 ms CPU)  uploads/token  1.00 ( 0.11 ms GPU)
+  decayed counts hl 64 max 2 x1.5    hits  66.4%  misses/token  107.7 ( 2.58 ms CPU)  uploads/token  2.00 ( 0.22 ms GPU)
+  decayed counts hl 256 max 1 x1.5   hits  65.0%  misses/token  112.0 ( 2.69 ms CPU)  uploads/token  1.00 ( 0.11 ms GPU)
+  decayed counts hl 256 max 4 x1.25  hits  66.8%  misses/token  106.3 ( 2.55 ms CPU)  uploads/token  2.19 ( 0.24 ms GPU)
+1227 one-token steps, 320 lookups each
+10200 MiB, 5100 of 10240 experts
+  static, training profile           hits  89.6%  misses/token   33.2 ( 0.80 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  static, oracle for these prompts   hits  93.0%  misses/token   22.3 ( 0.53 ms CPU)  uploads/token  0.00 ( 0.00 ms GPU)
+  LRU                                hits  94.5%  misses/token   17.5 ( 0.42 ms CPU)  uploads/token 17.24 ( 1.92 ms GPU)
+  decayed counts hl 64 max 1 x2.0    hits  91.1%  misses/token   28.4 ( 0.68 ms CPU)  uploads/token  1.00 ( 0.11 ms GPU)
+  decayed counts hl 64 max 2 x1.5    hits  91.7%  misses/token   26.6 ( 0.64 ms CPU)  uploads/token  2.00 ( 0.22 ms GPU)
+  decayed counts hl 256 max 1 x1.5   hits  91.1%  misses/token   28.4 ( 0.68 ms CPU)  uploads/token  0.99 ( 0.11 ms GPU)
+  decayed counts hl 256 max 4 x1.25  hits  92.0%  misses/token   25.6 ( 0.61 ms CPU)  uploads/token  2.62 ( 0.29 ms GPU)

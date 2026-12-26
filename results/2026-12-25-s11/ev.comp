@@ -1,0 +1,12 @@
+#version 450
+// n = workgroups does a memory-bound dummy load so the dispatch has a controllable length
+layout(local_size_x=64) in;
+layout(binding=0) buffer A { float a[]; };   // VRAM
+layout(binding=1) buffer H { float h[]; };   // pinned host
+layout(push_constant) uniform P { uint mode, n, iters; };
+void main(){
+  uint i=gl_GlobalInvocationID.x;
+  if(mode==0){ h[i]=a[i]; }                    // GPU -> host copy
+  else if(mode==1){ a[i]+=h[i+65536]; }        // add host result
+  else { float s=a[i&65535]; for(uint k=0;k<iters;k++) s=fma(s,1.0001,0.5); a[i&65535]=s*0.0+a[i&65535]; }
+}

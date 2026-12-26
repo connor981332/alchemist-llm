@@ -1,0 +1,30 @@
+reference: unsplit (GPU with uploads from GGML_OP_OFFLOAD_MIN_BATCH tokens, else CPU), layer 5, 8 graphs, 2003 tokens
+hot     0 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 8.59e-06 worst graph 1.63e-05
+hot: 5 calls, 0.0% without a miss, 632 ids, 0.00% hits, 2111.2 us CPU per call with misses, 4 late (15.8 us)
+hot: 3 balanced calls, mean 76.0 experts uploaded, 117.7 computed by the host (10.7% of the uses), 17.06 us per use
+hot   150 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.06e-05 worst graph 0.000225
+hot: 5 calls, 0.0% without a miss, 632 ids, 30.06% hits, 1411.6 us CPU per call with misses, 3 late (20.3 us)
+hot: 3 balanced calls, mean 54.0 experts uploaded, 81.0 computed by the host (7.5% of the uses), 19.08 us per use
+hot  9999 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.51e-05 worst graph 0.000362
+hot: 5 calls, 100.0% without a miss, 632 ids, 100.00% hits, 0.0 us CPU per call with misses, 2 late (28.0 us)
+hot: 3 balanced calls, mean 0.0 experts uploaded, 0.0 computed by the host (0.0% of the uses), 0.00 us per use
+reference: unsplit (GPU with uploads from GGML_OP_OFFLOAD_MIN_BATCH tokens, else CPU), layer 20, 8 graphs, 2003 tokens
+hot     0 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 8.29e-06 worst graph 1.24e-05
+hot: 5 calls, 0.0% without a miss, 632 ids, 0.00% hits, 1751.2 us CPU per call with misses, 2 late (24.5 us)
+hot: 3 balanced calls, mean 52.7 experts uploaded, 87.3 computed by the host (7.8% of the uses), 21.86 us per use
+hot   150 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 8.74e-06 worst graph 9.07e-05
+hot: 5 calls, 0.0% without a miss, 632 ids, 25.32% hits, 1396.2 us CPU per call with misses, 2 late (30.5 us)
+hot: 3 balanced calls, mean 39.7 experts uploaded, 62.7 computed by the host (5.7% of the uses), 25.53 us per use
+hot  9999 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.29e-05 worst graph 0.000422
+hot: 5 calls, 100.0% without a miss, 632 ids, 100.00% hits, 0.0 us CPU per call with misses, 3 late (17.7 us)
+hot: 3 balanced calls, mean 0.0 experts uploaded, 0.0 computed by the host (0.0% of the uses), 0.00 us per use
+reference: unsplit (GPU with uploads from GGML_OP_OFFLOAD_MIN_BATCH tokens, else CPU), layer 38, 8 graphs, 2003 tokens
+hot     0 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 2.02e-05 worst graph 3.68e-05
+hot: 5 calls, 0.0% without a miss, 632 ids, 0.00% hits, 2269.8 us CPU per call with misses, 2 late (29.5 us)
+hot: 3 balanced calls, mean 74.7 experts uploaded, 118.3 computed by the host (12.7% of the uses), 23.03 us per use
+hot   150 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 2.08e-05 worst graph 0.000131
+hot: 5 calls, 0.0% without a miss, 632 ids, 19.78% hits, 1852.6 us CPU per call with misses, 4 late (19.2 us)
+hot: 3 balanced calls, mean 58.7 experts uploaded, 87.7 computed by the host (9.7% of the uses), 17.93 us per use
+hot  9999 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.44e-05 worst graph 0.000524
+hot: 5 calls, 100.0% without a miss, 632 ids, 100.00% hits, 0.0 us CPU per call with misses, 2 late (22.5 us)
+hot: 3 balanced calls, mean 0.0 experts uploaded, 0.0 computed by the host (0.0% of the uses), 0.00 us per use

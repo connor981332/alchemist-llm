@@ -181,3 +181,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-25-refresh
 
 [Pre-Session 11 b13719 rebase, Vulkan suite and A770 comparison](2026-12-25-refresh/NOTES.md).
+
+## 2026-12-25-s11
+
+[Session 11: experts split between the GPU and the CPU, with overlap](2026-12-25-s11/NOTES.md).

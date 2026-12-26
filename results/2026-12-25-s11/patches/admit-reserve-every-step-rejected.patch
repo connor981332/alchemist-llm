@@ -1,0 +1,43 @@
+diff --git i/src/llama-context.cpp w/src/llama-context.cpp
+index 92dcddeef..2791c68ee 100644
+--- i/src/llama-context.cpp
++++ w/src/llama-context.cpp
+@@ -1188,18 +1188,26 @@ void llama_context::sched_reserve() {
+             cparams.causal_attn && !cparams.training && !cparams.pipeline_parallel) {
+         const uint32_t ub = std::min<uint32_t>(atoi(getenv("LLAMA_UBATCH_MAX")), cparams.n_batch);
+         if (ub > cparams.n_ubatch) {
+-            llama_kv_reserve_cells = std::max<uint32_t>(ub, GGML_PAD((uint64_t) cparams.n_ubatch*cparams.n_ctx/ub, 256));
+-            const auto mctx_grow = memory->init_full();
+-            std::vector<size_t> sizes(backend_ptrs.size(), 0);
+-            const auto * gf = graph_reserve(ub, n_seqs, std::min(ub, cparams.n_outputs_max), mctx_grow.get(),
+-                    model.no_alloc(), model.no_alloc() ? sizes.data() : nullptr);
+-            llama_kv_reserve_cells = 0;
+-            if (!gf) {
+-                throw std::runtime_error("failed to allocate the compute buffers of the largest ubatch");
+-            }
+-            if (model.no_alloc()) {
+-                for (size_t i = 0; i < sizes.size(); ++i) {
+-                    backend_buf_exp_size[i] = std::max(backend_buf_exp_size[i], sizes[i]);
++            // the need is not monotonic in the cells, and admit_probe stops at the first step that does not fit: reserve every step
++            const uint32_t last = std::max<uint32_t>(ub, GGML_PAD((uint64_t) cparams.n_ubatch*cparams.n_ctx/ub, 256));
++            const uint32_t step = std::max(1u, cparams.n_ctx_seq/256/32)*256;
++            for (uint32_t cells = last; ; cells = cells > step ? (cells - 1)/step*step : 0) {
++                if (cells < ub) {
++                    break;
++                }
++                llama_kv_reserve_cells = cells;
++                const auto mctx_grow = memory->init_full();
++                std::vector<size_t> sizes(backend_ptrs.size(), 0);
++                const auto * gf = graph_reserve(ub, n_seqs, std::min(ub, cparams.n_outputs_max), mctx_grow.get(),
++                        model.no_alloc(), model.no_alloc() ? sizes.data() : nullptr);
++                llama_kv_reserve_cells = 0;
++                if (!gf) {
++                    throw std::runtime_error("failed to allocate the compute buffers of the largest ubatch");
++                }
++                if (model.no_alloc()) {
++                    for (size_t i = 0; i < sizes.size(); ++i) {
++                        backend_buf_exp_size[i] = std::max(backend_buf_exp_size[i], sizes[i]);
++                    }
+                 }
+             }
+         }

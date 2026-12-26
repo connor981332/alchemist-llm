@@ -1,0 +1,20 @@
+{"train": [
+"Write a Python class implementing an LRU cache with O(1) get and put, plus unit tests.",
+"Refactor this function to be readable and fast:\n```python\ndef f(a):\n  r=[]\n  for i in range(len(a)):\n    c=0\n    for j in range(len(a)):\n      if a[j]==a[i]: c=c+1\n    if c>1 and a[i] not in r: r.append(a[i])\n  return r\n```",
+"Write a C function that parses an unsigned integer from a string with overflow detection. Explain the edge cases.",
+"This Go code deadlocks. Find the bug and fix it:\n```go\nfunc main() {\n  ch := make(chan int)\n  ch <- 1\n  fmt.Println(<-ch)\n}\n```",
+"Write a bash script that finds the ten largest files under a directory and prints human-readable sizes. Handle spaces in names.",
+"Implement Dijkstra's algorithm in Rust using a binary heap. Return the distance and the path.",
+"Write a SQL query for the top three customers by revenue per month from tables orders(id, customer_id, total, created_at) and customers(id, name).",
+"Explain how a hash table handles collisions, then implement open addressing in JavaScript.",
+"Produce a unified diff that adds a --verbose flag to this script:\n```python\nimport argparse\np = argparse.ArgumentParser()\np.add_argument('path')\na = p.parse_args()\nprint(open(a.path).read())\n```",
+"Write a TypeScript function that deep-merges two JSON objects, with types and three tests.",
+"Review this C++ snippet for memory safety problems and rewrite it:\n```cpp\nchar* join(const char* a, const char* b) { char buf[64]; strcpy(buf, a); strcat(buf, b); return buf; }\n```",
+"Write a CMakeLists.txt for a library with one public header, two sources and a GoogleTest target."],
+"heldout": [
+"Write a Python function that merges overlapping intervals, with tests for the edge cases.",
+"This Rust function does not compile. Explain why and fix it:\n```rust\nfn longest(a: &str, b: &str) -> &str { if a.len() > b.len() { a } else { b } }\n```",
+"Implement a thread-safe bounded queue in C++17 with condition variables.",
+"Write a Python script that reads a CSV of server logs and reports the p50, p95 and p99 latency per endpoint.",
+"Add retry with exponential backoff and jitter to this function and show the full new code:\n```python\ndef fetch(url):\n    return urllib.request.urlopen(url, timeout=5).read()\n```",
+"Design a small REST API in Go for a to-do list with in-memory storage. Show the handlers."]}

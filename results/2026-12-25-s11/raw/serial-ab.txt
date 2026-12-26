@@ -1,0 +1,8 @@
+split-serial 0 hot: 32080 calls, 52.5% without a miss, 262880 ids, 90.57% hits, 71.7 us CPU per call with misses, 31590 late (2.1 us)
+split 0 hot: 32080 calls, 52.5% without a miss, 262880 ids, 90.57% hits, 70.8 us CPU per call with misses, 31801 late (2.0 us)
+split 1 hot: 32080 calls, 52.5% without a miss, 262880 ids, 90.57% hits, 58.5 us CPU per call with misses, 31819 late (2.0 us)
+split-serial 1 hot: 32080 calls, 52.5% without a miss, 262880 ids, 90.57% hits, 58.8 us CPU per call with misses, 31695 late (2.1 us)
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+layers             29.45  33.95    0.0%  0.71  14358       655  29.48 29.43 | 12/12
+split-serial       24.25  41.24    0.0%  0.87  13618       790  24.34 24.15 | 2/12
+split              23.08  43.33    0.0%  0.87  13618       767  23.15 23.01 | 2/12
