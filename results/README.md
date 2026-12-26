@@ -177,3 +177,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-23-s10
 
 [Session 10: b13681 port, pinned offload, transfer batching and admission](2026-12-23-s10/NOTES.md).
+
+## 2026-12-25-refresh
+
+[Pre-Session 11 b13719 rebase, Vulkan suite and A770 comparison](2026-12-25-refresh/NOTES.md).
