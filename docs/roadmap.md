@@ -30,23 +30,22 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **Session 10, [finding 32](findings/32-pinned-offload.md):** the Inkling regression is fixed. The fork's local `alchemist` is on
-  **b13681** (`3ab5a2feb`, 28636/28636, backup `alchemist-b13465-backup`): Inkling tg128 41.49 vs 40.19, prompt -1%, Qwen4 serial -5.3%
-  ms/token. Not pushed: `origin/alchemist` still holds the production commit. Research branch `moonshot-s10` (`365dffd91`, local; patch in
+- **Pre-Session 11 refresh, [finding 33](findings/33-refresh.md).** Local `alchemist` is now b13719
+  (`71fe491ed`, 28,911/28,911 Vulkan tests). Backup `alchemist-b13681-backup` and remote `origin/alchemist`
+  were both verified at `3ab5a2feb`. [Start Session 11 with this prompt](session-11.md).
+- **Session 10, [finding 32](findings/32-pinned-offload.md).** The Inkling regression was fixed on b13681.
+  Research branch `moonshot-s10` (`365dffd91`, local; patch in
   the archive). Qwen4 with pinned host weights, offload threshold 288 and batched CPU expert transfers: coding-turn shapes 171.1 → 156.5 s
   (-8.6%), cold 262,000 tokens 934 → 659 s. Preplanning alone, the 256x2 shader and upstream's MoE cache are rejected.
   [Archive](../results/2026-12-23-s10/NOTES.md).
 - **New research control (Qwen4):** `-lm none`, `GGML_OP_OFFLOAD_MIN_BATCH=288`, `GGML_MOONSHOT_PLAN=4`, `LLAMA_ADMIT=2`, with the same
   5376 MiB fit target, `LLAMA_UBATCH_MAX=4096`, `-b 8192 -ub 1024`, q8_0 KV and MTP3. 288 only makes sense with `-lm none`.
-- **Session 11 starts here:**
-  1. **Expert-granular placement.** Decode is 56% of a turn and the CPU and GPU take turns. Keep the hot experts of every layer in VRAM and run
-     the misses on the CPU *at the same time*, with the lookup inside the Vulkan graph. A trace puts a cache of half the experts at 95% hits;
-     upstream's cache loses only through its host round trip per layer. Start with a one-layer prototype and its overlap.
-  2. The same hot set should cut uploads for prompts of 100-1023 tokens (41% of a turn). Measure the upload share first.
-  3. Count the backend scratch (~4 KB per cell, 930 MiB at 262K) in admission, then retry a lower fit target.
-  4. Record a new set of agent prompts that can be kept, and run the correct-steps evaluation on the new control.
-- **Waiting on the maintainer:** whether to deploy b13681 plus the Qwen4 settings (production is still b13312), and whether to push
-  the rebased `alchemist` (needs a force push).
+- **Session 11** (phase 4). Port the four research commits to a separate branch before using the control above.
+  Measure one layer with concurrent CPU misses and GPU hits. Half capacity gave 85.8% static hits and 94.9% global
+  LRU hits on one trace. Include refresh costs. Decode was 56% of replay time. Then profile short-prompt uploads,
+  account for scratch at 262K and evaluate correct steps on reusable prompts.
+- **Pending maintainer decisions** — publishing rebased fork history and changing production. The b13719 base
+  alone lacks the Session 10 planner and admission changes.
 - **Phase:** 4 (decode) in progress, 3 partly done; phase 5 (megakernel) measured and deferred. **The services use our
   fork** (production b13312, `fork-e22e09ea4` installed with `scripts/install-fork.sh`; rollback
   in finding 11; pre-rebase branches kept locally: `alchemist-b13235-backup`, `alchemist-b13253-backup`,
