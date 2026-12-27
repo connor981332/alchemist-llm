@@ -1,0 +1,12 @@
+reference: unsplit (GPU with uploads from GGML_OP_OFFLOAD_MIN_BATCH tokens, else CPU), layer 5, 8 graphs, 2003 tokens
+hot     0 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 9.36e-06 worst graph 1.8e-05
+hot   150 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 9.3e-06 worst graph 0.000133
+hot  9999 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.21e-05 worst graph 0.000383
+reference: unsplit (GPU with uploads from GGML_OP_OFFLOAD_MIN_BATCH tokens, else CPU), layer 20, 8 graphs, 2003 tokens
+hot     0 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 8.04e-06 worst graph 1.6e-05
+hot   150 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 9.4e-06 worst graph 0.000192
+hot  9999 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.78e-05 worst graph 0.000498
+reference: unsplit (GPU with uploads from GGML_OP_OFFLOAD_MIN_BATCH tokens, else CPU), layer 38, 8 graphs, 2003 tokens
+hot     0 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 1.88e-05 worst graph 2.55e-05
+hot   150 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 2.08e-05 worst graph 0.00017
+hot  9999 MiB: same input 8/8, same routes 8/8, NMSE of the expert sum mean 2.15e-05 worst graph 0.000495

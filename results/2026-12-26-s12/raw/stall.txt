@@ -1,0 +1,59 @@
+stall300x100 restore: 2 rounds in 64 s, alive True, restore-first 2/2, restore 6/6; fixed requests changed 0/2; RSS 875 -> 1979 MiB, VRAM 11762 -> 11775 (peak 11808); error lines 0; machine checks 0; exit 0
+   hot: 14360 calls, 0.1% without a miss, 702712 ids, 41.42% hits, 585.3 us CPU per call with misses, 11859 late (6.8 us), 1 of 10 first calls after a balanced batch late
+   hot: 480 balanced calls, mean 64.1 experts uploaded, 99.8 computed by the host (7.9% of the uses), 14.24 us per use
+exit 0
+stall1500x1000 restore: 2 rounds in 70 s, alive True, restore-first 2/2, restore 6/6; fixed requests changed 0/2; RSS 875 -> 1979 MiB, VRAM 11762 -> 11775 (peak 11808); error lines 0; machine checks 0; exit 0
+   hot: 14360 calls, 0.1% without a miss, 702712 ids, 41.42% hits, 593.5 us CPU per call with misses, 11870 late (6.9 us), 0 of 10 first calls after a balanced batch late
+   hot: 480 balanced calls, mean 64.1 experts uploaded, 99.8 computed by the host (7.9% of the uses), 14.53 us per use
+exit 0
+stall3000x4000 restore: 2 rounds in 76 s, alive True, restore-first 2/2, restore 6/6; fixed requests changed 0/2; RSS 875 -> 1980 MiB, VRAM 11762 -> 11775 (peak 11808); error lines 0; machine checks 0; exit 0
+   hot: 14360 calls, 0.1% without a miss, 702712 ids, 41.42% hits, 583.4 us CPU per call with misses, 11975 late (6.9 us), 0 of 10 first calls after a balanced batch late
+   hot: 480 balanced calls, mean 64.1 experts uploaded, 99.8 computed by the host (7.9% of the uses), 14.31 us per use
+exit 0
+stall5000x12000 restore: 1 rounds in 70 s, alive True, restore-first 1/1, restore 3/3; fixed requests changed 0/1; RSS 888 -> 1463 MiB, VRAM 11762 -> 11777 (peak 11807); error lines 0; machine checks 0; exit 0
+   hot: 10440 calls, 0.1% without a miss, 505272 ids, 42.24% hits, 583.5 us CPU per call with misses, 8616 late (6.6 us), 0 of 7 first calls after a balanced batch late
+Traceback (most recent call last):
+  File "$HOME/Work/alchemist-llm/results/2026-12-26-s12/stress.py", line 64, in <module>
+    rnd += 1; now = fixed(); drift += now != ref; log(phase='fixed', same=now == ref, rss=round(rss(pid)), vram=round(fdinfo(pid)))
+                    ~~~~~^^
+  File "$HOME/Work/alchemist-llm/results/2026-12-26-s12/stress.py", line 36, in fixed
+    def fixed(): return [http('/completion', q)['content'] for q in FIX]
+                         ~~~~^^^^^^^^^^^^^^^^^^
+  File "$HOME/Work/alchemist-llm/results/2026-12-26-s12/arms.py", line 17, in http
+    return json.load(urllib.request.urlopen(r, timeout=timeout))
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 1337, in do_open
+    r = h.getresponse()
+  File "/usr/lib/python3.14/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+      1  Fence expiration time out i915-0000:03:00.0:llama-server[1332478]:c536!
+      1  Fence expiration time out i915-0000:03:00.0:llama-server[1332478]:c538!
+      1  Fence expiration time out i915-0000:03:00.0:llama-server[1332478]:c53a!
+freeze15 pause: 1 rounds in 59 s, alive True, pause 1/1; fixed requests changed 0/1; RSS 873 -> 1345 MiB, VRAM 11762 -> 11812 (peak 11842); error lines 0; machine checks 0; exit 0
+   hot: 9720 calls, 0.1% without a miss, 463032 ids, 43.82% hits, 547.8 us CPU per call with misses, 8965 late (6.6 us), 6 of 7 first calls after a balanced batch late
+      1  Fence expiration time out i915-0000:03:00.0:llama-server<1332478>:c578!
+      1  Fence expiration time out i915-0000:03:00.0:llama-server<1332478>:c57a!
+      1  Fence expiration time out i915-0000:03:00.0:llama-server<1332478>:c57c!
+      1  Fence expiration time out i915-0000:03:00.0:llama-server<1332478>:c57e!
+      1  Fence expiration time out i915-0000:03:00.0:llama-server<1332478>:c580!

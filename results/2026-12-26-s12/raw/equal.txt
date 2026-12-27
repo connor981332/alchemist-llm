@@ -1,0 +1,5 @@
+auto 0 hot: 20640 calls, 0.1% without a miss, 731192 ids, 50.85% hits, 403.5 us CPU per call with misses, 17886 late (5.1 us), 0 of 0 first calls after a balanced batch late
+auto 1 hot: 20640 calls, 0.1% without a miss, 731192 ids, 50.85% hits, 409.9 us CPU per call with misses, 17897 late (5.2 us), 0 of 0 first calls after a balanced batch late
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+layersM            24.22  41.29   71.2%  0.53  11664       818  24.21 24.23 | 12/12
+auto               17.48  57.22   73.2%  0.89  11713       706  17.46 17.49 | 0/12

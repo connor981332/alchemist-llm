@@ -1,0 +1,4 @@
+--context-shift prompt 3000 + 2500: 1093 tokens, stop limit, truncated True, end ' TODO: change from runtime_error to llama_exception to avoid'; alive True, fixed request same True
+--context-shift prompt 9000 + 16: HTTP 400 b'{"error":{"code":400,"message":"request (9000 tokens) exceeds the available context size (4096 tokens), try increasing i'; alive True, fixed request same True
+--no-context-shift prompt 3000 + 2500: 1093 tokens, stop limit, truncated True, end ' TODO: change from runtime_error to llama_exception to avoid'; alive True, fixed request same True
+--no-context-shift prompt 9000 + 16: HTTP 400 b'{"error":{"code":400,"message":"request (9000 tokens) exceeds the available context size (4096 tokens), try increasing i'; alive True, fixed request same True

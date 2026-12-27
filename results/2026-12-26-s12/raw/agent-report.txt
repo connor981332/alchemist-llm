@@ -1,0 +1,73 @@
+configuration          steps correct false-done  wall s  correct/h  median s  p90 s  first edit  prompt tok  prompt s  gen tok  gen s  tool s  requests
+layers+guided             42      32          4    1978       58.3      35.7   90.4        28.9      282134       852    46054   1017     102       438
+split+guided              42      32          8    1611       71.5      30.4   74.4        22.8      299151       755    41597    710     137       456
+
+PRIMARY                                    n  42  correct 32 -> 32  wall   1978 ->   1611 s  correct per hour  1.23x  both solved 28, time ratio sum  1.04x, geometric mean  1.09x
+
+by category: deployed+explore -> ubatch+index, then -> ubatch+guided
+build failure, API migration, multi-file   n   2  correct  2 ->  2  wall     39 ->     31 s  correct per hour  1.27x  both solved  2, time ratio sum  1.27x, geometric mean  1.27x
+consecutive changes, dynamic imports       n   6  correct  6 ->  6  wall     71 ->     68 s  correct per hour  1.05x  both solved  6, time ratio sum  1.05x, geometric mean  0.99x
+debugging                                  n   2  correct  2 ->  0  wall    137 ->    155 s  correct per hour  0.00x  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+debugging, cold repository                 n   4  correct  4 ->  2  wall    120 ->    106 s  correct per hour  0.56x  both solved  2, time ratio sum  1.05x, geometric mean  1.05x
+debugging, compiled                        n   8  correct  4 ->  6  wall    374 ->    396 s  correct per hour  1.42x  both solved  4, time ratio sum  1.03x, geometric mean  1.16x
+feature, cold repository                   n   2  correct  2 ->  2  wall    180 ->    172 s  correct per hour  1.05x  both solved  2, time ratio sum  1.05x, geometric mean  1.05x
+generated source, configuration            n   2  correct  2 ->  2  wall     83 ->     56 s  correct per hour  1.49x  both solved  2, time ratio sum  1.49x, geometric mean  1.49x
+lang c                                     n   6  correct  4 ->  6  wall    262 ->    210 s  correct per hour  1.87x  both solved  4, time ratio sum  1.58x, geometric mean  1.59x
+lang c++                                   n   8  correct  6 ->  6  wall    292 ->    342 s  correct per hour  0.86x  both solved  6, time ratio sum  0.87x, geometric mean  0.94x
+lang javascript                            n   4  correct  0 ->  0  wall    305 ->    140 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+lang python                                n  16  correct 16 -> 14  wall    488 ->    438 s  correct per hour  0.97x  both solved 14, time ratio sum  1.10x, geometric mean  1.08x
+lang rust                                  n   6  correct  4 ->  6  wall    492 ->    325 s  correct per hour  2.28x  both solved  4, time ratio sum  0.84x, geometric mean  0.96x
+lang typescript                            n   2  correct  2 ->  0  wall    137 ->    155 s  correct per hour  0.00x  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+multi-place edit                           n   2  correct  2 ->  2  wall     59 ->     47 s  correct per hour  1.26x  both solved  2, time ratio sum  1.26x, geometric mean  1.26x
+new implementation, long output            n   2  correct  0 ->  0  wall     71 ->     61 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+new implementation, multi-file             n   2  correct  0 ->  2  wall    338 ->    140 s  correct per hour   nanx  both solved  0, time ratio sum  0.00x, geometric mean   nanx
+short edit                                 n   4  correct  2 ->  2  wall    293 ->    125 s  correct per hour  2.33x  both solved  2, time ratio sum  1.28x, geometric mean  1.28x
+short edit, cold repository                n   2  correct  2 ->  2  wall     46 ->     36 s  correct per hour  1.28x  both solved  2, time ratio sum  1.28x, geometric mean  1.28x
+short edit, compile-heavy                  n   2  correct  2 ->  2  wall     58 ->     70 s  correct per hour  0.84x  both solved  2, time ratio sum  0.84x, geometric mean  0.84x
+short edit, compiled                       n   2  correct  2 ->  2  wall    108 ->    149 s  correct per hour  0.73x  both solved  2, time ratio sum  0.73x, geometric mean  0.73x
+
+step                            lay+guided     spl+guided
+bytes-sign 0 r0                    ok 54.0        ok 74.4
+bytes-sign 0 r1                    ok 54.1        ok 74.1
+cli11-nan 0 r0                     ok 29.2        ok 34.7
+cli11-nan 0 r1                     ok 29.1        ok 35.0
+click-envvar 0 r0                  ok 29.2        ok 23.4
+click-envvar 0 r1                  ok 29.6        ok 23.2
+commander-ipv6 0 r0             fail 116.9     WRONG 39.8
+commander-ipv6 0 r1             fail 117.1     WRONG 39.9
+expat-version 0 r0               fail 51.3        ok 54.7
+expat-version 0 r1               fail 51.1        ok 54.9
+fmt-index 0 r0                     ok 50.0        ok 63.5
+fmt-index 0 r1                     ok 50.4        ok 63.6
+itertools-dedup 0 r0            fail 168.8        ok 69.9
+itertools-dedup 0 r1            fail 168.9        ok 69.8
+marked-table 0 r0                  ok 68.4      fail 80.4
+marked-table 0 r1                  ok 68.3      fail 74.7
+moreit-even 0 r0                   ok 29.0        ok 22.8
+moreit-even 0 r1                   ok 29.6        ok 22.9
+nx-prefix 0 r0                     ok 90.4        ok 86.1
+nx-prefix 0 r1                     ok 89.7        ok 86.0
+nx-smallworld 0 r0                 ok 24.5     WRONG 19.1
+nx-smallworld 0 r1                 ok 24.2     WRONG 19.3
+petgraph-dsatur 0 r0               ok 23.2        ok 18.2
+petgraph-dsatur 0 r1               ok 23.3        ok 18.2
+sqlfluff-case 0 r0                 ok 35.5        ok 33.7
+sqlfluff-case 0 r1                 ok 35.4        ok 34.0
+syn-generated 0 r0                 ok 41.9        ok 27.7
+syn-generated 0 r1                 ok 41.3        ok 28.3
+syn-migration 0 r0                 ok 19.3        ok 15.3
+syn-migration 0 r1                 ok 19.5        ok 15.3
+syn-plugins 0 r0                   ok 12.5         ok 9.9
+syn-plugins 0 r1                   ok 12.2         ok 9.9
+syn-plugins 1 r0                    ok 3.9         ok 5.2
+syn-plugins 1 r1                    ok 4.0         ok 5.2
+syn-plugins 2 r0                   ok 19.4        ok 19.0
+syn-plugins 2 r1                   ok 19.5        ok 18.9
+syn-schedule 0 r0               WRONG 35.7     WRONG 30.3
+syn-schedule 0 r1               WRONG 35.7     WRONG 30.4
+yamlcpp-int8 0 r0               WRONG 47.5     WRONG 57.5
+yamlcpp-int8 0 r1               WRONG 47.4     WRONG 56.8
+yyjson-replace 0 r0                ok 38.3        ok 22.3
+yyjson-replace 0 r1                ok 38.0        ok 22.4
+('layers', 'guided') {'mhz': 2390.476, 'throttled': 0.161, 'cpu': 0.067, 'gpu': 0.589, 'rss_mib': 8658.357, 'vram_mib': 9891.381} max {'rss_mib': 11315, 'vram_mib': 10038, 'throttled': 0.512}
+('split', 'guided') {'mhz': 2390.476, 'throttled': 0.161, 'cpu': 0.159, 'gpu': 0.843, 'rss_mib': 8783.071, 'vram_mib': 11940.905} max {'rss_mib': 11110, 'vram_mib': 12063, 'throttled': 0.789}

@@ -27,6 +27,8 @@ convincing end-to-end gain. Full-context and coding-task validation remain open.
 transfers: a replay of coding-turn sizes fell from 171 to 157 s and a cold 262K-token prompt from 934 to 659 s. Not deployed.
 [Session 11](docs/findings/34-split-experts.md) splits each layer's experts between the GPU and the CPU, which work at the same time: against
 Session 10's configuration, Qwen4 decode took 24% less time with MTP and the replay ran 1.19× faster. A 52K-token prompt was 5% slower. A prototype.
+[Session 12](docs/findings/35-split-daily-use.md) fixed that loss, made the memory budget automatic and tried to break it. Decode is 1.42× Session 10's configuration at 262K, and
+an agent on 21 real steps got 1.23× as many correct steps per hour, with the same number solved. Ready for a trial, not deployed.
 
 [Finding 23](docs/findings/23-a770-stream.md) measured sustained Vulkan reads
 at 421 GB/s and Inkling’s Q5_K output at 408 GB/s. [Finding 24](docs/findings/24-perfect-draft.md) measured

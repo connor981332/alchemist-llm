@@ -1,0 +1,8 @@
+heldout-code-mtp3-0.log 50.14% hits
+heldout-mixed-mtp3-0.log 45.82% hits
+heldout-none-mtp3-0.log 16.10% hits
+heldout-other-mtp3-0.log 18.32% hits
+other-heldout-code-mtp3-0.log 12.05% hits
+other-heldout-mixed-mtp3-0.log 29.83% hits
+other-heldout-none-mtp3-0.log 15.24% hits
+other-heldout-other-mtp3-0.log 43.73% hits

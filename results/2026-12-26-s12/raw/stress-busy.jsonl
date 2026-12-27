@@ -1,0 +1,9 @@
+{"t": 40.7, "phase": "fixed-start", "repeat": true}
+{"t": 42.9, "phase": "mix", "ok": true, "want": "grove-4395-nylon", "got": "grove-4395-nylon", "pn": 481, "pms": 1927, "gms": 278}
+{"t": 44.2, "phase": "mix", "ok": true, "want": "grove-8484-koala", "got": "grove-8484-koala", "pn": 94, "pms": 945, "gms": 278}
+{"t": 51.7, "phase": "sample", "same": true, "text": " //printf(\"pos = %d, p0 = %d\\n\", int(p), int(p0));\n        i"}
+{"t": 61.6, "phase": "fixed", "same": true, "rss": 1582, "vram": 11785}
+{"t": 63.0, "phase": "mix", "ok": true, "want": "grove-7310-ivory", "got": "grove-7310-ivory", "pn": 105, "pms": 1113, "gms": 272}
+{"t": 64.8, "phase": "mix", "ok": true, "want": "tulip-8233-maple", "got": "tulip-8233-maple", "pn": 437, "pms": 1499, "gms": 271}
+{"t": 72.1, "phase": "sample", "same": true, "text": " ? opts.name : \"\";\n        res_ok(res, {{\"name\", name}});\n  "}
+{"t": 82.3, "phase": "fixed", "same": true, "rss": 2215, "vram": 11785}

@@ -1,0 +1,47 @@
+{"t": 30.4, "phase": "fixed-start", "repeat": true}
+{"t": 35.1, "phase": "restore-first", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta"}
+{"t": 36.1, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 37.2, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 38.3, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 47.2, "phase": "fixed", "same": true, "rss": 1449, "vram": 11777}
+{"t": 51.8, "phase": "restore-first", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber"}
+{"t": 52.8, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 53.8, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 54.7, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 63.7, "phase": "fixed", "same": true, "rss": 1979, "vram": 11775}
+{"t": 34.5, "phase": "fixed-start", "repeat": true}
+{"t": 39.0, "phase": "restore-first", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta"}
+{"t": 39.9, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 40.9, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 42.9, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 52.7, "phase": "fixed", "same": true, "rss": 1449, "vram": 11777}
+{"t": 57.2, "phase": "restore-first", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber"}
+{"t": 58.1, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 59.0, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 59.8, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 69.8, "phase": "fixed", "same": true, "rss": 1979, "vram": 11775}
+{"t": 37.1, "phase": "fixed-start", "repeat": true}
+{"t": 41.6, "phase": "restore-first", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta"}
+{"t": 42.6, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 43.6, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 44.5, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 56.4, "phase": "fixed", "same": true, "rss": 1449, "vram": 11777}
+{"t": 60.9, "phase": "restore-first", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber"}
+{"t": 61.8, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 62.7, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 63.6, "phase": "restore", "ok": true, "want": "ember-3462-amber", "got": "ember-3462-amber", "pn": 32}
+{"t": 75.5, "phase": "fixed", "same": true, "rss": 1980, "vram": 11775}
+{"t": 42.0, "phase": "fixed-start", "repeat": true}
+{"t": 46.4, "phase": "restore-first", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta"}
+{"t": 47.3, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 48.3, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 49.3, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 69.2, "phase": "fixed", "same": true, "rss": 1463, "vram": 11777}
+{"t": 29.8, "phase": "fixed-start", "repeat": true}
+{"t": 34.3, "phase": "restore-first", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta"}
+{"t": 35.3, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 36.3, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 37.2, "phase": "restore", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "pn": 32}
+{"t": 30.3, "phase": "fixed-start", "repeat": true}
+{"t": 50.8, "phase": "pause", "ok": true, "want": "sable-3706-delta", "got": "sable-3706-delta", "secs": 15.0}
+{"t": 58.7, "phase": "fixed", "same": true, "rss": 1345, "vram": 11812}

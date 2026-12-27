@@ -1,0 +1,4 @@
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+layers             30.93  32.33   50.7%  0.51   9666       807  31.13 30.73 | 12/12
+code               26.45  37.81   46.9%  0.91  11713       706  26.33 26.56 | 0/12
+mixed              24.47  40.87   48.2%  0.90  11711       667  24.36 24.57 | 0/12

@@ -1,0 +1,4 @@
+{"arm": "layers", "order": 0, "size": 52036, "ms": 99655.259, "loaded": 9787, "peak": 10690}
+{"arm": "split", "order": 0, "size": 52036, "ms": 102409.796, "loaded": 9353, "peak": 10379}
+{"arm": "split-same", "order": 0, "size": 52036, "ms": 100171.974, "loaded": 9353, "peak": 10699}
+{"arm": "layers-low", "order": 0, "size": 52036, "ms": 106712.494, "loaded": 9787, "peak": 10305}

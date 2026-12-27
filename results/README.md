@@ -185,3 +185,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-25-s11
 
 [Session 11: experts split between the GPU and the CPU, with overlap](2026-12-25-s11/NOTES.md).
+
+## 2026-12-26-s12
+
+[Session 12: the split experts made safe for daily use, and an agent evaluation](2026-12-26-s12/NOTES.md).

@@ -1,0 +1,1 @@
+rss mix,cancel,sample,restore,pause: 11 rounds in 705 s, alive True, mix 22/22, after-cancel 11/11, sample-repeats 11/11, restore-first 11/11, restore 33/33, pause 11/11; fixed requests changed 0/11; RSS 880 -> 9057 MiB, VRAM 9696 -> 9924 (peak 9970); error lines 0; machine checks 0; exit 0

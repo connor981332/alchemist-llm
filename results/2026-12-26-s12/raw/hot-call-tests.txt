@@ -1,0 +1,13 @@
+  HOT_CALL(n_embd=2048,n_tok=1,n_used=8,n_expert=256,no_call=0,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=1,n_used=8,n_expert=256,no_call=1,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=4,n_used=8,n_expert=256,no_call=0,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=4,n_used=8,n_expert=256,no_call=1,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=17,n_used=8,n_expert=256,no_call=0,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=17,n_used=8,n_expert=256,no_call=1,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=287,n_used=8,n_expert=256,no_call=0,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=287,n_used=8,n_expert=256,no_call=1,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=1024,n_used=8,n_expert=256,no_call=0,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=1024,n_used=8,n_expert=256,no_call=1,special=0): OK
+  HOT_CALL(n_embd=100,n_tok=3,n_used=5,n_expert=31,no_call=0,special=0): OK
+  HOT_CALL(n_embd=2048,n_tok=2,n_used=8,n_expert=256,no_call=0,special=1): OK
+  12/12 tests passed

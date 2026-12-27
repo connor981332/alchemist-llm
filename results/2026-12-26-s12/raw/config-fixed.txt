@@ -1,0 +1,10 @@
+garbage -> garbage: exited 1
+      llama_init_from_model: failed to initialize the context: LLAMA_HOT=$S/bad.counts: layer 1 has something else than counts
+short -> short: exited 1
+      llama_init_from_model: failed to initialize the context: LLAMA_HOT=$S/short.counts: 194 counts for layer 3, the model has 256 experts. Was it made with another model
+noprofile started; '\n    if len(xs) <= 1:\n        return xs\n    else:\n'
+badmib -> badmib: exited 1
+      common_init_result: LLAMA_HOT_MIB must be auto or a number of MiB, not 'lots'
+negative -> negative: exited 1
+      common_init_result: LLAMA_HOT_MIB must be auto or a number of MiB, not '-5'
+good started; '\n    if len(xs) <= 1:\n        return xs\n    else:\n'

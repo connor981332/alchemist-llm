@@ -1,0 +1,122 @@
+{"t": 36.7, "phase": "fixed-start", "repeat": true}
+{"t": 39.0, "phase": "mix", "ok": true, "want": "grove-4395-nylon", "got": "grove-4395-nylon", "pn": 481, "pms": 2014, "gms": 260}
+{"t": 39.9, "phase": "mix", "ok": true, "want": "grove-8484-koala", "got": "grove-8484-koala", "pn": 94, "pms": 633, "gms": 259}
+{"t": 45.3, "phase": "cancel", "bytes": [185, 439, 185, 0, 0, 0]}
+{"t": 55.5, "phase": "after-cancel", "ok": true, "want": "basil-3500-lemon", "got": "basil-3500-lemon"}
+{"t": 64.9, "phase": "sample", "same": true, "text": ".get(), sampled, false);\n    if (common_sampler_eos(smpl.get"}
+{"t": 70.7, "phase": "restore-first", "ok": true, "want": "tulip-3764-amber", "got": "tulip-3764-amber"}
+{"t": 71.7, "phase": "restore", "ok": true, "want": "tulip-3764-amber", "got": "tulip-3764-amber", "pn": 32}
+{"t": 72.8, "phase": "restore", "ok": true, "want": "tulip-3764-amber", "got": "tulip-3764-amber", "pn": 32}
+{"t": 74.0, "phase": "restore", "ok": true, "want": "tulip-3764-amber", "got": "tulip-3764-amber", "pn": 32}
+{"t": 80.8, "phase": "pause", "ok": true, "want": "flint-5444-sable", "got": "flint-5444-sable", "secs": 1.0}
+{"t": 91.7, "phase": "fixed", "same": true, "rss": 3392, "vram": 9916}
+{"t": 97.8, "phase": "mix", "ok": true, "want": "jade-5110-ivory", "got": "jade-5110-ivory", "pn": 2846, "pms": 5746, "gms": 268}
+{"t": 101.2, "phase": "mix", "ok": true, "want": "raven-3653-maple", "got": "raven-3653-maple", "pn": 1250, "pms": 3210, "gms": 177}
+{"t": 106.4, "phase": "cancel", "bytes": [185, 185, 0, 0, 0, 0]}
+{"t": 115.1, "phase": "after-cancel", "ok": true, "want": "flint-7576-basil", "got": "flint-7576-basil"}
+{"t": 123.3, "phase": "sample", "same": true, "text": "usbtr(CLEF_MARK_OPTION.size());\n            if (n_scores >= "}
+{"t": 128.5, "phase": "restore-first", "ok": true, "want": "lemon-4909-flint", "got": "lemon-4909-flint"}
+{"t": 129.5, "phase": "restore", "ok": true, "want": "lemon-4909-flint", "got": "lemon-4909-flint", "pn": 32}
+{"t": 130.6, "phase": "restore", "ok": true, "want": "lemon-4909-flint", "got": "lemon-4909-flint", "pn": 32}
+{"t": 131.7, "phase": "restore", "ok": true, "want": "lemon-4909-flint", "got": "lemon-4909-flint", "pn": 32}
+{"t": 140.3, "phase": "pause", "ok": true, "want": "nylon-8351-grove", "got": "nylon-8351-grove", "secs": 3.0}
+{"t": 151.1, "phase": "fixed", "same": true, "rss": 5790, "vram": 9916}
+{"t": 153.3, "phase": "mix", "ok": true, "want": "pearl-9738-maple", "got": "pearl-9738-maple", "pn": 435, "pms": 1867, "gms": 264}
+{"t": 155.1, "phase": "mix", "ok": true, "want": "delta-1606-sable", "got": "delta-1606-sable", "pn": 488, "pms": 1614, "gms": 172}
+{"t": 160.3, "phase": "cancel", "bytes": [185, 0, 185, 0, 0, 0]}
+{"t": 170.6, "phase": "after-cancel", "ok": true, "want": "jade-4540-quartz", "got": "jade-4540-quartz"}
+{"t": 181.0, "phase": "sample", "same": true, "text": " - first token in this array is a prompt\n    std::vector<ser"}
+{"t": 186.9, "phase": "restore-first", "ok": true, "want": "lemon-4576-ocean", "got": "lemon-4576-ocean"}
+{"t": 188.0, "phase": "restore", "ok": true, "want": "lemon-4576-ocean", "got": "lemon-4576-ocean", "pn": 32}
+{"t": 189.1, "phase": "restore", "ok": true, "want": "lemon-4576-ocean", "got": "lemon-4576-ocean", "pn": 32}
+{"t": 190.2, "phase": "restore", "ok": true, "want": "lemon-4576-ocean", "got": "lemon-4576-ocean", "pn": 32}
+{"t": 196.9, "phase": "pause", "ok": true, "want": "delta-8844-ember", "got": "delta-8844-ember", "secs": 1.0}
+{"t": 207.7, "phase": "fixed", "same": true, "rss": 8065, "vram": 9916}
+{"t": 218.8, "phase": "mix", "ok": true, "want": "grove-6165-pearl", "got": "grove-6165-pearl", "pn": 5857, "pms": 10806, "gms": 265}
+{"t": 225.3, "phase": "mix", "ok": true, "want": "sable-3341-nylon", "got": "sable-3341-nylon", "pn": 3511, "pms": 6182, "gms": 257}
+{"t": 232.1, "phase": "cancel", "bytes": [2073, 0, 310, 821, 185, 0]}
+{"t": 242.2, "phase": "after-cancel", "ok": true, "want": "flint-9576-ivory", "got": "flint-9576-ivory"}
+{"t": 251.4, "phase": "sample", "same": true, "text": "_slots();\n\n        if (free_slots.empty()) {\n            SLT"}
+{"t": 256.6, "phase": "restore-first", "ok": true, "want": "maple-5234-nylon", "got": "maple-5234-nylon"}
+{"t": 257.7, "phase": "restore", "ok": true, "want": "maple-5234-nylon", "got": "maple-5234-nylon", "pn": 32}
+{"t": 258.8, "phase": "restore", "ok": true, "want": "maple-5234-nylon", "got": "maple-5234-nylon", "pn": 32}
+{"t": 259.9, "phase": "restore", "ok": true, "want": "maple-5234-nylon", "got": "maple-5234-nylon", "pn": 32}
+{"t": 268.9, "phase": "pause", "ok": true, "want": "flint-8861-delta", "got": "flint-8861-delta", "secs": 3.0}
+{"t": 279.9, "phase": "fixed", "same": true, "rss": 9260, "vram": 0}
+{"t": 281.1, "phase": "mix", "ok": true, "want": "jade-6098-maple", "got": "jade-6098-maple", "pn": 115, "pms": 940, "gms": 178}
+{"t": 283.6, "phase": "mix", "ok": true, "want": "ocean-9084-ivory", "got": "ocean-9084-ivory", "pn": 1028, "pms": 2211, "gms": 267}
+{"t": 290.3, "phase": "cancel", "bytes": [185, 0, 0, 0, 0, 0]}
+{"t": 296.0, "phase": "after-cancel", "ok": true, "want": "maple-3263-raven", "got": "maple-3263-raven"}
+{"t": 305.4, "phase": "sample", "same": true, "text": "_draft_accepted;\n        metrics.n_accepted_per_draw += slot"}
+{"t": 310.7, "phase": "restore-first", "ok": true, "want": "ivory-4565-cedar", "got": "ivory-4565-cedar"}
+{"t": 311.8, "phase": "restore", "ok": true, "want": "ivory-4565-cedar", "got": "ivory-4565-cedar", "pn": 32}
+{"t": 312.8, "phase": "restore", "ok": true, "want": "ivory-4565-cedar", "got": "ivory-4565-cedar", "pn": 32}
+{"t": 313.9, "phase": "restore", "ok": true, "want": "ivory-4565-cedar", "got": "ivory-4565-cedar", "pn": 32}
+{"t": 320.6, "phase": "pause", "ok": true, "want": "hazel-3817-grove", "got": "hazel-3817-grove", "secs": 0.2}
+{"t": 331.4, "phase": "fixed", "same": true, "rss": 9604, "vram": 0}
+{"t": 333.6, "phase": "mix", "ok": true, "want": "koala-4333-maple", "got": "koala-4333-maple", "pn": 405, "pms": 1908, "gms": 261}
+{"t": 336.0, "phase": "mix", "ok": true, "want": "delta-5219-amber", "got": "delta-5219-amber", "pn": 958, "pms": 2213, "gms": 186}
+{"t": 339.8, "phase": "cancel", "bytes": [185, 0, 185, 0, 0, 0]}
+{"t": 350.4, "phase": "after-cancel", "ok": true, "want": "ocean-8806-lemon", "got": "ocean-8806-lemon"}
+{"t": 358.0, "phase": "sample", "same": true, "text": " 1 && \"seq_div() is only supported for n_pos_per_embd() == 1"}
+{"t": 364.0, "phase": "restore-first", "ok": true, "want": "koala-9407-basil", "got": "koala-9407-basil"}
+{"t": 365.1, "phase": "restore", "ok": true, "want": "koala-9407-basil", "got": "koala-9407-basil", "pn": 32}
+{"t": 366.2, "phase": "restore", "ok": true, "want": "koala-9407-basil", "got": "koala-9407-basil", "pn": 32}
+{"t": 367.2, "phase": "restore", "ok": true, "want": "koala-9407-basil", "got": "koala-9407-basil", "pn": 32}
+{"t": 376.5, "phase": "pause", "ok": true, "want": "hazel-7152-grove", "got": "hazel-7152-grove", "secs": 3.0}
+{"t": 387.4, "phase": "fixed", "same": true, "rss": 9786, "vram": 9916}
+{"t": 400.1, "phase": "mix", "ok": true, "want": "lemon-7026-ocean", "got": "lemon-7026-ocean", "pn": 7069, "pms": 12470, "gms": 262}
+{"t": 403.6, "phase": "mix", "ok": true, "want": "quartz-1855-maple", "got": "quartz-1855-maple", "pn": 1232, "pms": 3118, "gms": 261}
+{"t": 410.7, "phase": "cancel", "bytes": [185, 0, 0, 0, 0, 0]}
+{"t": 418.7, "phase": "after-cancel", "ok": true, "want": "koala-9867-lemon", "got": "koala-9867-lemon"}
+{"t": 426.3, "phase": "sample", "same": true, "text": "undone || (n_cur == ret.n_undone && n_done > ret.n_done)) {\n"}
+{"t": 431.7, "phase": "restore-first", "ok": true, "want": "ember-7925-lemon", "got": "ember-7925-lemon"}
+{"t": 432.7, "phase": "restore", "ok": true, "want": "ember-7925-lemon", "got": "ember-7925-lemon", "pn": 32}
+{"t": 433.8, "phase": "restore", "ok": true, "want": "ember-7925-lemon", "got": "ember-7925-lemon", "pn": 32}
+{"t": 434.8, "phase": "restore", "ok": true, "want": "ember-7925-lemon", "got": "ember-7925-lemon", "pn": 32}
+{"t": 440.8, "phase": "pause", "ok": true, "want": "tulip-1997-cedar", "got": "tulip-1997-cedar", "secs": 0.2}
+{"t": 451.9, "phase": "fixed", "same": true, "rss": 9336, "vram": 0}
+{"t": 453.1, "phase": "mix", "ok": true, "want": "lemon-1646-sable", "got": "lemon-1646-sable", "pn": 103, "pms": 935, "gms": 262}
+{"t": 457.1, "phase": "mix", "ok": true, "want": "jade-6000-ivory", "got": "jade-6000-ivory", "pn": 1376, "pms": 3658, "gms": 267}
+{"t": 464.8, "phase": "cancel", "bytes": [185, 0, 0, 185, 0, 0]}
+{"t": 473.6, "phase": "after-cancel", "ok": true, "want": "nylon-3375-nylon", "got": "nylon-3375-nylon"}
+{"t": 483.0, "phase": "sample", "same": true, "text": " ? create_oai_embedding_response(responses, model_alias)\n   "}
+{"t": 488.7, "phase": "restore-first", "ok": true, "want": "ocean-3179-pearl", "got": "ocean-3179-pearl"}
+{"t": 489.8, "phase": "restore", "ok": true, "want": "ocean-3179-pearl", "got": "ocean-3179-pearl", "pn": 32}
+{"t": 490.9, "phase": "restore", "ok": true, "want": "ocean-3179-pearl", "got": "ocean-3179-pearl", "pn": 32}
+{"t": 491.9, "phase": "restore", "ok": true, "want": "ocean-3179-pearl", "got": "ocean-3179-pearl", "pn": 32}
+{"t": 500.9, "phase": "pause", "ok": true, "want": "ember-4477-ocean", "got": "ember-4477-ocean", "secs": 3.0}
+{"t": 511.8, "phase": "fixed", "same": true, "rss": 9668, "vram": 9924}
+{"t": 515.0, "phase": "mix", "ok": true, "want": "jade-5077-raven", "got": "jade-5077-raven", "pn": 1103, "pms": 3011, "gms": 178}
+{"t": 516.8, "phase": "mix", "ok": true, "want": "raven-9421-maple", "got": "raven-9421-maple", "pn": 444, "pms": 1618, "gms": 173}
+{"t": 524.2, "phase": "cancel", "bytes": [1840, 185, 0, 9578, 0, 185]}
+{"t": 527.4, "phase": "after-cancel", "ok": true, "want": "jade-7314-sable", "got": "jade-7314-sable"}
+{"t": 536.9, "phase": "sample", "same": true, "text": "\n```\n\n## File: third_party/llama.cpp/tools/mtmd/mtmd.cpp\n\n``"}
+{"t": 542.0, "phase": "restore-first", "ok": true, "want": "basil-6535-pearl", "got": "basil-6535-pearl"}
+{"t": 543.1, "phase": "restore", "ok": true, "want": "basil-6535-pearl", "got": "basil-6535-pearl", "pn": 32}
+{"t": 544.2, "phase": "restore", "ok": true, "want": "basil-6535-pearl", "got": "basil-6535-pearl", "pn": 32}
+{"t": 545.3, "phase": "restore", "ok": true, "want": "basil-6535-pearl", "got": "basil-6535-pearl", "pn": 32}
+{"t": 551.9, "phase": "pause", "ok": true, "want": "ember-9760-grove", "got": "ember-9760-grove", "secs": 0.2}
+{"t": 562.8, "phase": "fixed", "same": true, "rss": 9221, "vram": 9924}
+{"t": 577.5, "phase": "mix", "ok": true, "want": "flint-1858-jade", "got": "flint-1858-jade", "pn": 8460, "pms": 14470, "gms": 274}
+{"t": 591.4, "phase": "mix", "ok": true, "want": "basil-3168-hazel", "got": "basil-3168-hazel", "pn": 7940, "pms": 13494, "gms": 262}
+{"t": 600.9, "phase": "cancel", "bytes": [185, 433, 185, 185, 0, 0]}
+{"t": 608.5, "phase": "after-cancel", "ok": true, "want": "koala-7261-basil", "got": "koala-7261-basil"}
+{"t": 619.0, "phase": "sample", "same": true, "text": ", Cloud Run, Cloud Functions: only allow requests to the ser"}
+{"t": 624.5, "phase": "restore-first", "ok": true, "want": "hazel-4480-flint", "got": "hazel-4480-flint"}
+{"t": 625.6, "phase": "restore", "ok": true, "want": "hazel-4480-flint", "got": "hazel-4480-flint", "pn": 32}
+{"t": 626.6, "phase": "restore", "ok": true, "want": "hazel-4480-flint", "got": "hazel-4480-flint", "pn": 32}
+{"t": 627.7, "phase": "restore", "ok": true, "want": "hazel-4480-flint", "got": "hazel-4480-flint", "pn": 32}
+{"t": 636.3, "phase": "pause", "ok": true, "want": "amber-1452-ocean", "got": "amber-1452-ocean", "secs": 3.0}
+{"t": 647.1, "phase": "fixed", "same": true, "rss": 9685, "vram": 9924}
+{"t": 653.9, "phase": "mix", "ok": true, "want": "flint-5044-grove", "got": "flint-5044-grove", "pn": 3494, "pms": 6505, "gms": 257}
+{"t": 657.1, "phase": "mix", "ok": true, "want": "sable-5540-maple", "got": "sable-5540-maple", "pn": 1170, "pms": 2893, "gms": 274}
+{"t": 664.8, "phase": "cancel", "bytes": [185, 0, 0, 0, 0, 0]}
+{"t": 668.3, "phase": "after-cancel", "ok": true, "want": "jade-7561-sable", "got": "jade-7561-sable"}
+{"t": 677.4, "phase": "sample", "same": true, "text": " }\n    auto proxy = std::make_unique<server_http_ws_proxy>(u"}
+{"t": 682.8, "phase": "restore-first", "ok": true, "want": "jade-8130-jade", "got": "jade-8130-jade"}
+{"t": 683.8, "phase": "restore", "ok": true, "want": "jade-8130-jade", "got": "jade-8130-jade", "pn": 32}
+{"t": 684.8, "phase": "restore", "ok": true, "want": "jade-8130-jade", "got": "jade-8130-jade", "pn": 32}
+{"t": 685.8, "phase": "restore", "ok": true, "want": "jade-8130-jade", "got": "jade-8130-jade", "pn": 32}
+{"t": 692.7, "phase": "pause", "ok": true, "want": "hazel-5013-lemon", "got": "hazel-5013-lemon", "secs": 0.2}
+{"t": 703.7, "phase": "fixed", "same": true, "rss": 9057, "vram": 9924}

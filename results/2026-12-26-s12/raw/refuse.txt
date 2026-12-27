@@ -1,0 +1,4 @@
+LLAMA_HOT_MIB=9000 -> big: exited 1
+    common_init_result: the split experts do not fit: 9140 MiB for the rest and LLAMA_HOT_MIB=9000, but only 12192 MiB can be used safely. Use LLAMA_HOT_MIB=3051 or less, a smaller context, or a smaller LLAMA_HOT_RESERVE_MIB if nothing else needs the card
+LLAMA_HOT_MIB=auto,LLAMA_HOT_RESERVE_MIB=9000 -> bigctx: exited 1
+    common_init_result: the split experts do not fit: 9140 MiB for the rest, but only 7288 MiB can be used safely. Use a smaller -ub or LLAMA_UBATCH_MAX, a smaller context, or a smaller LLAMA_HOT_RESERVE_MIB if nothing else needs the card
