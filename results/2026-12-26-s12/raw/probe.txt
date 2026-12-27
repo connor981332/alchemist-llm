@@ -1,0 +1,8 @@
+round 55 code amber-6115-grove expected amber-6115-grove
+capitalised words near: []
+split,LLAMA_HOT_MIB=auto cache False 'Amber-6115-grove' [('Am', -0.759), ('amber', -1.085), ('The', -1.673), ('Code', -5.973)]
+split,LLAMA_HOT_MIB=auto cache False 'Amber-6115-grove' [('Am', -0.759), ('amber', -1.085), ('The', -1.673), ('Code', -5.973)]
+split,LLAMA_HOT_MIB=auto cache True 'Amber-6115-grove' [('Am', -0.759), ('amber', -1.085), ('The', -1.673), ('Code', -5.973)]
+layers cache False 'amber-6115-grove' [('amber', -0.138), ('Am', -2.282), ('The', -3.678), ('Code', -6.86)]
+layers cache False 'amber-6115-grove' [('amber', -0.138), ('Am', -2.282), ('The', -3.678), ('Code', -6.86)]
+layers cache True 'amber-6115-grove' [('amber', -0.138), ('Am', -2.282), ('The', -3.678), ('Code', -6.86)]

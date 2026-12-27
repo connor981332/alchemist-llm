@@ -1,0 +1,12 @@
+{"arm": "layers", "order": 0, "size": 8000, "ms": 13347.69, "loaded": 9640, "peak": 9863}
+{"arm": "layers", "order": 0, "size": 52036, "ms": 100430.576, "loaded": 9640, "peak": 10021}
+{"arm": "layers", "order": 0, "size": 135000, "ms": 304065.129, "loaded": 9640, "peak": 10032}
+{"arm": "split", "order": 0, "size": 8000, "ms": 12762.165, "loaded": 11694, "peak": 11909}
+{"arm": "split", "order": 0, "size": 52036, "ms": 100398.98, "loaded": 11694, "peak": 12086}
+{"arm": "split", "order": 0, "size": 135000, "ms": 294527.818, "loaded": 11694, "peak": 12113}
+{"arm": "split", "order": 1, "size": 8000, "ms": 12705.069, "loaded": 11694, "peak": 11909}
+{"arm": "split", "order": 1, "size": 52036, "ms": 100358.926, "loaded": 11694, "peak": 12086}
+{"arm": "split", "order": 1, "size": 135000, "ms": 294378.783, "loaded": 11694, "peak": 12113}
+{"arm": "layers", "order": 1, "size": 8000, "ms": 13484.953, "loaded": 9640, "peak": 9863}
+{"arm": "layers", "order": 1, "size": 52036, "ms": 100773.519, "loaded": 9640, "peak": 10021}
+{"arm": "layers", "order": 1, "size": 135000, "ms": 304132.959, "loaded": 9640, "peak": 10032}

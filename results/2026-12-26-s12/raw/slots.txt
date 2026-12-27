@@ -1,0 +1,3 @@
+np4auto slots,cancel: 3 rounds in 109 s, alive True, slots 12/12, after-cancel 2/2; fixed requests changed 0/3; RSS 1233 -> 4835 MiB, VRAM 11758 -> 11944 (peak 11944); error lines 0; machine checks 0; exit 0
+   hot: 17920 calls, 0.0% without a miss, 1265912 ids, 20.66% hits, 964.4 us CPU per call with misses, 15916 late (9.1 us), 11 of 18 first calls after a balanced batch late
+   hot: 920 balanced calls, mean 80.6 experts uploaded, 110.8 computed by the host (6.9% of the uses), 13.88 us per use

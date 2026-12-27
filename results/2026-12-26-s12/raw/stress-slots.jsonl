@@ -1,0 +1,20 @@
+{"t": 31.7, "phase": "fixed-start", "repeat": true}
+{"t": 37.5, "phase": "slots", "ok": true, "want": "grove-4395-nylon", "got": "grove-4395-nylon", "pn": 150, "pms": 2317, "gms": 3413}
+{"t": 37.8, "phase": "slots", "ok": true, "want": "grove-8484-koala", "got": "grove-8484-koala", "pn": 135, "pms": 4616, "gms": 1132}
+{"t": 37.9, "phase": "slots", "ok": true, "want": "pearl-8360-ivory", "got": "pearl-8360-ivory", "pn": 684, "pms": 4139, "gms": 799}
+{"t": 37.9, "phase": "slots", "ok": true, "want": "hazel-7140-jade", "got": "hazel-7140-jade", "pn": 135, "pms": 4138, "gms": 799}
+{"t": 43.2, "phase": "cancel", "bytes": [185, 2336, 185, 0, 0, 0]}
+{"t": 53.4, "phase": "after-cancel", "ok": true, "want": "basil-3500-lemon", "got": "basil-3500-lemon"}
+{"t": 61.8, "phase": "fixed", "same": true, "rss": 2742, "vram": 11942}
+{"t": 62.7, "phase": "slots", "ok": true, "want": "grove-7310-ivory", "got": "grove-7310-ivory", "pn": 112, "pms": 635, "gms": 214}
+{"t": 66.4, "phase": "slots", "ok": true, "want": "tulip-8233-maple", "got": "tulip-8233-maple", "pn": 110, "pms": 884, "gms": 2793}
+{"t": 68.5, "phase": "slots", "ok": true, "want": "koala-3503-ocean", "got": "koala-3503-ocean", "pn": 142, "pms": 1403, "gms": 3819}
+{"t": 68.7, "phase": "slots", "ok": true, "want": "ivory-7052-basil", "got": "ivory-7052-basil", "pn": 1973, "pms": 4203, "gms": 219}
+{"t": 71.5, "phase": "cancel", "bytes": [185, 0, 0, 0, 0, 0]}
+{"t": 82.3, "phase": "after-cancel", "ok": true, "want": "nylon-6646-delta", "got": "nylon-6646-delta"}
+{"t": 90.7, "phase": "fixed", "same": true, "rss": 4103, "vram": 11942}
+{"t": 99.8, "phase": "slots", "ok": true, "want": "tulip-5229-pearl", "got": "tulip-5229-pearl", "pn": 2333, "pms": 8006, "gms": 1012}
+{"t": 100.0, "phase": "slots", "ok": true, "want": "ocean-4745-amber", "got": "ocean-4745-amber", "pn": 125, "pms": 6337, "gms": 832}
+{"t": 100.0, "phase": "slots", "ok": true, "want": "nylon-7760-ivory", "got": "nylon-7760-ivory", "pn": 564, "pms": 6335, "gms": 832}
+{"t": 100.0, "phase": "slots", "ok": true, "want": "lemon-5639-ocean", "got": "lemon-5639-ocean", "pn": 550, "pms": 6314, "gms": 833}
+{"t": 108.7, "phase": "fixed", "same": true, "rss": 4835, "vram": 11944}

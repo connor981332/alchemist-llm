@@ -30,18 +30,19 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **Session 12, [finding 35](findings/35-split-daily-use.md).** Phase 4. The split experts are now usable: the long-prompt loss is gone (8K -5%, 52K equal, 135K -3%), the expert budget
+  chooses itself and a full 262K context stays under the desktop reserve (12,113 of 12,192 MiB), and 65 minutes of mixed load found no fault. Decode at 262K 24.7 → 17.4 ms/token (1.42×).
+  Agent on Session 6's 21 steps, twice: 58.3 → 71.5 correct steps per hour (1.23×); each arm solved 16 of 21, partly different ones. Known limit: a host stall of ~20 s or more ends the server.
+  Fork rebased onto b13728 (28,919 Vulkan tests; Inkling tg128 41.5 vs 37.5 installed, Qwen4 noisy, no loss). [Archive](../results/2026-12-26-s12/NOTES.md).
+- **Pending maintainer decisions.** (1) A trial of the split as the Qwen4 service, with the installed build kept for rollback (recommended). (2) Publishing `alchemist` on b13728 (`b0544dd6c`)
+  and `moonshot-s12` (`6939cff89`): both are **local only**. origin still has b13719 and `moonshot-s11`.
+- **Next session.** With an OK for the trial: install next to b13312, compare the two *services* (never measured), test suspend and resume, use `profile/mixed.counts`, and watch false completions
+  (4 vs 2 of 21). Then, or without the OK: the split for Inkling, which needs a host kernel for fused gate+up weights and SITU. Its 14 CPU layers leave room: 8 instead of 14 took 22.4 → 30.2 tok/s.
 - **Session 11, [finding 34](findings/34-split-experts.md).** Qwen4's experts are now split one by one: the GPU runs the resident ones while the
   CPU computes the misses, inside one Vulkan graph. Research branch `moonshot-s11` (`bc1a55382`, on b13719, published in the fork; patch in the archive). At the
   Session 10 control's peak VRAM and 262K context: MTP3 25.8 → 19.5 ms/token, serial 36.9 → 26.1, coding-turn replay 96.1 → 80.7 s (1.19×),
   300-600 token cold prompts -26 to -32%. The overlap alone is 7.6-8.8% of decode. A 52K prompt is 5% **slower**. Run-time expert swaps are
   rejected in simulation. No agent evaluation. [Archive](../results/2026-12-25-s11/NOTES.md).
-- **Session 12 (phase 4), in this order. [Start with this prompt](session-12.md).** (1) The long-prompt loss: why admission caps 4096-token ubatches at 24,576 cells for the split graph
-  (probe and allocator sizes disagree), and test that this is the cause. (2) Teach `--fit` about `LLAMA_HOT_MIB` and count the
-  ~930 MiB scratch, then give the experts all VRAM that is safely free: hits are only 25-30% at 262K against 90% at 32K. (3) Stability:
-  several slots, context shift, cancelled requests, sampling, a long soak. (4) A real multi-step agent evaluation before any deployment
-  proposal. (5) Try the split on Inkling, which has other experts and loops.
-- **Fork published** (2026-12-26, maintainer's OK): `origin/alchemist` is now b13719 (`71fe491ed`) and `moonshot-s11` is on origin.
-- **Pending maintainer decision** — changing production. The split is a prototype: don't deploy it before items 1-4.
 - **Pre-Session 11 refresh, [finding 33](findings/33-refresh.md).** `alchemist` is b13719
   (`71fe491ed`, 28,911/28,911 Vulkan tests). The previous tip `3ab5a2feb` is kept locally as `alchemist-b13681-backup`.
   Session 11 ran from [this prompt](session-11.md).
@@ -184,7 +185,7 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
 - [~] Qwen4 prompt processing is bound by copying CPU-resident experts over PCIe (finding 08/09):
       expert placement, hotness, prefetch. Session 11's prototype places by expert and leaves rarely used ones to the CPU (finding 34).
 - [~] Split a layer's experts between GPU and CPU with overlap (finding 34): works for Qwen4 decode and prompts in the research branch.
-      Left: the loss on long prompts, `--fit`, stability, an agent evaluation.
+      Long prompts, automatic memory, stability and an agent evaluation done (finding 35). Left: a trial as the service, Inkling.
 - [ ] Smaller: repack NVFP4 to an integer format at load (~7% of Inkling decode); DSpark speculative
       decoding for Inkling (PR #32218); xe kernel driver vs i915; OpenVINO backend.
 
@@ -268,6 +269,11 @@ post only with their OK.
   The fast transform is vendor-neutral (needs subgroup shuffle) and also applies to upstream's unfused rotation path in
   principle; upstream may prefer an explicit "this is a Hadamard matrix" marker from llama-kv-cache over content
   detection in `set_tensor`. The lean q8_0 shader is gated on Alchemist; other GPUs untested.
+
+- **Vulkan: `TOP_K` scratch bounded by processing rows in batches** (finding 35): it grew with rows × columns, ~930 MiB per context for Qwen4's attention index at 237K cells. Vendor-neutral, with test
+  cases, 0.5% (noise) at 32K. Commit `844241860` in `results/2026-12-26-s12/patches/`. The easiest to send from Session 12.
+- **llama: measure a grown ubatch's graph with its assigned backends** (finding 35), on top of our own admission patch (finding 29). Commit `e6f0edbe1` there.
+- **Mesa/ANV: an event set after a compute write needs a later dispatch before the flush happens** (finding 35). Needs a small reproducer (`ev.cpp` of Session 11 is a start).
 
 ## Ending a session
 Every session should leave the next one (human or agent) able to start without re-deriving anything:

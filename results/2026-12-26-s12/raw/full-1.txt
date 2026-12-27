@@ -1,0 +1,1 @@
+auto: 261000 tokens in 642.2 s, decode 21.70 ms/token, needle found, after 621 more found; loaded 11838 peak 13736 MiB

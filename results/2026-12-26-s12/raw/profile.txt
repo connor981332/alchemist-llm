@@ -1,0 +1,14 @@
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+dump               27.46  36.41    0.0%  0.94  11905       656  27.46 | 12/12
+== heldout
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+code               17.51  57.11   72.6%  0.89  11713       712  17.53 17.49 | 12/12
+other              20.25  49.37   72.9%  0.91  11712       710  20.30 20.21 | 4/12
+mixed              18.20  54.95   71.7%  0.90  11713       692  18.19 18.21 | 4/12
+none               20.37  49.10   71.5%  0.91  11715       737  20.34 20.40 | 4/12
+== other-heldout
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+code               26.34  37.97   46.9%  0.91  11713       709  26.27 26.41 | 12/12
+other              23.44  42.66   47.7%  0.90  11712       659  23.41 23.47 | 2/12
+mixed              24.56  40.71   48.2%  0.90  11711       674  24.66 24.47 | 0/12
+none               26.26  38.09   46.5%  0.91  11713       705  26.24 26.27 | 0/12

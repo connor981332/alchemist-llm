@@ -1,0 +1,10 @@
+layers         order 0 loaded 9787 peak 10690 MiB 52036:99655
+split          order 0 loaded 9353 peak 10379 MiB 52036:102410
+split-same     order 0 loaded 9353 peak 10699 MiB 52036:100172
+layers-low     order 0 loaded 9787 peak 10305 MiB 52036:106712
+tokens                  layers                 split            split-same            layers-low
+  52036         99655 ( +0.0%)       102410 ( +2.8%)       100172 ( +0.5%)       106712 ( +7.1%)   each 99655 | 102410 | 100172 | 106712
+layers 0 tokens@16384:4096 tokens@24576:4096 tokens@32768:4096 tokens@40960:4096 tokens@49152:4096 tokens@51008:1024 tokens@52032:1024
+split 0 tokens@16384:4096 tokens@24576:2048 tokens@32768:2048 tokens@40960:2048 tokens@49152:2048 tokens@51008:1024 tokens@52032:1024
+split-same 4 tokens@16384:4096 tokens@24576:4096 tokens@32768:4096 tokens@40960:4096 tokens@49152:4096 tokens@51008:1024 tokens@52032:1024
+layers-low 4 tokens@16384:4096 tokens@24576:2048 tokens@32768:2048 tokens@40960:2048 tokens@49152:2048 tokens@51008:1024 tokens@52032:1024

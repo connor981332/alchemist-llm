@@ -1,0 +1,6 @@
+unbounded      order 0 loaded 9788 peak 10370 MiB 32000:57737
+bounded        order 0 loaded 9788 peak 10178 MiB 32000:58364
+bounded        order 1 loaded 9788 peak 10178 MiB 32000:58621
+unbounded      order 1 loaded 9788 peak 10370 MiB 32000:58614
+tokens               unbounded               bounded
+  32000         58175 ( +0.0%)        58492 ( +0.5%)   each 57737 58614 | 58364 58621

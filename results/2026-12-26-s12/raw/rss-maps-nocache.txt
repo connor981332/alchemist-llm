@@ -1,0 +1,11 @@
+0 {'anonymous': 2, 'gpu': 0, 'heap': 220, 'other': 29}
+45 {'anonymous': 22, 'gpu': 0, 'heap': 327, 'other': 345}
+90 {'anonymous': 29, 'gpu': 0, 'heap': 387, 'other': 708}
+135 {'anonymous': 32, 'gpu': 0, 'heap': 388, 'other': 1065}
+180 {'anonymous': 103, 'gpu': 0, 'heap': 388, 'other': 1325}
+225 {'anonymous': 175, 'gpu': 0, 'heap': 388, 'other': 1552}
+270 {'anonymous': 106, 'gpu': 0, 'heap': 390, 'other': 1738}
+315 {'anonymous': 38, 'gpu': 0, 'heap': 390, 'other': 1951}
+360 {'anonymous': 109, 'gpu': 0, 'heap': 390, 'other': 2226}
+406 {'anonymous': 110, 'gpu': 0, 'heap': 390, 'other': 2433}
+451 {'anonymous': 40, 'gpu': 0, 'heap': 390, 'other': 2535}

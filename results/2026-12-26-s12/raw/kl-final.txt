@@ -1,0 +1,11 @@
+tokens 1900 batches 640
+cpu        NLL 0.6702 over 1900 tokens (reference)
+gpu        NLL 0.6628  KL mean 0.01680 median 0.00029 p99 0.2811 max 1.3333  same top token 97.6%
+split      NLL 0.6647  KL mean 0.01547 median 0.00027 p99 0.2369 max 1.2277  same top token 97.1%
+hot: 0 calls, 0.0% without a miss, 0 ids, 0.00% hits, 0.0 us CPU per call with misses, 0 late (0.0 us), 0 of 0 first calls after a balanced batch late
+hot: 120 balanced calls, mean 57.6 experts uploaded, 110.2 computed by the host (9.8% of the uses), 14.72 us per use
+tokens 640 batches 1,4,64,200
+cpu        NLL 0.5068 over 640 tokens (reference)
+gpu        NLL 0.5171  KL mean 0.01180 median 0.00020 p99 0.2102 max 0.4960  same top token 98.0%
+split      NLL 0.5196  KL mean 0.01249 median 0.00019 p99 0.2490 max 0.6484  same top token 97.7%
+hot: 480 calls, 0.0% without a miss, 204800 ids, 24.17% hits, 4235.8 us CPU per call with misses, 473 late (43.4 us), 0 of 0 first calls after a balanced batch late

@@ -1,0 +1,8 @@
+14 (production):          22.21 ± 0.56 
+12, without the looped 6 and 17:          26.84 ± 2.82 
+8:          30.29 ± 0.14 
+6:          30.19 ± 2.06 
+6:          31.44 ± 0.07 
+8:          30.19 ± 0.09 
+12, without the looped 6 and 17:          26.60 ± 3.12 
+14 (production):          22.55 ± 0.72 
