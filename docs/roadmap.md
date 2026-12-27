@@ -31,22 +31,22 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
 
 ## Now (update this section at the end of every session)
 - **Session 11, [finding 34](findings/34-split-experts.md).** Qwen4's experts are now split one by one: the GPU runs the resident ones while the
-  CPU computes the misses, inside one Vulkan graph. Research branch `moonshot-s11` (`bc1a55382`, local, on b13719; patch in the archive). At the
+  CPU computes the misses, inside one Vulkan graph. Research branch `moonshot-s11` (`bc1a55382`, on b13719, published in the fork; patch in the archive). At the
   Session 10 control's peak VRAM and 262K context: MTP3 25.8 → 19.5 ms/token, serial 36.9 → 26.1, coding-turn replay 96.1 → 80.7 s (1.19×),
   300-600 token cold prompts -26 to -32%. The overlap alone is 7.6-8.8% of decode. A 52K prompt is 5% **slower**. Run-time expert swaps are
   rejected in simulation. No agent evaluation. [Archive](../results/2026-12-25-s11/NOTES.md).
-- **Session 12 (phase 4), in this order.** (1) The long-prompt loss: why admission caps 4096-token ubatches at 24,576 cells for the split graph
+- **Session 12 (phase 4), in this order. [Start with this prompt](session-12.md).** (1) The long-prompt loss: why admission caps 4096-token ubatches at 24,576 cells for the split graph
   (probe and allocator sizes disagree), and test that this is the cause. (2) Teach `--fit` about `LLAMA_HOT_MIB` and count the
   ~930 MiB scratch, then give the experts all VRAM that is safely free: hits are only 25-30% at 262K against 90% at 32K. (3) Stability:
   several slots, context shift, cancelled requests, sampling, a long soak. (4) A real multi-step agent evaluation before any deployment
   proposal. (5) Try the split on Inkling, which has other experts and loops.
-- **Pending maintainer decisions** — whether to publish the rebased fork and the research branch, and changing production. The split is a prototype:
-  don't deploy it before items 1-4.
-- **Pre-Session 11 refresh, [finding 33](findings/33-refresh.md).** Local `alchemist` is now b13719
-  (`71fe491ed`, 28,911/28,911 Vulkan tests). Backup `alchemist-b13681-backup` and remote `origin/alchemist`
-  were both verified at `3ab5a2feb`. [Start Session 11 with this prompt](session-11.md).
+- **Fork published** (2026-12-26, maintainer's OK): `origin/alchemist` is now b13719 (`71fe491ed`) and `moonshot-s11` is on origin.
+- **Pending maintainer decision** — changing production. The split is a prototype: don't deploy it before items 1-4.
+- **Pre-Session 11 refresh, [finding 33](findings/33-refresh.md).** `alchemist` is b13719
+  (`71fe491ed`, 28,911/28,911 Vulkan tests). The previous tip `3ab5a2feb` is kept locally as `alchemist-b13681-backup`.
+  Session 11 ran from [this prompt](session-11.md).
 - **Session 10, [finding 32](findings/32-pinned-offload.md).** The Inkling regression was fixed on b13681.
-  Research branch `moonshot-s10` (`365dffd91`, local; patch in
+  Research branch `moonshot-s10` (`365dffd91`; patch in
   the archive). Qwen4 with pinned host weights, offload threshold 288 and batched CPU expert transfers: coding-turn shapes 171.1 → 156.5 s
   (-8.6%), cold 262,000 tokens 934 → 659 s. Preplanning alone, the 256x2 shader and upstream's MoE cache are rejected.
   [Archive](../results/2026-12-23-s10/NOTES.md).

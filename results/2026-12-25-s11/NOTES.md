@@ -4,7 +4,7 @@ December 25, 2026. Conclusions in [finding 34](../../docs/findings/34-split-expe
 `sysinfo.txt` names the installed production build. The measurements use the research build below.
 
 - Upstream b13719 (newest on the day, the fork is on it). No newer Mesa, loader, shaderc or kernel package was listed.
-- Research branch `moonshot-s11` = `bc1a55382`, local, on fork `alchemist` `71fe491ed`. `patches/moonshot-s11-on-71fe491ed.patch.gz`:
+- Research branch `moonshot-s11` = `bc1a55382`, published in the fork on December 26, on fork `alchemist` `71fe491ed`. `patches/moonshot-s11-on-71fe491ed.patch.gz`:
   the four Session 10 commits and three new ones (`git am`). `patches/admit-reserve-every-step-rejected.patch` did not help and is not in the branch.
 - `suite.gz`: 28911/28911 on the final backend code. The last commit only changes `src/llama-hot.cpp`.
 
