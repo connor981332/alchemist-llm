@@ -30,14 +30,15 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **[Session 14 review and refresh](findings/40-session15-plan.md).** Phase 4. Local `alchemist` is b13871 (2fd5e202a), backup `alchemist-b13852-backup`. All 29,457 Vulkan tests passed. The split remains on b13852.
+- **[Session 15 prompt](session-15.md).** Does Inkling solve more coding steps per hour with split experts? Validate automatic budgeting under 12,192 MiB,
+  select the batch threshold on separate inputs, soak, then compare the guided agent on 21 steps in both orders. Keep the higher ceiling for later.
 - **Session 14, [finding 39](findings/39-inkling-split-experts.md).** Phase 4. Inkling IQ4_XS with single experts split between CPU and GPU, at equal peak VRAM and 196,608 context: 12 held-out coding turns
-  103.9 → 76.9 s (1.35×, ≤ 11,961 MiB) and 90.3 → 74.6 s (1.21×, ≤ 14,144 MiB). Cached follow-ups 1.24 to 1.45×. A 63K cold prompt is a tie (1.03× and 0.996×). 186K tokens fit and work at the lower ceiling.
+  103.9 → 77.1 s (1.35×, ≤ 11,961 MiB) and 90.3 → 74.6 s (1.21×, ≤ 14,144 MiB). Cached follow-ups 1.24 to 1.45×. A 63K cold prompt is a tie (1.03× and 0.996×). 186K tokens fit and work at the lower ceiling.
   29,460 Vulkan tests, KL within ordinary GPU and batch variation. Local branch `moonshot-s14` (aee20f962 on b13852), patch in the [archive](../results/2026-12-31-s14/NOTES.md). `moonshot-s12` is unchanged.
-- **Next session: does the Inkling split help an agent?** (1) Choose the expert budget automatically for Inkling, under 12,192 MiB with a full context. (2) Try `LLAMA_HOT_MAX_TOKENS=127`. (3) Run Session 6's 21 steps
-  against the pinned whole-layer control at equal peak VRAM, twice, then a mixed-load soak like Session 12's. (4) If time allows, isolate the 2% slower 63K prompt at the service's ceiling.
 - **Remote operation until the maintainer is home.** Stay on the running kernel. Kernel update (linux-omarchy 7.3.11-2), reboot, suspend, resets and device-loss tests wait. Afterwards repeat the baselines listed in the Session 14 archive.
-- **Waiting on the maintainer:** pinned weights (`-lm none`) for the Inkling service, which saved 7 to 8% per turn with the present placement for 8 GB more pinned RAM.
-- **Release state, [finding 38](findings/38-session14-plan.md).** Local `alchemist` is b13852 (efdb27839), backup `alchemist-b13850-backup`. Not deployed or published.
+- **Waiting on the maintainer:** pinned weights (`-lm none`) for the Inkling service, which improved turn throughput 7 to 8% on the research build for 8,023 MiB more resident system memory.
+- **Release state, [finding 38](findings/38-session14-plan.md).** The pre-Session 14 fork was b13852 (efdb27839), backup `alchemist-b13850-backup`. Not deployed or published.
 - **Session 13, [finding 37](findings/37-iq-shader-choice.md).** Phase 4. Inkling's decode is restored on current upstream: IQ3_XXS tg128 34.1 → 42.0 tok/s (b13728 41.5, installed 37.5), pp512 485,
   Qwen4 equal. Cause: upstream's new integer shaders for the IQ types were chosen where they are slower on Alchemist. 29,457/29,457 Vulkan tests. On the fixed b13849 build with IQ4_XS service settings generation was
   +6 to +10% and longer prompts +3 to +5% against the installed build. Session 13 ended on b13850 (`e511f7318`). Backups: `alchemist-b13728-backup`, `alchemist-b13849-candidate`, `alchemist-b13849-fixed`.
@@ -169,6 +170,7 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
+- [ ] Validate Inkling split memory, stability and correct agent steps per hour (Session 15).
 - [x] Test Inkling split experts at equal peak memory and full context (Session 14, finding 39): coding turns 1.21-1.35×.
 - [ ] Inkling split: automatic budget, agent comparison and soak.
 - [x] Restore Inkling decode on b13849 or newer (findings 36, 37) before extending the split to Inkling.
