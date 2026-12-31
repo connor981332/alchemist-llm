@@ -1,0 +1,33 @@
+From e511f73186802ac88570cf3eb4ae9941887960bf Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 30 Dec 2026 22:34:57 -0700
+Subject: [PATCH 3/3] vulkan: skip spirv-opt on Intel Alchemist
+
+Inkling 2 IQ3_XXS tg128 41.37 -> 42.03 tok/s, pp512 487 -> 484 (Mesa 26.3.1, A770).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index ebfe8036e..f765efae9 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -6028,10 +6028,12 @@ vk_device ggml_vk_get_device(size_t idx) {
+         device->avoid_8bit_vectors = avoid_8bit ? strcmp(avoid_8bit, "0") != 0 : device->driver_id == vk::DriverId::eQualcommProprietary;
+ 
+         // On the NVIDIA driver, spirv-opt makes almost no shader faster but takes most of the compile time.
++        // On Alchemist (Mesa 26.3), Inkling 2 decodes 1.6% faster without it (41.37 -> 42.03 tok/s, 512-token prompts -0.5%).
+         // Other drivers were not measured, so they keep it.
+         // GGML_VK_SPIRV_OPT=0 or 1 overrides the default.
+         const char * spirv_opt_env = getenv("GGML_VK_SPIRV_OPT");
+-        device->spirv_opt = spirv_opt_env ? atoi(spirv_opt_env) != 0 : device->driver_id != vk::DriverId::eNvidiaProprietary;
++        device->spirv_opt = spirv_opt_env ? atoi(spirv_opt_env) != 0 :
++            device->driver_id != vk::DriverId::eNvidiaProprietary && !ggml_vk_intel_alchemist(device);
+ 
+         device->external_memory_host = device->external_memory_host && ggml_vk_external_memory_host_usable(device->driver_id);
+ 
+-- 
+2.56.1
+
