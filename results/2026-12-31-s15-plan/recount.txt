@@ -1,0 +1,6 @@
+control 90.273 90.371 mean 90.322 max per-case difference 0.0571
+splitA 74.591 74.592 mean 74.591 max per-case difference 0.0336
+f7a 1.2109x, split faster 24/24, matching hashes 0/24
+controlB 103.784 104.023 mean 103.903 max per-case difference 0.0774
+split 77.087 77.160 mean 77.123 max per-case difference 0.0274
+f7b 1.3472x, split faster 24/24, matching hashes 2/24

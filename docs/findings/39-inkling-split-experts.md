@@ -7,10 +7,10 @@ and the full 196,608 context, 12 held-out coding prompts with 128 output tokens 
 
 | Peak VRAM, both arms | Whole layers | Split | |
 |---|---:|---:|---:|
-| ≤ 11,961 MiB (leaves the desktop reserve of finding 29) | 103.9 s | 76.9 s | **1.35×** |
+| ≤ 11,961 MiB (leaves the desktop reserve of finding 29) | 103.9 s | 77.1 s | **1.35×** |
 | ≤ 14,144 MiB (what today's service placement uses) | 90.3 s | 74.6 s | **1.21×** |
 
-The split won every turn in both orders, and repeats differ by at most 0.06 s. The gain is in decode. Long cold prompts are about a tie.
+The split won every [fixed-length turn in both orders](../../results/2026-12-31-s15-plan/recount.txt), and repeats differ by at most 0.08 s per turn. The gain is in decode. Long cold prompts are about a tie.
 
 A770, i9-13900K, kernel 7.3.6-17, Mesa 26.3.1, fork b13852, q8_0 KV, flash attention, batch and ubatch 2048, 8 threads, one slot, greedy, effort none, clock helper running.
 Both arms pin the host weights (`-lm none`). Controls: experts of layers 0-6 and 17-23 on the CPU (the service's placement), and 0-8 and 15-23 for the lower ceiling.
@@ -35,7 +35,7 @@ Two orders. TTFT is the time to the first token.
   single-pass layers displace looped ones. This was not isolated.
 - In those service rows the split peaked 9 MiB above its control. The coding turns used a trimmed budget and stayed below it (14,136 against 14,144).
 - **Near-full context**, lower ceiling, one run per arm: 186,358 tokens, both found the hidden line, 790 s against 810 s, peak 11,954 against 11,944 MiB. Not run at the service's ceiling.
-- **The lower ceiling is enough.** The split at 11,961 MiB is faster than the service's placement at 14,144 MiB on the coding turns (76.9 against 90.3 s, separate runs), but reads the 63K prompt 4% slower.
+- **The lower ceiling is enough.** The split at 11,961 MiB is faster than the service's placement at 14,144 MiB on the coding turns (77.1 against 90.3 s, separate runs), but reads the 63K prompt 4% slower.
 
 ## Why it works
 
@@ -72,7 +72,7 @@ Whether an agent solves as many tasks was **not measured**.
 
 ## Two things to know about the measurements
 
-- **Pinning alone makes the present service 7 to 8% faster per turn** (200 tokens: 7.09 → 6.62 s, 9,908 tokens: 29.86 → 27.65 s), for 8 GB more pinned RAM. The controls above already have it.
+- **Pinning alone improved throughput by 7 to 8% with the service placement on the research build** (200 tokens: 7.09 → 6.62 s, 9,908 tokens: 29.86 → 27.65 s), for 8,023 MiB more resident system memory. The controls above already have it.
 - **llama-bench exaggerates the gain here.** tg128 says 10.9 → 27.5 tok/s at the lower ceiling and 22.1 → 29.5 at the service's. The clock helper only watches `llama-server`. Without it the
   waiting GPU averages 673 MHz in the lower control, against 2,344 MHz in the server. Use the server numbers.
 
@@ -86,4 +86,4 @@ Whether an agent solves as many tasks was **not measured**.
 - the prompt loss at the service's ceiling
 - everything after the kernel update: the baselines above must be measured again
 
-The split needs 16.4 GB of pinned RAM, against 10.9 to 13.1 GB for the controls.
+The driver reported 16,410 MiB of resident system memory for the split, against 10,907 to 13,094 MiB for the pinned coding-turn controls.

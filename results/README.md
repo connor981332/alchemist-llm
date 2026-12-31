@@ -205,3 +205,7 @@ service-like IQ4_XS turns, the three fixes and the b13850 refresh. See `NOTES.md
 ## 2026-12-31-s14
 
 [Session 14](2026-12-31-s14/NOTES.md). Split experts for Inkling IQ4_XS at equal peak VRAM and 192K context: routing traces, placements, turns, parity, KL, patch. [Finding 39](../docs/findings/39-inkling-split-experts.md).
+
+## 2026-12-31-s15-plan
+
+[Session 14 timing audit and b13871 validation](2026-12-31-s15-plan/NOTES.md). [Finding 40](../docs/findings/40-session15-plan.md).
