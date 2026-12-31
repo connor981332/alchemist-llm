@@ -17,3 +17,13 @@
   apart. ms per token over all steps shows faster inference by itself. A gain in the primary that comes from shorter answers or from giving up earlier is reported as that.
 - **Recommendation of a trial** needs: the primary better in both repeats, a gain also on jointly solved steps and in ms per token, all memory and stability checks passed,
   and every step that only `layers` solves read and explained.
+
+## Added after the four scored runs (December 31, 2026), before the diagnostic runs
+
+The primary is better for `split` in both repeats (1.30x, 1.26x), but `layers` alone solves three steps (`expat-version`, `itertools-dedup`, `sqlfluff-case`), in both repeats, and `split` alone none.
+Repeats of one placement are near copies and cannot show whether that is the method or chance. Diagnostics, never pooled with the scored runs:
+
+- `margins.py`: at the first token where the two arms differ in each step, the probabilities of the two choices in each arm. Near ties in both arms speak for rounding.
+- One run of all 21 steps for a neighbour of each arm, same harness: `layers-b` = experts of layer 9 also on the CPU, `split-b` = 20 of 761 resident experts fewer (`place-count-trim.txt`).
+  If `layers-b` also changes outcomes against `layers`, a change of about three steps is within what a change of placement does. If both `split` runs miss the three steps and both `layers` runs solve them,
+  the loss stays unexplained and no trial is recommended.
