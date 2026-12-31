@@ -40,3 +40,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 33 | [A770 release check before Session 11](33-refresh.md) | b13719 passed 28,911 tests. Serial tg128 improved versus installed b13312 on both models |
 | 34 | [Split a layer's experts between the GPU and the CPU](34-split-experts.md) | Qwen4 decode -24% with MTP3, replay 1.19× at equal VRAM. Overlap alone about 8%. A 52K prompt 5% slower. Prototype |
 | 35 | [Can the split experts be used every day?](35-split-daily-use.md) | Long-prompt loss fixed, automatic memory budget, 65 min soak. Decode 1.42× at 262K, agent 1.23× correct steps per hour at the same number solved. Ready for a trial, not deployed |
+| 36 | [Release check before Session 13](36-refresh.md) | Hold b13849. All 29,397 tests passed, Inkling tg128 −9.1% vs installed despite pp512 +9.8% |
