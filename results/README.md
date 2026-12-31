@@ -189,3 +189,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-26-s12
 
 [Session 12: the split experts made safe for daily use, and an agent evaluation](2026-12-26-s12/NOTES.md).
+
+## 2026-12-30-refresh
+
+[Pre-Session 13](2026-12-30-refresh/NOTES.md). Vulkan suite, local b13849 diff and installed versus candidate benchmarks. [Finding 36](../docs/findings/36-refresh.md).

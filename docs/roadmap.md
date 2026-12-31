@@ -30,13 +30,19 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **Phase 4, pre-Session 13.** [Finding 36](findings/36-refresh.md). Hold b13849 locally as
+  `alchemist-b13849-candidate` (a2b88f658). All 29,397 Vulkan tests passed, but Inkling IQ3_XXS tg128
+  lost 9.1% against installed while pp512 gained 9.8%. Keep `alchemist` at b13728 (b0544dd6c).
+- **Next session.** Use the [Session 13 prompt](session-13.md) to recover decode on current upstream.
+  Remeasure b13728 directly, isolate the regression and verify both models before resuming placement work.
+  Update linux-omarchy and headers to 7.3.11-2 or newer and reboot when convenient, then remeasure.
 - **Session 12, [finding 35](findings/35-split-daily-use.md).** Phase 4. The split experts are now usable: the long-prompt loss is gone (8K -5%, 52K equal, 135K -3%), the expert budget
   chooses itself and a full 262K context stays under the desktop reserve (12,113 of 12,192 MiB), and 65 minutes of mixed load found no fault. Decode at 262K 24.7 → 17.4 ms/token (1.42×).
   Agent on Session 6's 21 steps, twice: 58.3 → 71.5 correct steps per hour (1.23×); each arm solved 16 of 21, partly different ones. Known limit: a host stall of ~20 s or more ends the server.
   Fork rebased onto b13728 (28,919 Vulkan tests; Inkling tg128 41.5 vs 37.5 installed, Qwen4 noisy, no loss). [Archive](../results/2026-12-26-s12/NOTES.md).
 - **Pending maintainer decisions.** (1) A trial of the split as the Qwen4 service, with the installed build kept for rollback (recommended). (2) Publishing `alchemist` on b13728 (`b0544dd6c`)
   and `moonshot-s12` (`6939cff89`): both are **local only**. origin still has b13719 and `moonshot-s11`.
-- **Next session.** With an OK for the trial: install next to b13312, compare the two *services* (never measured), test suspend and resume, use `profile/mixed.counts`, and watch false completions
+- **After recovery.** With an OK for the trial: install next to b13312, compare the two *services* (never measured), test suspend and resume, use `profile/mixed.counts`, and watch false completions
   (4 vs 2 of 21). Then, or without the OK: the split for Inkling, which needs a host kernel for fused gate+up weights and SITU. Its 14 CPU layers leave room: 8 instead of 14 took 22.4 → 30.2 tok/s.
 - **Session 11, [finding 34](findings/34-split-experts.md).** Qwen4's experts are now split one by one: the GPU runs the resident ones while the
   CPU computes the misses, inside one Vulkan graph. Research branch `moonshot-s11` (`bc1a55382`, on b13719, published in the fork; patch in the archive). At the
@@ -158,6 +164,7 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
+- [ ] Restore Inkling decode on b13849 or newer (finding 36) before extending the split to Inkling.
 - [~] Op fusion for decode (findings 04, 12, 13, 14). Done: add+RMS-norm partials on Alchemist (+3.2% Inkling);
       Inkling row clip, SITU, depth mix, short conv (+15.8%); barrier placement checked (true dependencies, nothing
       to gain from reordering); loop controller, rel bias, MUL_MAT_ID → MUL for NVFP4 (+9.5%); dynamic-tap short conv
