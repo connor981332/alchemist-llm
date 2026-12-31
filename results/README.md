@@ -209,3 +209,7 @@ service-like IQ4_XS turns, the three fixes and the b13850 refresh. See `NOTES.md
 ## 2026-12-31-s15-plan
 
 [Session 14 timing audit and b13871 validation](2026-12-31-s15-plan/NOTES.md). [Finding 40](../docs/findings/40-session15-plan.md).
+
+## 2026-12-31-s15
+
+[Session 15](2026-12-31-s15/NOTES.md). Inkling split: automatic budget to 194K tokens, threshold, held-out turns, soak, agent comparison and its diagnostics, patch. [Finding 41](../docs/findings/41-inkling-split-agent.md).

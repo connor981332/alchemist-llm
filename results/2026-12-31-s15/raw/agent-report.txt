@@ -1,0 +1,38 @@
+each repeat, then pooled
+layers r0    steps  21 correct  15 false-done  3 gave up  3 timeouts  0 | wall  1545.1 s  CORRECT/HOUR  34.95 | requests  219 rejected   9 cut at 4096  0 | prompt  138571 tok  527.7 s  3.81 ms/tok | answer  19760 tok  959.7 s 48.57 ms/tok | tools  54.3 s
+layers r1    steps  21 correct  15 false-done  3 gave up  3 timeouts  0 | wall  1521.5 s  CORRECT/HOUR  35.49 | requests  219 rejected   8 cut at 4096  0 | prompt  140134 tok  531.2 s  3.79 ms/tok | answer  19236 tok  933.0 s 48.50 ms/tok | tools  53.9 s
+split r0     steps  21 correct  12 false-done  5 gave up  4 timeouts  0 | wall   948.5 s  CORRECT/HOUR  45.55 | requests  220 rejected  21 cut at 4096  0 | prompt  124016 tok  445.2 s  3.59 ms/tok | answer  13277 tok  458.9 s 34.56 ms/tok | tools  40.4 s
+split r1     steps  21 correct  12 false-done  5 gave up  4 timeouts  0 | wall   967.4 s  CORRECT/HOUR  44.65 | requests  220 rejected  21 cut at 4096  0 | prompt  123731 tok  445.5 s  3.60 ms/tok | answer  13812 tok  478.0 s 34.61 ms/tok | tools  40.4 s
+layers       steps  42 correct  30 false-done  6 gave up  6 timeouts  0 | wall  3066.7 s  CORRECT/HOUR  35.22 | requests  438 rejected  17 cut at 4096  0 | prompt  278705 tok 1059.0 s  3.80 ms/tok | answer  38996 tok 1892.7 s 48.54 ms/tok | tools 108.2 s
+split        steps  42 correct  24 false-done 10 gave up  8 timeouts  0 | wall  1915.9 s  CORRECT/HOUR  45.10 | requests  440 rejected  42 cut at 4096  0 | prompt  247747 tok  890.7 s  3.60 ms/tok | answer  27089 tok  936.9 s 34.59 ms/tok | tools  80.8 s
+
+PRIMARY pooled ratio split/layers 1.280x; per repeat 1.303x 1.258x
+r0: solved layers 15 split 12 both 12 | only layers [('expat-version', 0), ('itertools-dedup', 0), ('sqlfluff-case', 0)] | only split [] | jointly solved time 499.1 -> 375.5 s (1.329x, geometric mean 1.261x)
+r1: solved layers 15 split 12 both 12 | only layers [('expat-version', 0), ('itertools-dedup', 0), ('sqlfluff-case', 0)] | only split [] | jointly solved time 499.0 -> 374.6 s (1.332x, geometric mean 1.263x)
+layers: outcomes equal in both repeats 21/21, answers identical 19/21
+split: outcomes equal in both repeats 21/21, answers identical 19/21
+
+step                            layers r0     layers r1      split r0      split r1   answer tokens
+bytes-sign 0                   ok    45.4    ok    45.3    ok    35.0    ok    34.7   459 459 423 423
+cli11-nan 0                    ok    67.4    ok    67.3    ok    35.6    ok    35.3   402 402 346 346
+click-envvar 0              FALSE    40.7 FALSE    40.6 FALSE    35.9 FALSE    35.9   389 389 360 360
+commander-ipv6 0             fail   383.8  fail   363.5  fail   143.4  fail   163.0   6672 6268 2891 3426
+expat-version 0                ok    86.9    ok    86.9  fail    78.5  fail    78.6   650 650 647 647
+fmt-index 0                    ok    63.1    ok    63.4    ok    46.1    ok    46.1   626 626 438 438
+itertools-dedup 0              ok   124.2    ok   124.2  fail   106.7  fail   106.7   1565 1565 1499 1499
+marked-table 0               fail    91.2  fail    88.7  fail    46.5  fail    46.3   555 435 360 360
+moreit-even 0                  ok    36.3    ok    36.2    ok    30.4    ok    30.4   358 358 359 359
+nx-prefix 0                 FALSE    17.3 FALSE    17.2 FALSE    14.9 FALSE    14.9   157 157 157 157
+nx-smallworld 0             FALSE    36.8 FALSE    36.8 FALSE    34.5 FALSE    34.4   542 542 596 596
+petgraph-dsatur 0              ok    13.6    ok    13.5    ok    11.4    ok    11.4   129 129 129 129
+sqlfluff-case 0                ok    59.8    ok    59.8 FALSE    38.1 FALSE    38.3   424 424 201 201
+syn-generated 0                ok    42.0    ok    42.2    ok    33.1    ok    32.8   461 461 465 465
+syn-migration 0                ok    44.4    ok    44.4    ok    36.4    ok    36.3   594 594 601 601
+syn-plugins 0                  ok     8.5    ok     8.5    ok    11.2    ok    11.2   90 90 133 133
+syn-plugins 1                  ok    24.1    ok    24.0    ok    16.0    ok    16.0   296 296 274 274
+syn-plugins 2                  ok    47.4    ok    47.5    ok    28.1    ok    28.1   847 847 638 638
+syn-schedule 0               fail   205.2  fail   204.9 FALSE    74.5 FALSE    74.6   3443 3443 1900 1900
+yamlcpp-int8 0                 ok    75.6    ok    75.5    ok    51.9    ok    51.8   823 823 530 530
+yyjson-replace 0               ok    31.3    ok    31.1    ok    40.4    ok    40.5   278 278 330 330
+layers most MiB on the card 12010 rss 11042 median MHz 2400 mean gpu 0.67 cpu 0.05
+split most MiB on the card 9057 rss 11035 median MHz 2400 mean gpu 0.9 cpu 0.17

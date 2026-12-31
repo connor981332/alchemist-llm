@@ -1,0 +1,31 @@
+max47 order 0 peak 11875 pinned 16356 rss 2973 available 23508 helper active
+max127 order 0 peak 11875 pinned 16356 rss 2980 available 23240 helper active
+max287 order 0 peak 11875 pinned 16356 rss 3001 available 22948 helper active
+max287 order 1 peak 11875 pinned 16356 rss 3001 available 22990 helper active
+max127 order 1 peak 11875 pinned 16356 rss 2980 available 23176 helper active
+max47 order 1 peak 11875 pinned 16356 rss 2973 available 23261 helper active
+case   size             max47          max127          max287   mean prompt ms, batches of the first arm
+cold     16               496             499             497   [12, 4]
+cold     47               679             682             683   [43, 4]
+cold     48               683             679             678   [44, 4]
+cold     52               812             698             698   [48, 4]
+cold    127               994            1212            1208   [123, 4]
+cold    128               970            1216            1223   [124, 4]
+cold    132              1005             998            1251   [128, 4]
+cold    287              1397            1389            2597   [283, 4]
+cold    288              1355            1343            2565   [284, 4]
+cold    292              1469            1467            1472   [288, 4]
+cold    600              1917            1903            1909   [596, 4]
+cold   sum              19884           20166           22899   turn ms, all sizes once
+next     16               627             630             629   [13, 4]
+next     47               789             796             792   [44, 4]
+next     48               833             841             840   [45, 4]
+next     52               987             871             865   [49, 4]
+next    127              1178            1327            1342   [124, 4]
+next    128              1154            1444            1444   [125, 4]
+next    132              1187            1209            1507   [129, 4]
+next    287              1649            1652            2793   [284, 4]
+next    288              1677            1671            2954   [285, 4]
+next    292              1750            1738            1748   [289, 4]
+next    600              2210            2213            2219   [597, 4]
+next   sum              22759           23131           25891   turn ms, all sizes once

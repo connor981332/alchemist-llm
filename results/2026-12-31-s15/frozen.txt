@@ -1,0 +1,6 @@
+# frozen December 31, 2026, before the held-out, soak and agent runs
+split:  llama-server of moonshot-s15 (final commit), Inkling-2-Mini-UD-IQ4_XS.gguf, experts of all layers on the CPU except the resident ones
+        LLAMA_HOT=profile/train.counts LLAMA_HOT_MIB=auto (3205 MiB here) LLAMA_HOT_BALANCE=2048 LLAMA_HOT_USE_NS=45000 LLAMA_HOT_DEVICE_NS=0
+        LLAMA_HOT_THREADS=8 LLAMA_HOT_MAX_TOKENS=47, default reserve (4096 MiB), scratch (328 MiB) and margin (1024 MiB)
+layers: the same binary without LLAMA_HOT, experts of layers 0-8 and 15-23 on the CPU
+both:   -c 196608 -b 2048 -ub 2048 -fa on -ctk q8_0 -ctv q8_0 -t 8 -np 1 -ngl 99 --fit off --jinja -lm none, reasoning effort none, ceiling 12192 MiB

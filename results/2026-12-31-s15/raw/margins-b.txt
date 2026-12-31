@@ -1,0 +1,22 @@
+('syn-plugins', 1) prompts differ before the answers do
+('syn-plugins', 2) prompts differ before the answers do
+18 steps with a first difference, of 21
+step                 token | layers server: P(layers choice) P(split choice) | split server: the same
+moreit-even      0      6 |     0.580     0.420 |     0.894     0.105 | tops layers layers
+nx-smallworld    0      2 |     0.585     0.407 |     0.318     0.675 | tops layers split
+nx-prefix        0     19 |     0.433     0.214 |     0.468     0.222 | tops layers layers
+sqlfluff-case    0      6 |     0.269     0.214 |     0.457     0.202 | tops other layers
+click-envvar     0      2 |     0.412     0.588 |     0.645     0.355 | tops split layers
+yyjson-replace   0      2 |     0.664     0.334 |     0.279     0.716 | tops layers split
+expat-version    0     14 |     0.264     0.734 |     0.189     0.810 | tops split split
+cli11-nan        0     15 |     0.452     0.548 |     0.266     0.734 | tops split split
+fmt-index        0      2 |     0.732     0.268 |     0.765     0.235 | tops layers layers
+yamlcpp-int8     0      2 |     0.662     0.337 |     0.234     0.763 | tops layers split
+bytes-sign       0     20 |     0.491     0.393 |     0.463     0.443 | tops layers layers
+itertools-dedup  0     15 |     0.041     0.101 |     0.017     0.025 | tops other other
+commander-ipv6   0      2 |     0.599     0.364 |     0.699     0.243 | tops layers layers
+marked-table     0      2 |     0.650     0.350 |     0.595     0.405 | tops layers layers
+syn-generated    0      4 |     0.592     0.408 |     0.509     0.491 | tops layers layers
+syn-plugins      0      2 |     0.169     0.687 |     0.240     0.666 | tops split split
+syn-migration    0    116 |     0.977     0.023 |     0.950     0.050 | tops layers layers
+syn-schedule     0     32 |     0.850     0.133 |     1.000     0.000 | tops layers layers

@@ -1,0 +1,1 @@
+gpu-b300   NLL 1.5363  KL mean 0.00624 median 0.00262 p99 0.0502 max 0.3128  same top token 96.7%

@@ -1,0 +1,15 @@
+split      NLL 1.5384  KL mean 0.00610 median 0.00260 p99 0.0532 max 0.2056  same top token 96.8%
+hot: 288 calls, 2.1% without a miss, 27648 ids, 60.30% hits, 2366.0 us CPU per call with misses, 283 late (13.3 us), 4 of 4 first calls after a balanced batch late
+hot: 384 balanced calls, mean 24.4 experts uploaded, 33.8 computed by the host (6.6% of the uses), 62.88 us per use
+hot: one token, 1 experts on the host: 15 calls, 100.3 us
+hot: one token, 2 experts on the host: 16 calls, 208.0 us
+hot: one token, 3 experts on the host: 10 calls, 262.5 us
+hot: one token, 4 experts on the host: 15 calls, 328.5 us
+hot: one token, 5 experts on the host: 7 calls, 480.0 us
+hot: one token, 6 experts on the host: 16 calls, 496.9 us
+hot: one token, 7 experts on the host: 4 calls, 798.0 us
+hot: one token, 8 experts on the host: 7 calls, 790.7 us
+hot: single layers, pass 1: 6912 ids, 30.96% hits
+hot: looped layers, pass 1: 6912 ids, 73.58% hits
+hot: looped layers, pass 2: 6912 ids, 71.77% hits
+hot: looped layers, pass 3: 6912 ids, 64.89% hits
