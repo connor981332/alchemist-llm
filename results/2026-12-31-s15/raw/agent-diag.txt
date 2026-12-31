@@ -1,0 +1,67 @@
+('syn-plugins', 1) prompts differ before the answers do
+('syn-plugins', 2) prompts differ before the answers do
+18 steps with a first difference, of 21
+step                 token | layers server: P(layers choice) P(split choice) | split server: the same
+moreit-even      0      6 |     0.533     0.467 |     0.458     0.542 | tops layers split
+nx-smallworld    0      2 |     0.509     0.480 |     0.634     0.363 | tops layers layers
+nx-prefix        0     19 |     0.441     0.214 |     0.312     0.275 | tops layers layers
+sqlfluff-case    0      6 |     0.273     0.235 |     0.182     0.202 | tops other other
+click-envvar     0      2 |     0.419     0.581 |     0.669     0.331 | tops split layers
+yyjson-replace   0      2 |     0.495     0.504 |     0.297     0.699 | tops split split
+expat-version    0     14 |     0.217     0.781 |     0.364     0.636 | tops split split
+cli11-nan        0     15 |     0.492     0.508 |     0.513     0.487 | tops split layers
+fmt-index        0      2 |     0.715     0.285 |     0.585     0.415 | tops layers layers
+yamlcpp-int8     0      2 |     0.645     0.354 |     0.165     0.834 | tops layers split
+bytes-sign       0     20 |     0.480     0.405 |     0.448     0.456 | tops layers split
+itertools-dedup  0     15 |     0.014     0.038 |     0.017     0.040 | tops other other
+commander-ipv6   0      2 |     0.651     0.291 |     0.427     0.331 | tops layers layers
+marked-table     0      2 |     0.668     0.332 |     0.431     0.569 | tops layers split
+syn-generated    0      4 |     0.478     0.522 |     0.486     0.514 | tops split split
+syn-plugins      0      2 |     0.165     0.697 |     0.477     0.497 | tops split split
+syn-migration    0    116 |     0.984     0.016 |     0.971     0.029 | tops layers layers
+syn-schedule     0     32 |     0.976     0.019 |     0.998     0.002 | tops layers layers
+== split-b start 15:08:28
+split    guided  moreit-even      0 correct True  reported   31.9 s  first edit   31.8  req  8  prompt   5525  18.9 s  gen   368  12.8 s  tools   0.1 s  2400 MHz
+split    guided  nx-smallworld    0 correct True  reported   29.7 s  first edit   29.0  req  4  prompt   3059   9.6 s  gen   568  19.2 s  tools   0.7 s  2400 MHz
+split    guided  nx-prefix        0 correct False reported   15.0 s  first edit   14.5  req  4  prompt   2988   9.2 s  gen   157   5.2 s  tools   0.5 s  2400 MHz
+split    guided  sqlfluff-case    0 correct True  reported   81.8 s  first edit   78.2  req 17  prompt  12137  40.5 s  gen  1038  37.1 s  tools   4.0 s  2400 MHz
+split    guided  click-envvar     0 correct False reported   26.7 s  first edit   26.1  req  8  prompt   4317  15.6 s  gen   300  10.3 s  tools   0.7 s  2400 MHz
+split    guided  yyjson-replace   0 correct True  reported   29.9 s  first edit   28.7  req  7  prompt   6169  18.6 s  gen   288  10.0 s  tools   1.2 s  2400 MHz
+split    guided  expat-version    0 correct False actions    77.3 s  first edit   45.6  req 20  prompt  10682  40.3 s  gen   912  32.0 s  tools   4.7 s  2400 MHz
+split    guided  cli11-nan        0 correct True  reported   35.8 s  first edit   30.2  req  7  prompt   5779  17.9 s  gen   346  11.9 s  tools   5.6 s  2400 MHz
+split    guided  fmt-index        0 correct True  reported   48.8 s  first edit   45.0  req 11  prompt   6333  22.2 s  gen   659  22.8 s  tools   3.8 s  2400 MHz
+split    guided  yamlcpp-int8     0 correct True  reported   50.2 s  first edit   43.4  req 11  prompt   8669  26.9 s  gen   470  16.2 s  tools   6.9 s  2400 MHz
+split    guided  bytes-sign       0 correct True  reported   34.9 s  first edit   34.2  req  7  prompt   6465  19.2 s  gen   424  14.7 s  tools   0.7 s  2400 MHz
+split    guided  petgraph-dsatur  0 correct True  reported   11.2 s  first edit   10.9  req  3  prompt   2151   6.8 s  gen   121   4.0 s  tools   0.3 s  2400 MHz
+split    guided  itertools-dedup  0 correct True  reported   82.8 s  first edit   42.9  req 11  prompt  10289  30.9 s  gen  1410  50.0 s  tools   1.7 s  2400 MHz
+split    guided  commander-ipv6   0 correct False reported   27.7 s  first edit   27.5  req  5  prompt   4001  12.0 s  gen   448  15.4 s  tools   0.2 s  2400 MHz
+split    guided  marked-table     0 correct False actions    57.3 s  first edit    0.0  req 20  prompt  13435  44.4 s  gen   366  12.7 s  tools   0.0 s  2400 MHz
+split    guided  syn-generated    0 correct True  reported   33.0 s  first edit   22.4  req 13  prompt   2581  17.0 s  gen   465  15.7 s  tools   0.1 s  2400 MHz
+split    guided  syn-plugins      0 correct True  reported    6.5 s  first edit    6.5  req  3  prompt    535   3.5 s  gen    90   2.9 s  tools   0.0 s  2400 MHz
+split    guided  syn-plugins      1 correct True  reported   17.2 s  first edit   17.2  req  8  prompt    622   7.8 s  gen   290   9.3 s  tools   0.0 s  2400 MHz
+split    guided  syn-plugins      2 correct True  reported   26.2 s  first edit   26.1  req  5  prompt    573   5.5 s  gen   620  20.6 s  tools   0.0 s  2400 MHz
+split    guided  syn-migration    0 correct True  reported   36.6 s  first edit   22.5  req 12  prompt   2178  15.5 s  gen   601  20.5 s  tools   0.4 s  2400 MHz
+split    guided  syn-schedule     0 correct False reported   81.7 s  first edit   74.9  req  7  prompt   1673   9.6 s  gen  2149  71.7 s  tools   0.3 s  2400 MHz
+== layers-b start 15:23:15
+layers   guided  moreit-even      0 correct True  reported   37.2 s  first edit   37.1  req  9  prompt   4283  19.3 s  gen   362  17.7 s  tools   0.1 s  2400 MHz
+layers   guided  nx-smallworld    0 correct False reported   38.0 s  first edit   37.3  req  4  prompt   3059  10.4 s  gen   542  26.7 s  tools   0.8 s  2400 MHz
+layers   guided  nx-prefix        0 correct False reported   17.8 s  first edit   17.3  req  4  prompt   2749   9.6 s  gen   157   7.6 s  tools   0.5 s  2400 MHz
+layers   guided  sqlfluff-case    0 correct True  reported  104.7 s  first edit  101.2  req 17  prompt  12410  46.0 s  gen  1068  54.6 s  tools   4.0 s  2400 MHz
+layers   guided  click-envvar     0 correct False reported   42.5 s  first edit   41.8  req 11  prompt   4808  22.4 s  gen   388  19.1 s  tools   0.7 s  2400 MHz
+layers   guided  yyjson-replace   0 correct True  reported   54.8 s  first edit   53.6  req 10  prompt  10895  35.0 s  gen   366  18.5 s  tools   1.2 s  2400 MHz
+layers   guided  expat-version    0 correct False actions    86.7 s  first edit   48.0  req 20  prompt  12431  47.9 s  gen   670  33.8 s  tools   4.8 s  2400 MHz
+layers   guided  cli11-nan        0 correct True  reported   54.6 s  first edit   49.2  req  9  prompt   9992  30.3 s  gen   369  18.6 s  tools   5.4 s  2400 MHz
+layers   guided  fmt-index        0 correct True  reported   62.3 s  first edit   41.5  req 10  prompt   6169  24.5 s  gen   604  30.1 s  tools   7.5 s  2400 MHz
+layers   guided  yamlcpp-int8     0 correct True  reported   62.0 s  first edit   55.3  req 11  prompt   9758  32.2 s  gen   456  22.8 s  tools   6.8 s  2400 MHz
+layers   guided  bytes-sign       0 correct True  reported   43.9 s  first edit   43.3  req  7  prompt   7546  23.2 s  gen   402  20.0 s  tools   0.6 s  2400 MHz
+layers   guided  petgraph-dsatur  0 correct True  reported   14.0 s  first edit   13.7  req  3  prompt   2151   7.4 s  gen   129   6.2 s  tools   0.3 s  2400 MHz
+layers   guided  itertools-dedup  0 correct True  reported  105.4 s  first edit   73.9  req 12  prompt   9631  33.8 s  gen  1375  69.9 s  tools   1.6 s  2400 MHz
+layers   guided  commander-ipv6   0 correct False reported   38.0 s  first edit   37.8  req  6  prompt   4081  14.4 s  gen   471  23.3 s  tools   0.1 s  2400 MHz
+layers   guided  marked-table     0 correct False actions    83.5 s  first edit   37.0  req 20  prompt  11931  46.9 s  gen   434  21.4 s  tools  15.0 s  2400 MHz
+layers   guided  syn-generated    0 correct True  reported   43.6 s  first edit   28.7  req 13  prompt   2581  20.9 s  gen   461  22.4 s  tools   0.1 s  2400 MHz
+layers   guided  syn-plugins      0 correct True  reported    8.9 s  first edit    8.9  req  3  prompt    535   4.5 s  gen    90   4.2 s  tools   0.0 s  2400 MHz
+layers   guided  syn-plugins      1 correct True  reported   22.7 s  first edit   22.7  req  7  prompt    586   9.8 s  gen   272  12.9 s  tools   0.0 s  2400 MHz
+layers   guided  syn-plugins      2 correct True  reported   44.5 s  first edit   44.5  req  5  prompt    573   7.3 s  gen   757  37.1 s  tools   0.0 s  2400 MHz
+layers   guided  syn-migration    0 correct True  reported   48.7 s  first edit   29.4  req 12  prompt   2178  19.1 s  gen   601  29.1 s  tools   0.5 s  2400 MHz
+layers   guided  syn-schedule     0 correct False reported  132.4 s  first edit  132.2  req  7  prompt   1360  10.6 s  gen  2470 121.5 s  tools   0.1 s  2400 MHz
+end 15:43:07

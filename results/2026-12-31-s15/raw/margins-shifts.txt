@@ -1,0 +1,16 @@
+17 steps
+layers       split         change of log odds: median 0.58 mean 0.65 max 2.22, other choice preferred in 7
+layers       layers-b      change of log odds: median 0.10 mean 0.19 max 0.71, other choice preferred in 2
+layers       split-b       change of log odds: median 0.61 mean 0.68 max 2.01, other choice preferred in 4
+layers       layers-ub512  change of log odds: median 0.47 mean 0.57 max 1.55, other choice preferred in 5
+layers       cpu           change of log odds: median 0.60 mean 0.94 max 4.75, other choice preferred in 7
+split        layers-b      change of log odds: median 0.46 mean 0.67 max 2.30, other choice preferred in 9
+split        split-b       change of log odds: median 0.66 mean 0.72 max 2.31, other choice preferred in 7
+split        layers-ub512  change of log odds: median 0.54 mean 0.50 max 1.08, other choice preferred in 6
+split        cpu           change of log odds: median 0.75 mean 1.07 max 6.15, other choice preferred in 12
+layers-b     split-b       change of log odds: median 0.56 mean 0.73 max 1.86, other choice preferred in 4
+layers-b     layers-ub512  change of log odds: median 0.29 mean 0.56 max 1.62, other choice preferred in 5
+layers-b     cpu           change of log odds: median 0.40 mean 0.87 max 4.78, other choice preferred in 5
+split-b      layers-ub512  change of log odds: median 0.39 mean 0.70 max 1.95, other choice preferred in 3
+split-b      cpu           change of log odds: median 0.79 mean 1.15 max 5.17, other choice preferred in 5
+layers-ub512 cpu           change of log odds: median 0.79 mean 1.05 max 5.97, other choice preferred in 8

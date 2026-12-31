@@ -1,0 +1,35 @@
+each repeat, then pooled
+layers r0    steps  21 correct  14 false-done  5 gave up  2 timeouts  0 | wall  1146.3 s  CORRECT/HOUR  43.97 | requests  200 rejected  18 cut at 4096  0 | prompt  119707 tok  475.4 s  3.97 ms/tok | answer  12444 tok  617.7 s 49.64 ms/tok | tools  50.3 s
+split r0     steps  21 correct  15 false-done  4 gave up  2 timeouts  0 | wall   842.3 s  CORRECT/HOUR  64.11 | requests  191 rejected  23 cut at 4096  0 | prompt  110161 tok  391.6 s  3.55 ms/tok | answer  12090 tok  415.1 s 34.33 ms/tok | tools  32.2 s
+layers       steps  21 correct  14 false-done  5 gave up  2 timeouts  0 | wall  1146.3 s  CORRECT/HOUR  43.97 | requests  200 rejected  18 cut at 4096  0 | prompt  119707 tok  475.4 s  3.97 ms/tok | answer  12444 tok  617.7 s 49.64 ms/tok | tools  50.3 s
+split        steps  21 correct  15 false-done  4 gave up  2 timeouts  0 | wall   842.3 s  CORRECT/HOUR  64.11 | requests  191 rejected  23 cut at 4096  0 | prompt  110161 tok  391.6 s  3.55 ms/tok | answer  12090 tok  415.1 s 34.33 ms/tok | tools  32.2 s
+
+PRIMARY pooled ratio split/layers 1.458x; per repeat 1.458x
+r0: solved layers 14 split 15 both 14 | only layers [] | only split [('nx-smallworld', 0)] | jointly solved time 707.5 -> 526.8 s (1.343x, geometric mean 1.357x)
+layers: outcomes equal in both repeats 21/21, answers identical 21/21
+split: outcomes equal in both repeats 21/21, answers identical 21/21
+
+step                            layers r0      split r0   answer tokens
+bytes-sign 0                   ok    43.9    ok    34.9   402 424
+cli11-nan 0                    ok    54.6    ok    35.8   369 346
+click-envvar 0              FALSE    42.5 FALSE    26.7   388 300
+commander-ipv6 0            FALSE    38.0 FALSE    27.7   471 448
+expat-version 0              fail    86.7  fail    77.3   670 912
+fmt-index 0                    ok    62.3    ok    48.8   604 659
+itertools-dedup 0              ok   105.4    ok    82.8   1375 1410
+marked-table 0               fail    83.5  fail    57.3   434 366
+moreit-even 0                  ok    37.2    ok    31.9   362 368
+nx-prefix 0                 FALSE    17.8 FALSE    15.0   157 157
+nx-smallworld 0             FALSE    38.0    ok    29.7   542 568
+petgraph-dsatur 0              ok    14.1    ok    11.2   129 121
+sqlfluff-case 0                ok   104.7    ok    81.8   1068 1038
+syn-generated 0                ok    43.6    ok    33.0   461 465
+syn-migration 0                ok    48.7    ok    36.6   601 601
+syn-plugins 0                  ok     8.9    ok     6.5   90 90
+syn-plugins 1                  ok    22.7    ok    17.2   272 290
+syn-plugins 2                  ok    44.5    ok    26.2   757 620
+syn-schedule 0              FALSE   132.4 FALSE    81.7   2470 2149
+yamlcpp-int8 0                 ok    62.0    ok    50.2   456 470
+yyjson-replace 0               ok    54.8    ok    29.9   366 288
+layers most MiB on the card 11465 rss 10515 median MHz 2400 mean gpu 0.66 cpu 0.05
+split most MiB on the card 9051 rss 11231 median MHz 2400 mean gpu 0.91 cpu 0.17

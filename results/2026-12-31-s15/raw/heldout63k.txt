@@ -1,0 +1,23 @@
+layers       order 0 loaded 11944 peak 11959 pinned 13094 rss 1108 available RAM 27537 MiB helper active
+split        order 0 loaded 11875 peak 11885 pinned 16410 rss 1069 available RAM 23980 MiB helper active
+    hot: 14112 calls, 11.6% without a miss, 136320 ids, 63.28% hits, 276.7 us CPU per call with misses, 13797 late (2.9 us), 3 of 3 first calls after a balanced batch late
+    hot: 1632 balanced calls, mean 51.2 experts uploaded, 25.6 computed by the host (1.7% of the uses), 46.65 us per use
+    hot: single layers, pass 1: 34080 ids, 31.95% hits
+    hot: looped layers, pass 1: 34080 ids, 77.55% hits
+    hot: looped layers, pass 2: 34080 ids, 76.17% hits
+    hot: looped layers, pass 3: 34080 ids, 67.44% hits
+split        order 1 loaded 11875 peak 11885 pinned 16410 rss 1157 available RAM 23949 MiB helper active
+    hot: 14112 calls, 11.6% without a miss, 136320 ids, 63.28% hits, 276.8 us CPU per call with misses, 13773 late (2.9 us), 3 of 3 first calls after a balanced batch late
+    hot: 1632 balanced calls, mean 51.2 experts uploaded, 25.6 computed by the host (1.7% of the uses), 47.07 us per use
+    hot: single layers, pass 1: 34080 ids, 31.95% hits
+    hot: looped layers, pass 1: 34080 ids, 77.55% hits
+    hot: looped layers, pass 2: 34080 ids, 76.17% hits
+    hot: looped layers, pass 3: 34080 ids, 67.44% hits
+layers       order 1 loaded 11944 peak 11959 pinned 13094 rss 1252 available RAM 27493 MiB helper active
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+t4       layers         62971      0    356.4  176.94   58.13  184.25   1.000x   183.68 184.81 | 2/2
+t4       split          62971      0    359.8  175.21   42.19  180.51   1.021x   180.32 180.71 | 0/2
+t4-next  layers            81  62967     27.2    3.15   56.44   10.24   1.000x   10.21 10.27 | 2/2
+t4-next  split             81  62967     32.3    2.63   40.35    7.70   1.330x   7.69 7.70 | 0/2
+layers       all: 194.5 s per order, decode 57.29 ms/token, gpu busy 0.91, cpu 0.5 threads
+split        all: 188.2 s per order, decode 41.27 ms/token, gpu busy 0.94, cpu 1.8 threads

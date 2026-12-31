@@ -1,0 +1,36 @@
+diff --git i/src/llama-context.cpp w/src/llama-context.cpp
+index 35ceb14a1..db03e9336 100644
+--- i/src/llama-context.cpp
++++ w/src/llama-context.cpp
+@@ -1414,6 +1414,31 @@ void llama_context::sched_reserve() {
+         }
+     }
+ 
++    // Split experts: the budget is what this estimate leaves, so it must be the most that any depth of the context needs. The buffer is replaced
++    // whenever a chunk of it is too small for the next graph, the old one is freed first, and the need is not monotonic in the cells (packing).
++    if (hot && model.no_alloc() && memory && cparams.causal_attn && !cparams.training) {
++        const uint32_t step = std::max(1u, cparams.n_ctx_seq/256/64)*256;
++        for (const uint32_t ub : { n_tokens, n_seqs }) {
++            for (uint32_t cells = std::min(cparams.n_ctx_seq, GGML_PAD(ub, 256)); ; cells = std::min(cparams.n_ctx_seq, cells + step)) {
++                llama_kv_reserve_cells = cells;
++                const auto mctx_depth = memory->init_full();
++                std::vector<size_t> sizes(backend_ptrs.size(), 0);
++                const auto * gf = graph_reserve(ub, n_seqs, std::min(ub, cparams.n_outputs_max), mctx_depth.get(), true, sizes.data());
++                llama_kv_reserve_cells = 0;
++                if (!gf) {
++                    throw std::runtime_error("failed to measure the compute buffers for every depth of the context");
++                }
++                for (size_t i = 0; i < backend_ptrs.size(); ++i) {
++                    LLAMA_LOG_DEBUG("%s: ubatch %u cells %u: %s needs %.1f MiB\n", __func__, ub, cells, ggml_backend_name(backend_ptrs[i]), sizes[i]/1048576.0);
++                    backend_buf_exp_size[i] = std::max(backend_buf_exp_size[i], sizes[i]);
++                }
++                if (cells >= cparams.n_ctx_seq) {
++                    break;
++                }
++            }
++        }
++    }
++
+     admit_probe(n_seqs);
+ 
+     // reserve again with pp graph to avoid ggml-alloc reallocations during inference

@@ -1,0 +1,15 @@
+split: 33 rounds in 3944 s, alive True, over the ceiling False, mixed 66/66, after-cancel 33/33, sample-repeats 33/33, conversation 33/33, branch 99/99; fixed requests changed 0/33; private memory 534 -> 8480 MiB, card 8794 -> 9531 (peak 11875), least available RAM 16933; error lines 0; new kernel errors 0; exit 0
+   hot: 2033184 calls, 10.2% without a miss, 18075264 ids, 61.41% hits, 256.9 us CPU per call with misses, 1950977 late (2.2 us), 370 of 370 first calls after a balanced batch late
+   hot: 32832 balanced calls, mean 46.1 experts uploaded, 28.2 computed by the host (1.9% of the uses), 47.11 us per use
+   hot: one token, 1 experts on the host: 366401 calls, 73.1 us
+   hot: one token, 2 experts on the host: 378384 calls, 137.2 us
+   hot: one token, 3 experts on the host: 320167 calls, 202.5 us
+   hot: one token, 4 experts on the host: 216431 calls, 269.8 us
+   hot: one token, 5 experts on the host: 151738 calls, 339.7 us
+   hot: one token, 6 experts on the host: 118035 calls, 409.6 us
+   hot: one token, 7 experts on the host: 124359 calls, 476.9 us
+   hot: one token, 8 experts on the host: 111963 calls, 537.5 us
+   hot: single layers, pass 1: 4518816 ids, 25.87% hits
+   hot: looped layers, pass 1: 4518816 ids, 76.43% hits
+   hot: looped layers, pass 2: 4518816 ids, 75.61% hits
+   hot: looped layers, pass 3: 4518816 ids, 67.73% hits

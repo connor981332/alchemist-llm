@@ -1,0 +1,1 @@
+gpu        NLL 1.5380  KL mean 0.00637 median 0.00270 p99 0.0521 max 0.1573  same top token 96.8%

@@ -30,13 +30,17 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
-- **[Session 14 review and refresh](findings/40-session15-plan.md).** Phase 4. Local `alchemist` is b13871 (2fd5e202a), backup `alchemist-b13852-backup`. All 29,457 Vulkan tests passed. The split remains on b13852.
-- **[Session 15 prompt](session-15.md).** Does Inkling solve more coding steps per hour with split experts? Validate automatic budgeting under 12,192 MiB,
-  select the batch threshold on separate inputs, soak, then compare the guided agent on 21 steps in both orders. Keep the higher ceiling for later.
+- **Session 15, [finding 41](findings/41-inkling-split-agent.md).** Phase 4. Inkling IQ4_XS with split experts against pinned whole layers on Session 6's 21 coding steps, twice: 35.2 → 45.1 correct steps per hour
+  (1.28×; 1.30× and 1.26×), about 1.2× for equal work. Solved 12 against 15 of 21. Neighbour placements solved 15 (split) and 14 (layers), so the loss does not follow the method, but equal quality is not proven.
+  The automatic budget holds (≤ 11,910 of 12,192 MiB up to 194K tokens), 66 minutes of mixed load without a fault, 29,460 Vulkan tests. Local `moonshot-s15` (1a6ba3197) on b13874, patch in the
+  [archive](../results/2026-12-31-s15/NOTES.md). Local `alchemist` is b13874 (7a5ab575f), backup `alchemist-b13871-backup`.
+- **Waiting on the maintainer: a trial of the Inkling split as a service.** Recommended, with an easy way back. Watch edits that are reported as done but wrong.
+- **Next session.** At home: update the kernel, reboot, repeat the baselines listed in the Session 15 archive, then the suspend, device-loss and stall tests. Still remote: compare quality on new coding tasks
+  with several placements per arm. The higher ceiling (14,144 MiB) and several slots are open.
 - **Session 14, [finding 39](findings/39-inkling-split-experts.md).** Phase 4. Inkling IQ4_XS with single experts split between CPU and GPU, at equal peak VRAM and 196,608 context: 12 held-out coding turns
   103.9 → 77.1 s (1.35×, ≤ 11,961 MiB) and 90.3 → 74.6 s (1.21×, ≤ 14,144 MiB). Cached follow-ups 1.24 to 1.45×. A 63K cold prompt is a tie (1.03× and 0.996×). 186K tokens fit and work at the lower ceiling.
   29,460 Vulkan tests, KL within ordinary GPU and batch variation. Local branch `moonshot-s14` (aee20f962 on b13852), patch in the [archive](../results/2026-12-31-s14/NOTES.md). `moonshot-s12` is unchanged.
-- **Remote operation until the maintainer is home.** Stay on the running kernel. Kernel update (linux-omarchy 7.3.11-2), reboot, suspend, resets and device-loss tests wait. Afterwards repeat the baselines listed in the Session 14 archive.
+- **Remote operation until the maintainer is home.** Stay on the running kernel. Kernel update (linux-omarchy 7.3.11-2), reboot, suspend, resets and device-loss tests wait. Afterwards repeat the baselines listed in the Session 14 and 15 archives.
 - **Waiting on the maintainer:** pinned weights (`-lm none`) for the Inkling service, which improved turn throughput 7 to 8% on the research build for 8,023 MiB more resident system memory.
 - **Release state, [finding 38](findings/38-session14-plan.md).** The pre-Session 14 fork was b13852 (efdb27839), backup `alchemist-b13850-backup`. Not deployed or published.
 - **Session 13, [finding 37](findings/37-iq-shader-choice.md).** Phase 4. Inkling's decode is restored on current upstream: IQ3_XXS tg128 34.1 → 42.0 tok/s (b13728 41.5, installed 37.5), pp512 485,
@@ -170,9 +174,10 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
-- [ ] Validate Inkling split memory, stability and correct agent steps per hour (Session 15).
+- [ ] Compare the quality of the Inkling split on new tasks, several placements per arm (finding 41).
+- [x] Validate Inkling split memory, stability and correct agent steps per hour (Session 15, finding 41): 1.28×, 12 against 15 of 21 solved.
 - [x] Test Inkling split experts at equal peak memory and full context (Session 14, finding 39): coding turns 1.21-1.35×.
-- [ ] Inkling split: automatic budget, agent comparison and soak.
+- [x] Inkling split: automatic budget, agent comparison and soak (finding 41).
 - [x] Restore Inkling decode on b13849 or newer (findings 36, 37) before extending the split to Inkling.
 - [~] Op fusion for decode (findings 04, 12, 13, 14). Done: add+RMS-norm partials on Alchemist (+3.2% Inkling);
       Inkling row clip, SITU, depth mix, short conv (+15.8%); barrier placement checked (true dependencies, nothing
