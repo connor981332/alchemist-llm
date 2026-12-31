@@ -1,0 +1,48 @@
+control      order 0 loaded 14131 peak 14144 pinned 10907 MiB
+nobal        order 0 loaded 14140 peak 14151 pinned 16380 MiB
+    hot: 2544 calls, 24.9% without a miss, 33408 ids, 67.42% hits, 375.4 us CPU per call with misses, 2146 late (3.1 us), 0 of 0 first calls after a balanced batch late
+    hot: single layers, pass 1: 8352 ids, 42.47% hits
+    hot: looped layers, pass 1: 8352 ids, 76.53% hits
+    hot: looped layers, pass 2: 8352 ids, 77.84% hits
+    hot: looped layers, pass 3: 8352 ids, 72.84% hits
+d0           order 0 loaded 14138 peak 14149 pinned 16410 MiB
+    hot: 2544 calls, 24.1% without a miss, 33408 ids, 67.26% hits, 374.4 us CPU per call with misses, 1985 late (2.6 us), 2 of 2 first calls after a balanced batch late
+    hot: 336 balanced calls, mean 36.8 experts uploaded, 19.9 computed by the host (1.2% of the uses), 47.32 us per use
+    hot: single layers, pass 1: 8352 ids, 42.21% hits
+    hot: looped layers, pass 1: 8352 ids, 76.57% hits
+    hot: looped layers, pass 2: 8352 ids, 77.65% hits
+    hot: looped layers, pass 3: 8352 ids, 72.62% hits
+d10          order 0 loaded 14138 peak 14149 pinned 16410 MiB
+    hot: 2544 calls, 23.8% without a miss, 33408 ids, 67.13% hits, 374.7 us CPU per call with misses, 1954 late (2.5 us), 2 of 2 first calls after a balanced batch late
+    hot: 336 balanced calls, mean 26.8 experts uploaded, 29.9 computed by the host (3.6% of the uses), 44.66 us per use
+    hot: single layers, pass 1: 8352 ids, 42.05% hits
+    hot: looped layers, pass 1: 8352 ids, 76.56% hits
+    hot: looped layers, pass 2: 8352 ids, 77.57% hits
+    hot: looped layers, pass 3: 8352 ids, 72.35% hits
+d20          order 0 loaded 14138 peak 14149 pinned 16410 MiB
+    hot: 2544 calls, 24.6% without a miss, 33408 ids, 67.44% hits, 383.0 us CPU per call with misses, 1963 late (2.7 us), 2 of 2 first calls after a balanced batch late
+    hot: 336 balanced calls, mean 20.9 experts uploaded, 35.8 computed by the host (6.0% of the uses), 43.84 us per use
+    hot: single layers, pass 1: 8352 ids, 42.53% hits
+    hot: looped layers, pass 1: 8352 ids, 76.63% hits
+    hot: looped layers, pass 2: 8352 ids, 77.73% hits
+    hot: looped layers, pass 3: 8352 ids, 72.86% hits
+d40          order 0 loaded 14138 peak 14149 pinned 16410 MiB
+    hot: 2544 calls, 23.8% without a miss, 33408 ids, 67.28% hits, 385.9 us CPU per call with misses, 2005 late (2.5 us), 2 of 2 first calls after a balanced batch late
+    hot: 336 balanced calls, mean 13.3 experts uploaded, 43.4 computed by the host (11.1% of the uses), 43.13 us per use
+    hot: single layers, pass 1: 8352 ids, 42.24% hits
+    hot: looped layers, pass 1: 8352 ids, 76.48% hits
+    hot: looped layers, pass 2: 8352 ids, 77.62% hits
+    hot: looped layers, pass 3: 8352 ids, 72.78% hits
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+t3       control         9908      0    450.5   22.18   40.84   22.73   1.000x   22.73 | 1/1
+t3       nobal           9908      0    432.0   23.09   30.87   23.50   0.967x   23.50 | 0/1
+t3       d0              9908      0    441.1   22.62   31.04   23.04   0.987x   23.04 | 1/1
+t3       d10             9908      0    409.0   24.38   31.13   24.80   0.916x   24.80 | 0/1
+t3       d20             9908      0    356.1   27.98   31.25   28.40   0.800x   28.40 | 0/1
+t3       d40             9908      0    279.3   35.63   31.13   36.05   0.630x   36.05 | 1/1
+control      all: 22.7 s per order, decode 40.84 ms/token, gpu busy 0.94, cpu 0.4 threads
+nobal        all: 23.5 s per order, decode 30.87 ms/token, gpu busy 0.95, cpu 0.7 threads
+d0           all: 23.0 s per order, decode 31.04 ms/token, gpu busy 0.95, cpu 1.7 threads
+d10          all: 24.8 s per order, decode 31.13 ms/token, gpu busy 0.95, cpu 2.8 threads
+d20          all: 28.4 s per order, decode 31.25 ms/token, gpu busy 0.96, cpu 3.5 threads
+d40          all: 36.1 s per order, decode 31.13 ms/token, gpu busy 0.97, cpu 4.5 threads

@@ -43,3 +43,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 36 | [Release check before Session 13](36-refresh.md) | Hold b13849. All 29,397 tests passed, Inkling tg128 −9.1% vs installed despite pp512 +9.8% |
 | 37 | [Inkling's lost decode was a shader choice](37-iq-shader-choice.md) | b13850 fork: Inkling tg128 34.1 → 42.0 (b13728 41.5, installed 37.5), prompts kept, Qwen4 equal. New IQ integer shaders were picked where they are slower. 29,457 tests. Not deployed |
 | 38 | [Inkling is ready for a placement experiment](38-session14-plan.md) | b13852 passed 29,457 Vulkan tests. Inkling IQ3_XXS tg128 42.0 vs 37.4 installed. IQ4_XS at full context still open |
+| 39 | [Splitting Inkling's experts](39-inkling-split-experts.md) | IQ4_XS at 192K and equal peak VRAM: coding turns 1.35× (≤ 11,961 MiB) and 1.21× (≤ 14,144), cached follow-ups 1.24-1.45×, 63K cold prompts a tie. 29,460 tests. No agent run yet, not deployed |

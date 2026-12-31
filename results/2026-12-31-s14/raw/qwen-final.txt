@@ -1,0 +1,12 @@
+split 0 hot: 9240 calls, 0.1% without a miss, 363832 ids, 47.93% hits, 453.5 us CPU per call with misses, 7415 late (5.7 us), 0 of 0 first calls after a balanced batch late
+split 0 hot: one token, 1 experts on the host: 10 calls, 46.9 us
+split 0 hot: one token, 2 experts on the host: 37 calls, 66.6 us
+split 0 hot: one token, 3 experts on the host: 27 calls, 98.1 us
+split 0 hot: one token, 4 experts on the host: 28 calls, 127.5 us
+split 0 hot: one token, 5 experts on the host: 27 calls, 165.6 us
+split 0 hot: one token, 6 experts on the host: 28 calls, 197.6 us
+split 0 hot: one token, 7 experts on the host: 40 calls, 243.2 us
+split 0 hot: one token, 8 experts on the host: 40 calls, 280.8 us
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+layers             25.91  38.59   67.7%  0.51   9660       828  25.91 | 6/6
+split              18.50  54.05   66.1%  0.89  11713       683  18.50 | 3/6

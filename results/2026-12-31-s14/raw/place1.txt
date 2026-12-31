@@ -1,0 +1,10 @@
+2863 training and 1909 held-out tokens; model {'h0': 20.0, 'h1': 75.0, 'g0': 15.0, 'g1': 22.0, 'wait': 4.0}
+share of the uses that go to the 64 most used experts, by layer: 0:84 1:85 2:79 3:77 4:79 5:81 6:86 7:88 8:92 9:88 10:90 11:90 12:82 13:85 14:87 15:88 16:86 17:90 18:92 19:90 20:89 21:90 22:86 23:84
+  5468 MiB whole     used   5468  held-out  17.26 ms/token of experts (train  17.26), hits single   0% passes  83  83  83%, no miss  62% | per layer 0 0 0 0 0 0 0 128 128 128 128 128 128 128 128 128 128 0 0 0 0 0 0 0
+  5468 MiB looped    used   5468  held-out  14.61 ms/token of experts (train  14.62), hits single   0% passes  99  99  99%, no miss  70% | per layer 0 0 0 0 0 0 114 101 93 100 105 101 115 114 110 105 112 110 0 0 0 0 0 0
+  5468 MiB count     used   5464  held-out  10.31 ms/token of experts (train  10.36), hits single  60% passes  93  94  90%, no miss  46% | per layer 30 25 26 31 34 28 81 79 66 77 72 76 94 82 79 74 79 63 28 33 31 27 28 22
+  5468 MiB makespan  used   5464  held-out  10.18 ms/token of experts (train  10.21), hits single  61% passes  88  88  86%, no miss  27% | per layer 30 26 27 34 36 31 81 78 64 76 70 72 92 82 78 73 78 63 28 33 31 27 29 26
+
+real	0m9.392s
+user	0m9.358s
+sys	0m0.019s

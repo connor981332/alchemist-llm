@@ -1,0 +1,43 @@
+control      order 0 loaded 14131 peak 14144 pinned 10907 MiB
+splitA       order 0 loaded 14126 peak 14136 pinned 16410 MiB
+    hot: 76224 calls, 44.6% without a miss, 702336 ids, 81.39% hits, 224.4 us CPU per call with misses, 71101 late (2.2 us), 9 of 9 first calls after a balanced batch late
+    hot: 480 balanced calls, mean 30.0 experts uploaded, 21.1 computed by the host (1.5% of the uses), 48.50 us per use
+    hot: single layers, pass 1: 175584 ids, 57.55% hits
+    hot: looped layers, pass 1: 175584 ids, 90.19% hits
+    hot: looped layers, pass 2: 175584 ids, 90.76% hits
+    hot: looped layers, pass 3: 175584 ids, 87.04% hits
+splitA       order 1 loaded 14126 peak 14136 pinned 16410 MiB
+    hot: 76224 calls, 44.6% without a miss, 702336 ids, 81.39% hits, 224.7 us CPU per call with misses, 70508 late (2.3 us), 9 of 9 first calls after a balanced batch late
+    hot: 480 balanced calls, mean 30.0 experts uploaded, 21.1 computed by the host (1.5% of the uses), 48.65 us per use
+    hot: single layers, pass 1: 175584 ids, 57.55% hits
+    hot: looped layers, pass 1: 175584 ids, 90.19% hits
+    hot: looped layers, pass 2: 175584 ids, 90.76% hits
+    hot: looped layers, pass 3: 175584 ids, 87.04% hits
+control      order 1 loaded 14131 peak 14144 pinned 10907 MiB
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+s0       control           31      0     31.1    1.17   37.87    5.92   1.000x   5.92 5.92 | 2/2
+s0       splitA            31      0     35.7    1.02   28.29    4.56   1.297x   4.57 4.56 | 0/2
+s1       control           67      0     47.1    1.52   38.06    6.30   1.000x   6.30 6.30 | 2/2
+s1       splitA            67      0     55.6    1.28   28.30    4.83   1.303x   4.84 4.82 | 0/2
+s2       control           28      0     28.8    1.08   38.39    5.90   1.000x   5.87 5.92 | 2/2
+s2       splitA            28      0     33.5    0.92   28.19    4.45   1.323x   4.46 4.45 | 0/2
+s3       control           39      0     35.5    1.19   37.92    5.96   1.000x   5.95 5.97 | 2/2
+s3       splitA            39      0     39.0    1.08   28.45    4.65   1.281x   4.65 4.65 | 0/2
+s4       control           63      0     43.8    1.53   38.08    6.32   1.000x   6.34 6.30 | 2/2
+s4       splitA            63      0     52.2    1.29   28.45    4.86   1.301x   4.87 4.85 | 0/2
+s5       control           37      0     34.4    1.17   38.08    5.96   1.000x   5.93 5.99 | 2/2
+s5       splitA            37      0     38.1    1.05   28.59    4.64   1.284x   4.64 4.64 | 0/2
+f0       control         1992      0    439.9    4.64   39.86    9.64   1.000x   9.64 9.64 | 2/2
+f0       splitA          1992      0    440.5    4.61   29.85    8.35   1.154x   8.35 8.35 | 0/2
+f1       control         1410      0    398.4    3.68   38.82    8.55   1.000x   8.53 8.57 | 2/2
+f1       splitA          1410      0    400.9    3.63   29.25    7.30   1.171x   7.28 7.32 | 0/2
+f2       control         1535      0    411.7    3.87   39.52    8.82   1.000x   8.82 8.83 | 2/2
+f2       splitA          1535      0    412.5    3.85   29.87    7.58   1.164x   7.57 7.60 | 0/2
+f3       control         1799      0    427.9    4.34   39.55    9.30   1.000x   9.31 9.30 | 2/2
+f3       splitA          1799      0    426.5    4.33   30.38    8.14   1.142x   8.14 8.15 | 0/2
+f4       control         1595      0    414.5    3.98   39.33    8.92   1.000x   8.91 8.93 | 2/2
+f4       splitA          1595      0    412.9    3.98   29.99    7.74   1.153x   7.75 7.73 | 0/2
+f5       control         1495      0    408.2    3.79   39.31    8.73   1.000x   8.74 8.72 | 2/2
+f5       splitA          1495      0    410.8    3.75   29.60    7.47   1.169x   7.47 7.46 | 0/2
+control      all: 90.3 s per order, decode 38.73 ms/token, gpu busy 0.72, cpu 1.7 threads
+splitA       all: 74.6 s per order, decode 29.10 ms/token, gpu busy 0.96, cpu 5.7 threads

@@ -1,0 +1,1 @@
+. ./env.sh; rm -f raw/ex3.jsonl; python3 $R/turns.py raw/ex3.jsonl t3 1 96 "$CTLB" "$(bal splitB count 3280)" "$(bal t16 count 5468 30000 0 16)" "$(bal d3 count 5468 45000 3000)" "$(bal t12 count 5468 36000 0 12)" > raw/ex3.txt 2>&1

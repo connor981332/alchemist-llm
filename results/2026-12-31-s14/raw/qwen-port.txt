@@ -1,0 +1,5 @@
+split 0 hot: 9240 calls, 0.1% without a miss, 363832 ids, 47.93% hits, 469.3 us CPU per call with misses, 7748 late (5.5 us), 0 of 0 first calls after a balanced batch late
+split 1 hot: 9240 calls, 0.1% without a miss, 363832 ids, 47.93% hits, 453.3 us CPU per call with misses, 7559 late (5.7 us), 0 of 0 first calls after a balanced batch late
+arm               ms/tok  tok/s  accept  busy   VRAM prompt ms  per order | same text as the first arm
+layers             26.14  38.26   67.7%  0.50   9660       853  26.30 25.98 | 12/12
+split              18.47  54.13   66.1%  0.89  11713       685  18.54 18.40 | 6/12

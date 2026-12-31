@@ -1,0 +1,32 @@
+control      order 0 loaded 14131 peak 14144 pinned 10907 MiB
+count        order 0 loaded 14140 peak 14151 pinned 16380 MiB
+    hot: 14160 calls, 37.8% without a miss, 201984 ids, 75.50% hits, 334.4 us CPU per call with misses, 12196 late (3.2 us), 0 of 0 first calls after a balanced batch late
+    hot: single layers, pass 1: 50496 ids, 49.72% hits
+    hot: looped layers, pass 1: 50496 ids, 85.58% hits
+    hot: looped layers, pass 2: 50496 ids, 86.04% hits
+    hot: looped layers, pass 3: 50496 ids, 80.67% hits
+makespan     order 0 loaded 14140 peak 14150 pinned 16380 MiB
+    hot: 14160 calls, 21.3% without a miss, 201984 ids, 72.36% hits, 290.5 us CPU per call with misses, 12188 late (3.1 us), 0 of 0 first calls after a balanced batch late
+    hot: single layers, pass 1: 50496 ids, 50.80% hits
+    hot: looped layers, pass 1: 50496 ids, 80.79% hits
+    hot: looped layers, pass 2: 50496 ids, 81.25% hits
+    hot: looped layers, pass 3: 50496 ids, 76.60% hits
+looped       order 0 loaded 14197 peak 14208 pinned 16380 MiB
+    hot: 14160 calls, 63.3% without a miss, 201984 ids, 72.09% hits, 691.1 us CPU per call with misses, 12222 late (3.3 us), 0 of 0 first calls after a balanced batch late
+    hot: single layers, pass 1: 50496 ids, 0.00% hits
+    hot: looped layers, pass 1: 50496 ids, 96.42% hits
+    hot: looped layers, pass 2: 50496 ids, 96.61% hits
+    hot: looped layers, pass 3: 50496 ids, 95.32% hits
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+t1       control          200      0    122.3    1.80   38.28    6.60   1.000x   6.60 | 1/1
+t1       count            200      0    123.5    1.77   28.80    5.38   1.228x   5.38 | 0/1
+t1       makespan         200      0    117.8    1.84   28.42    5.41   1.221x   5.41 | 0/1
+t1       looped           200      0    111.2    1.95   32.80    6.07   1.088x   6.07 | 0/1
+t3       control         9908      0    450.0   22.14   41.97   27.41   1.000x   27.41 | 1/1
+t3       count           9908      0    429.9   23.15   31.97   27.16   1.009x   27.16 | 0/1
+t3       makespan        9908      0    429.3   23.18   31.85   27.18   1.009x   27.18 | 0/1
+t3       looped          9908      0    440.7   22.59   36.35   27.16   1.009x   27.16 | 0/1
+control      all: 34.0 s per order, decode 40.13 ms/token, gpu busy 0.85, cpu 0.9 threads
+count        all: 32.5 s per order, decode 30.38 ms/token, gpu busy 0.95, cpu 2.6 threads
+makespan     all: 32.6 s per order, decode 30.14 ms/token, gpu busy 0.95, cpu 2.7 threads
+looped       all: 33.2 s per order, decode 34.58 ms/token, gpu busy 0.96, cpu 2.3 threads

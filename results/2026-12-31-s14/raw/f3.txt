@@ -1,0 +1,27 @@
+control      order 0 loaded 14131 peak 14144 pinned 11024 MiB
+splitA       order 0 loaded 14143 peak 14153 pinned 16526 MiB
+    hot: 51168 calls, 34.9% without a miss, 486912 ids, 79.97% hits, 214.6 us CPU per call with misses, 40003 late (2.4 us), 3 of 3 first calls after a balanced batch late
+    hot: 1824 balanced calls, mean 37.5 experts uploaded, 19.1 computed by the host (1.2% of the uses), 47.48 us per use
+    hot: single layers, pass 1: 121728 ids, 56.84% hits
+    hot: looped layers, pass 1: 121728 ids, 89.23% hits
+    hot: looped layers, pass 2: 121728 ids, 89.12% hits
+    hot: looped layers, pass 3: 121728 ids, 84.70% hits
+splitA       order 1 loaded 14143 peak 14153 pinned 16526 MiB
+    hot: 51168 calls, 34.9% without a miss, 486912 ids, 79.97% hits, 213.2 us CPU per call with misses, 40953 late (2.4 us), 3 of 3 first calls after a balanced batch late
+    hot: 1824 balanced calls, mean 37.5 experts uploaded, 19.1 computed by the host (1.2% of the uses), 47.18 us per use
+    hot: single layers, pass 1: 121728 ids, 56.84% hits
+    hot: looped layers, pass 1: 121728 ids, 89.23% hits
+    hot: looped layers, pass 2: 121728 ids, 89.12% hits
+    hot: looped layers, pass 3: 121728 ids, 84.70% hits
+control      order 1 loaded 14131 peak 14144 pinned 11024 MiB
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+t3       control         9908      0    442.4   22.57   41.84   33.18   1.000x   33.20 33.16 | 2/2
+t3       splitA          9908      0    437.4   22.81   32.26   30.99   1.071x   31.00 30.98 | 0/2
+t3-next  control           81   9904     42.7    2.00   40.73   12.33   1.000x   12.30 12.36 | 2/2
+t3-next  splitA            81   9904     53.7    1.59   31.46    9.57   1.289x   9.57 9.57 | 0/2
+t4       control        62971      0    374.1  168.60   50.61  181.43   1.000x   181.35 181.51 | 2/2
+t4       splitA         62971      0    366.7  171.95   40.56  182.24   0.996x   182.28 182.19 | 0/2
+t4-next  control           81  62967     30.2    2.83   49.47   15.38   1.000x   15.37 15.39 | 2/2
+t4-next  splitA            81  62967     35.5    2.40   39.43   12.40   1.240x   12.40 12.41 | 0/2
+control      all: 242.3 s per order, decode 45.66 ms/token, gpu busy 0.89, cpu 0.7 threads
+splitA       all: 235.2 s per order, decode 35.93 ms/token, gpu busy 0.94, cpu 2.3 threads

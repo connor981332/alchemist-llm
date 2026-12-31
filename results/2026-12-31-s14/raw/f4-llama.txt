@@ -1,0 +1,8 @@
+controlB 0 10.85 ± 0.13
+split 0 27.40 ± 0.10
+control 0 22.27 ± 0.73
+splitA 0 29.47 ± 0.17
+splitA 1 29.47 ± 0.25
+control 1 22.01 ± 1.78
+split 1 27.55 ± 0.13
+controlB 1 10.95 ± 0.34

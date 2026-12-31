@@ -1,0 +1,7 @@
+reference: CPU experts, 660 tokens, batches 1,9,1,31,64,2,17,200
+visit  7 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 3.76e-10, worst graph with the same input 1.68e-09 
+visit  7 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 5.61e-05, worst graph with the same input 7.55e-05 
+visit  7 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 8.57e-05, worst graph with the same input 9.16e-05 
+visit 37 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 5.47e-10, worst graph with the same input 1.6e-09 
+visit 37 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 5.82e-05, worst graph with the same input 7.18e-05 
+visit 37 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 8.97e-05, worst graph with the same input 0.000103 

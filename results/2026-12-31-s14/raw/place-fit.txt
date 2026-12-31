@@ -1,0 +1,10 @@
+2863 training and 1909 held-out tokens; model {'h0': 8.0, 'h1': 68.0, 'g0': 15.0, 'g1': 22.0, 'wait': 4.0}
+share of the uses that go to the 64 most used experts, by layer: 0:84 1:85 2:79 3:77 4:79 5:81 6:86 7:88 8:92 9:88 10:90 11:90 12:82 13:85 14:87 15:88 16:86 17:90 18:92 19:90 20:89 21:90 22:86 23:84
+  3280 MiB whole     used   2734  held-out  21.48 ms/token of experts (train  21.48), hits single   0% passes  42  42  42%, no miss  31% | per layer 0 0 0 0 0 0 0 0 0 128 128 128 128 128 0 0 0 0 0 0 0 0 0 0
+  3280 MiB looped    used   3276  held-out  13.64 ms/token of experts (train  13.61), hits single   0% passes  89  89  83%, no miss  31% | per layer 0 0 0 0 0 0 66 67 58 66 61 59 79 71 70 63 66 41 0 0 0 0 0 0
+  3280 MiB count     used   3280  held-out  11.29 ms/token of experts (train  11.28), hits single  37% passes  82  83  76%, no miss  18% | per layer 12 14 12 6 9 7 55 53 47 58 51 49 57 61 53 50 51 35 16 15 17 11 13 9
+  3280 MiB makespan  used   3280  held-out  11.29 ms/token of experts (train  11.28), hits single  37% passes  82  83  76%, no miss  18% | per layer 12 14 12 6 9 7 55 53 47 58 51 49 57 61 53 50 51 35 16 15 17 11 13 9
+  5468 MiB whole     used   5468  held-out  16.01 ms/token of experts (train  16.01), hits single   0% passes  83  83  83%, no miss  62% | per layer 0 0 0 0 0 0 0 128 128 128 128 128 128 128 128 128 128 0 0 0 0 0 0 0
+  5468 MiB looped    used   5468  held-out  13.76 ms/token of experts (train  13.78), hits single   0% passes  99  99  99%, no miss  70% | per layer 0 0 0 0 0 0 114 101 93 100 105 101 115 114 110 105 112 110 0 0 0 0 0 0
+  5468 MiB count     used   5468  held-out   9.80 ms/token of experts (train   9.87), hits single  60% passes  93  94  90%, no miss  46% | per layer 30 25 26 31 34 28 81 79 66 77 72 76 94 82 79 74 79 63 28 33 31 27 28 23
+  5468 MiB makespan  used   5467  held-out   9.47 ms/token of experts (train   9.48), hits single  63% passes  81  82  81%, no miss  15% | per layer 30 27 28 36 38 33 79 77 63 73 69 70 90 80 77 72 76 65 28 33 31 27 31 33
