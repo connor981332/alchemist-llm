@@ -1,0 +1,8 @@
+{"label": "controlB-0-t1", "prompt_tokens": 200, "prompt_tps": 103.6, "gen_tokens": 256, "gen_tps": 21.9, "wall_s": 13.7, "finish": "length", "reasoning_chars": 895, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "controlB-0-t1", "prompt_tokens": 200, "prompt_tps": 102.1, "gen_tokens": 256, "gen_tps": 21.8, "wall_s": 13.7, "finish": "length", "reasoning_chars": 895, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "controlB-0-t1", "prompt_tokens": 200, "prompt_tps": 103.9, "gen_tokens": 256, "gen_tps": 22.0, "wall_s": 13.5, "finish": "length", "reasoning_chars": 895, "needle_found": null, "draft_n": null, "draft_accepted": null}
+controlB 0 peak 11944 MiB pinned 13095
+{"label": "split-0-t1", "prompt_tokens": 200, "prompt_tps": 88.7, "gen_tokens": 256, "gen_tps": 33.3, "wall_s": 10.0, "finish": "length", "reasoning_chars": 850, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "split-0-t1", "prompt_tokens": 200, "prompt_tps": 90.3, "gen_tokens": 256, "gen_tps": 33.3, "wall_s": 9.9, "finish": "length", "reasoning_chars": 850, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "split-0-t1", "prompt_tokens": 200, "prompt_tps": 90.6, "gen_tokens": 256, "gen_tps": 33.1, "wall_s": 9.9, "finish": "length", "reasoning_chars": 850, "needle_found": null, "draft_n": null, "draft_accepted": null}
+split 0 peak 11954 MiB pinned 16410

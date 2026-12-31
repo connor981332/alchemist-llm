@@ -1,0 +1,16 @@
+{"label": "controlB-0-t1", "prompt_tokens": 200, "prompt_tps": 104.1, "gen_tokens": 256, "gen_tps": 22.0, "wall_s": 13.6, "finish": "length", "reasoning_chars": 895, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "controlB-0-t2", "prompt_tokens": 3234, "prompt_tps": 404.5, "gen_tokens": 256, "gen_tps": 20.8, "wall_s": 20.3, "finish": "length", "reasoning_chars": 982, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "controlB-0-t3", "prompt_tokens": 9908, "prompt_tps": 424.6, "gen_tokens": 256, "gen_tps": 20.3, "wall_s": 36.0, "finish": "length", "reasoning_chars": 1029, "needle_found": null, "draft_n": null, "draft_accepted": null}
+controlB 0 peak 11944 MiB pinned 13099
+{"label": "split-0-t1", "prompt_tokens": 200, "prompt_tps": 91.2, "gen_tokens": 256, "gen_tps": 33.4, "wall_s": 9.9, "finish": "length", "reasoning_chars": 850, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "split-0-t2", "prompt_tokens": 3234, "prompt_tps": 416.2, "gen_tokens": 256, "gen_tps": 31.3, "wall_s": 16.0, "finish": "length", "reasoning_chars": 1024, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "split-0-t3", "prompt_tokens": 9908, "prompt_tps": 430.6, "gen_tokens": 256, "gen_tps": 29.9, "wall_s": 31.6, "finish": "length", "reasoning_chars": 1022, "needle_found": null, "draft_n": null, "draft_accepted": null}
+split 0 peak 11954 MiB pinned 16414
+{"label": "split-1-t1", "prompt_tokens": 200, "prompt_tps": 91.0, "gen_tokens": 256, "gen_tps": 33.5, "wall_s": 9.9, "finish": "length", "reasoning_chars": 850, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "split-1-t2", "prompt_tokens": 3234, "prompt_tps": 415.5, "gen_tokens": 256, "gen_tps": 30.9, "wall_s": 16.1, "finish": "length", "reasoning_chars": 1024, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "split-1-t3", "prompt_tokens": 9908, "prompt_tps": 429.2, "gen_tokens": 256, "gen_tps": 29.9, "wall_s": 31.7, "finish": "length", "reasoning_chars": 1022, "needle_found": null, "draft_n": null, "draft_accepted": null}
+split 1 peak 11954 MiB pinned 16414
+{"label": "controlB-1-t1", "prompt_tokens": 200, "prompt_tps": 103.3, "gen_tokens": 256, "gen_tps": 22.0, "wall_s": 13.6, "finish": "length", "reasoning_chars": 895, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "controlB-1-t2", "prompt_tokens": 3234, "prompt_tps": 401.1, "gen_tokens": 256, "gen_tps": 20.8, "wall_s": 20.4, "finish": "length", "reasoning_chars": 982, "needle_found": null, "draft_n": null, "draft_accepted": null}
+{"label": "controlB-1-t3", "prompt_tokens": 9908, "prompt_tps": 421.1, "gen_tokens": 256, "gen_tps": 20.4, "wall_s": 36.1, "finish": "length", "reasoning_chars": 1029, "needle_found": null, "draft_n": null, "draft_accepted": null}
+controlB 1 peak 11944 MiB pinned 13099

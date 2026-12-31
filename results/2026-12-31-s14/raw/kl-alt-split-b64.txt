@@ -1,0 +1,6 @@
+split-b64  NLL 1.5385  KL mean 0.00651 median 0.00284 p99 0.0566 max 0.2078  same top token 97.0%
+hot: 1536 calls, 0.0% without a miss, 768000 ids, 58.26% hits, 11014.3 us CPU per call with misses, 1536 late (54.8 us), 0 of 0 first calls after a balanced batch late
+hot: single layers, pass 1: 192000 ids, 31.12% hits
+hot: looped layers, pass 1: 192000 ids, 70.95% hits
+hot: looped layers, pass 2: 192000 ids, 69.20% hits
+hot: looped layers, pass 3: 192000 ids, 61.76% hits

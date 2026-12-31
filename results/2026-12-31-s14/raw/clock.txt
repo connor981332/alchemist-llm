@@ -1,0 +1,4 @@
+bench-controlB: 2769 samples, mean 673 MHz, median 600, asleep (0) 4%
+server-controlB: 2451 samples, mean 2344 MHz, median 2400, asleep (0) 0%
+bench-split: 1295 samples, mean 2049 MHz, median 2400, asleep (0) 14%
+server-split: 1998 samples, mean 2340 MHz, median 2400, asleep (0) 1%

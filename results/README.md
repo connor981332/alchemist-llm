@@ -201,3 +201,7 @@ service-like IQ4_XS turns, the three fixes and the b13850 refresh. See `NOTES.md
 ## 2026-12-30-s14-plan
 
 [Session 14 preparation](2026-12-30-s14-plan/NOTES.md). b13852 release check, Vulkan log and local fork patch. [Finding 38](../docs/findings/38-session14-plan.md).
+
+## 2026-12-31-s14
+
+[Session 14](2026-12-31-s14/NOTES.md). Split experts for Inkling IQ4_XS at equal peak VRAM and 192K context: routing traces, placements, turns, parity, KL, patch. [Finding 39](../docs/findings/39-inkling-split-experts.md).

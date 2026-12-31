@@ -1,0 +1,16 @@
+service      order 0 loaded 14115 peak 14127 pinned 2884 MiB
+pinned       order 0 loaded 14131 peak 14144 pinned 10907 MiB
+port-off     order 0 loaded 14131 peak 14144 pinned 10907 MiB
+port-off     order 1 loaded 14131 peak 14144 pinned 10907 MiB
+pinned       order 1 loaded 14131 peak 14144 pinned 10907 MiB
+service      order 1 loaded 14115 peak 14127 pinned 2884 MiB
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+t1       service          200      0     93.1    2.31   38.05    7.09   1.000x   7.08 7.09 | 2/2
+t1       pinned           200      0    122.0    1.81   38.38    6.62   1.071x   6.61 6.63 | 2/2
+t1       port-off         200      0    122.4    1.79   38.15    6.58   1.077x   6.58 6.59 | 2/2
+t3       service         9908      0    404.3   24.63   41.68   29.86   1.000x   29.85 29.87 | 2/2
+t3       pinned          9908      0    444.9   22.40   41.88   27.65   1.080x   27.61 27.69 | 2/2
+t3       port-off        9908      0    444.7   22.40   41.92   27.67   1.079x   27.67 27.67 | 2/2
+service      all: 36.9 s per order, decode 39.87 ms/token, gpu busy 0.79, cpu 0.9 threads
+pinned       all: 34.3 s per order, decode 40.13 ms/token, gpu busy 0.85, cpu 0.9 threads
+port-off     all: 34.3 s per order, decode 40.04 ms/token, gpu busy 0.85, cpu 0.9 threads

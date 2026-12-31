@@ -1,0 +1,5 @@
+layers         order 0 loaded 9640 peak 9829 MiB 8000:13455 52036:96168
+split          order 0 loaded 11694 peak 11893 MiB 8000:12714 52036:95646
+tokens                  layers                 split
+   8000         13455 ( +0.0%)        12714 ( -5.5%)   each 13455 | 12714
+  52036         96168 ( +0.0%)        95646 ( -0.5%)   each 96168 | 95646

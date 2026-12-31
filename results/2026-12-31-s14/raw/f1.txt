@@ -1,0 +1,70 @@
+controlB     order 0 loaded 11944 peak 11959 pinned 13094 MiB
+split        order 0 loaded 11950 peak 11961 pinned 16410 MiB
+    hot: 76320 calls, 18.3% without a miss, 741504 ids, 67.47% hits, 261.5 us CPU per call with misses, 70022 late (2.2 us), 7 of 7 first calls after a balanced batch late
+    hot: 384 balanced calls, mean 50.6 experts uploaded, 27.8 computed by the host (2.0% of the uses), 46.99 us per use
+    hot: single layers, pass 1: 185376 ids, 36.49% hits
+    hot: looped layers, pass 1: 185376 ids, 79.86% hits
+    hot: looped layers, pass 2: 185376 ids, 80.33% hits
+    hot: looped layers, pass 3: 185376 ids, 73.22% hits
+serial       order 0 loaded 11950 peak 11961 pinned 16410 MiB
+    hot: 76320 calls, 18.3% without a miss, 741504 ids, 67.47% hits, 259.3 us CPU per call with misses, 70327 late (2.2 us), 7 of 7 first calls after a balanced batch late
+    hot: 384 balanced calls, mean 50.6 experts uploaded, 27.8 computed by the host (2.0% of the uses), 46.79 us per use
+    hot: single layers, pass 1: 185376 ids, 36.49% hits
+    hot: looped layers, pass 1: 185376 ids, 79.86% hits
+    hot: looped layers, pass 2: 185376 ids, 80.33% hits
+    hot: looped layers, pass 3: 185376 ids, 73.22% hits
+serial       order 1 loaded 11950 peak 11961 pinned 16410 MiB
+    hot: 76320 calls, 18.3% without a miss, 741504 ids, 67.47% hits, 258.9 us CPU per call with misses, 70009 late (2.2 us), 7 of 7 first calls after a balanced batch late
+    hot: 384 balanced calls, mean 50.6 experts uploaded, 27.8 computed by the host (2.0% of the uses), 47.09 us per use
+    hot: single layers, pass 1: 185376 ids, 36.49% hits
+    hot: looped layers, pass 1: 185376 ids, 79.86% hits
+    hot: looped layers, pass 2: 185376 ids, 80.33% hits
+    hot: looped layers, pass 3: 185376 ids, 73.22% hits
+split        order 1 loaded 11950 peak 11961 pinned 16410 MiB
+    hot: 76320 calls, 18.3% without a miss, 741504 ids, 67.47% hits, 257.5 us CPU per call with misses, 69482 late (2.3 us), 7 of 7 first calls after a balanced batch late
+    hot: 384 balanced calls, mean 50.6 experts uploaded, 27.8 computed by the host (2.0% of the uses), 46.64 us per use
+    hot: single layers, pass 1: 185376 ids, 36.49% hits
+    hot: looped layers, pass 1: 185376 ids, 79.86% hits
+    hot: looped layers, pass 2: 185376 ids, 80.33% hits
+    hot: looped layers, pass 3: 185376 ids, 73.22% hits
+controlB     order 1 loaded 11944 peak 11959 pinned 13094 MiB
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+s0       controlB          31      0     27.4    1.32   45.29    7.01   1.000x   7.03 6.98 | 2/2
+s0       split             31      0     32.1    1.12   29.41    4.81   1.458x   4.80 4.81 | 0/2
+s0       serial            31      0     27.0    1.31   34.94    5.70   1.230x   5.69 5.71 | 0/2
+s1       controlB          67      0     40.3    1.77   45.29    7.46   1.000x   7.46 7.47 | 2/2
+s1       split             67      0     58.5    1.23   29.18    4.89   1.528x   4.90 4.88 | 0/2
+s1       serial            67      0     48.4    1.47   34.61    5.82   1.283x   5.82 5.82 | 0/2
+s2       controlB          28      0     26.2    1.18   44.89    6.82   1.000x   6.82 6.82 | 2/2
+s2       split             28      0     30.5    1.00   29.20    4.67   1.462x   4.68 4.65 | 0/2
+s2       serial            28      0     25.6    1.19   34.41    5.51   1.239x   5.50 5.52 | 0/2
+s3       controlB          39      0     31.5    1.35   45.11    7.02   1.000x   7.01 7.03 | 2/2
+s3       split             39      0     38.1    1.11   29.51    4.81   1.460x   4.80 4.82 | 2/2
+s3       serial            39      0     31.0    1.36   34.58    5.69   1.233x   5.71 5.68 | 2/2
+s4       controlB          63      0     37.4    1.80   45.15    7.47   1.000x   7.44 7.50 | 2/2
+s4       split             63      0     57.1    1.19   29.83    4.93   1.516x   4.95 4.91 | 0/2
+s4       serial            63      0     45.9    1.47   35.58    5.93   1.259x   5.93 5.94 | 0/2
+s5       controlB          37      0     30.9    1.31   45.09    6.98   1.000x   6.98 6.97 | 2/2
+s5       split             37      0     37.0    1.08   29.25    4.75   1.468x   4.74 4.77 | 0/2
+s5       serial            37      0     30.7    1.31   34.77    5.67   1.231x   5.66 5.67 | 0/2
+f0       controlB        1992      0    416.7    4.91   46.62   10.76   1.000x   10.77 10.74 | 2/2
+f0       split           1992      0    430.1    4.72   30.73    8.58   1.254x   8.58 8.57 | 0/2
+f0       serial          1992      0    422.0    4.83   36.02    9.34   1.151x   9.34 9.34 | 0/2
+f1       controlB        1410      0    368.2    3.98   45.92    9.75   1.000x   9.75 9.75 | 2/2
+f1       split           1410      0    386.0    3.77   30.38    7.58   1.285x   7.57 7.59 | 0/2
+f1       serial          1410      0    376.1    3.88   36.15    8.42   1.158x   8.42 8.41 | 0/2
+f2       controlB        1535      0    384.4    4.16   46.62   10.00   1.000x   10.00 9.99 | 2/2
+f2       split           1535      0    395.5    4.01   30.84    7.87   1.271x   7.86 7.87 | 0/2
+f2       serial          1535      0    386.2    4.12   36.10    8.63   1.158x   8.62 8.65 | 0/2
+f3       controlB        1799      0    402.2    4.63   46.76   10.50   1.000x   10.48 10.51 | 2/2
+f3       split           1799      0    415.1    4.45   31.36    8.39   1.252x   8.38 8.39 | 0/2
+f3       serial          1799      0    407.0    4.55   36.62    9.15   1.147x   9.15 9.15 | 0/2
+f4       controlB        1595      0    382.9    4.32   46.74   10.19   1.000x   10.19 10.19 | 2/2
+f4       split           1595      0    399.9    4.11   30.66    7.95   1.281x   7.94 7.96 | 0/2
+f4       serial          1595      0    392.1    4.20   35.67    8.67   1.175x   8.67 8.68 | 0/2
+f5       controlB        1495      0    380.2    4.09   46.66    9.94   1.000x   9.94 9.94 | 2/2
+f5       split           1495      0    396.0    3.89   30.59    7.73   1.286x   7.75 7.71 | 0/2
+f5       serial          1495      0    386.8    3.99   35.45    8.44   1.178x   8.44 8.44 | 0/2
+controlB     all: 103.9 s per order, decode 45.84 ms/token, gpu busy 0.62, cpu 2.4 threads
+split        all: 76.9 s per order, decode 30.08 ms/token, gpu busy 0.96, cpu 6.2 threads
+serial       all: 87.0 s per order, decode 35.41 ms/token, gpu busy 0.97, cpu 6.4 threads
