@@ -197,3 +197,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-30-s13
 Inkling's decode loss on b13849: three-arm baseline, profiles, IQ mat-vec kernels with and without MMVQ, SPIR-V optimizer on and off, KL,
 service-like IQ4_XS turns, the three fixes and the b13850 refresh. See `NOTES.md` there and finding 37.
+
+## 2026-12-30-s14-plan
+
+[Session 14 preparation](2026-12-30-s14-plan/NOTES.md). b13852 release check, Vulkan log and local fork patch. [Finding 38](../docs/findings/38-session14-plan.md).

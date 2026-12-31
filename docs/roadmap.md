@@ -30,23 +30,22 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **[Pre-Session 14 refresh](findings/38-session14-plan.md).** Local `alchemist` is b13852 (efdb27839), backup `alchemist-b13850-backup`. All 29,457 Vulkan tests passed. Both models beat installed on tg128. No deployment or fork publication.
+- **Phase 4, [Session 14 prompt](session-14.md).** Port the Session 12 split (6939cff89, preserve it), verify Qwen4, then test Inkling IQ4_XS individual experts
+  against whole layers at equal peak VRAM and 196,608 context. Measure held-out coding turns. The 22.4 → 30.2 tok/s sweep used more VRAM.
+- **Remote operation.** Continue on the running kernel. The maintainer will handle the kernel update and reboot when home to unlock the encrypted disk.
+  Defer suspend, resets and intentional device-loss tests too. Remeasure baselines after the update.
 - **Session 13, [finding 37](findings/37-iq-shader-choice.md).** Phase 4. Inkling's decode is restored on current upstream: IQ3_XXS tg128 34.1 → 42.0 tok/s (b13728 41.5, installed 37.5), pp512 485,
-  Qwen4 equal. Cause: upstream's new integer shaders for the IQ types were chosen where they are slower on Alchemist. 29,457/29,457 Vulkan tests. With the service's IQ4_XS settings generation is
-  +6 to +10% and longer prompts +3 to +5% against the installed build. Local `alchemist` is b13850 (`e511f7318`). Backups: `alchemist-b13728-backup`, `alchemist-b13849-candidate`, `alchemist-b13849-fixed`.
+  Qwen4 equal. Cause: upstream's new integer shaders for the IQ types were chosen where they are slower on Alchemist. 29,457/29,457 Vulkan tests. On the fixed b13849 build with IQ4_XS service settings generation was
+  +6 to +10% and longer prompts +3 to +5% against the installed build. Session 13 ended on b13850 (`e511f7318`). Backups: `alchemist-b13728-backup`, `alchemist-b13849-candidate`, `alchemist-b13849-fixed`.
   [Archive](../results/2026-12-30-s13/NOTES.md).
-- **Next session: split experts for Inkling IQ4_XS.** Question: does placing single experts beat whole layers at equal peak VRAM and full context? First port `moonshot-s12` (`6939cff89`, on b13728, keep it) to a
-  new branch on `alchemist`, and check that Qwen4's split still gives finding 35's numbers. Inkling then needs a host kernel for fused gate+up weights and SITU. Finding 35's sweep (8 instead of 14 CPU layers: 22.4 → 30.2 tok/s) used
-  more VRAM, so it is only a bound.
-- **Waiting on the maintainer.** (1) Reboot: kernel 7.3.6-17 is running although 7.3.10-6 is installed, and 7.3.11-2 is available. Remeasure the baseline afterwards. (2) Whether to install the b13850 fork for the services: it beats the
-  installed build on Inkling in every test here. Qwen4's *service* was not compared. (3) Publishing `alchemist` to the fork. (4) The Qwen4 split trial below.
 - **Session 12, [finding 35](findings/35-split-daily-use.md).** Phase 4. The split experts are now usable: the long-prompt loss is gone (8K -5%, 52K equal, 135K -3%), the expert budget
   chooses itself and a full 262K context stays under the desktop reserve (12,113 of 12,192 MiB), and 65 minutes of mixed load found no fault. Decode at 262K 24.7 → 17.4 ms/token (1.42×).
   Agent on Session 6's 21 steps, twice: 58.3 → 71.5 correct steps per hour (1.23×); each arm solved 16 of 21, partly different ones. Known limit: a host stall of ~20 s or more ends the server.
   Fork rebased onto b13728 (28,919 Vulkan tests; Inkling tg128 41.5 vs 37.5 installed, Qwen4 noisy, no loss). [Archive](../results/2026-12-26-s12/NOTES.md).
-- **Pending maintainer decisions.** (1) A trial of the split as the Qwen4 service, with the installed build kept for rollback (recommended). (2) Publishing `alchemist` (now b13850)
-  and `moonshot-s12` (`6939cff89`): both are **local only**. origin still has b13719 and `moonshot-s11`.
-- **After recovery.** With an OK for the trial: install next to b13312, compare the two *services* (never measured), test suspend and resume, use `profile/mixed.counts`, and watch false completions
-  (4 vs 2 of 21). Then, or without the OK: the split for Inkling, which needs a host kernel for fused gate+up weights and SITU. Its 14 CPU layers leave room: 8 instead of 14 took 22.4 → 30.2 tok/s.
+- **Pending maintainer decisions.** Installing a refreshed fork, publishing local fork branches and trying the Qwen4 split as a service remain separate decisions.
+  If approved later, compare the actual services with rollback available, use `profile/mixed.counts` and watch false completions (4 vs 2 of 21).
+  Leave suspend/resume testing until the maintainer is home.
 - **Session 11, [finding 34](findings/34-split-experts.md).** Qwen4's experts are now split one by one: the GPU runs the resident ones while the
   CPU computes the misses, inside one Vulkan graph. Research branch `moonshot-s11` (`bc1a55382`, on b13719, published in the fork; patch in the archive). At the
   Session 10 control's peak VRAM and 262K context: MTP3 25.8 → 19.5 ms/token, serial 36.9 → 26.1, coding-turn replay 96.1 → 80.7 s (1.19×),
@@ -167,6 +166,7 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
+- [ ] Test Inkling split experts at equal peak memory and full context (Session 14).
 - [x] Restore Inkling decode on b13849 or newer (findings 36, 37) before extending the split to Inkling.
 - [~] Op fusion for decode (findings 04, 12, 13, 14). Done: add+RMS-norm partials on Alchemist (+3.2% Inkling);
       Inkling row clip, SITU, depth mix, short conv (+15.8%); barrier placement checked (true dependencies, nothing

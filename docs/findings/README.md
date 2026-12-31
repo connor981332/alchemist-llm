@@ -42,3 +42,4 @@ Raw output lives in `results/`. Numbers are from an A770 16 GB unless stated.
 | 35 | [Can the split experts be used every day?](35-split-daily-use.md) | Long-prompt loss fixed, automatic memory budget, 65 min soak. Decode 1.42× at 262K, agent 1.23× correct steps per hour at the same number solved. Ready for a trial, not deployed |
 | 36 | [Release check before Session 13](36-refresh.md) | Hold b13849. All 29,397 tests passed, Inkling tg128 −9.1% vs installed despite pp512 +9.8% |
 | 37 | [Inkling's lost decode was a shader choice](37-iq-shader-choice.md) | b13850 fork: Inkling tg128 34.1 → 42.0 (b13728 41.5, installed 37.5), prompts kept, Qwen4 equal. New IQ integer shaders were picked where they are slower. 29,457 tests. Not deployed |
+| 38 | [Inkling is ready for a placement experiment](38-session14-plan.md) | b13852 passed 29,457 Vulkan tests. Inkling IQ3_XXS tg128 42.0 vs 37.4 installed. IQ4_XS at full context still open |
