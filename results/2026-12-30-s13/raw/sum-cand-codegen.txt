@@ -1,0 +1,79 @@
+dispatches per token: 2356   GPU time: 37.3 ms (~26.8 tok/s at logger overhead)
+weight matmuls:     92 dispatches    12.3 ms  (33%)
+everything else:  2264 dispatches    24.9 ms  (67%), avg 11.0 us each
+
+top 200 ops by GPU time:
+  MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq    17 x      4913 us
+  MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq    29 x      3704 us
+  MUL_MAT_ID+MUL MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128          44 x      3426 us
+  FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,    48 x      1856 us
+  RMS_NORM+MUL RMS_NORM(2304,1,1,1)                                          154 x      1590 us
+  LOOP_CTRL CONCAT                                                            84 x      1403 us
+  RMS_NORM+CONCAT RMS_NORM(2304,1,1,1)                                        96 x      1305 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q8_0 m=1024 n=1 k=2304                       86 x      1077 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q8_0 m=2304 n=1 k=3072                       43 x      1062 us
+  MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                          42 x      1048 us
+  TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID                                          48 x       887 us
+  SOFT_MAX                                                                    97 x       879 us
+  MUL_MAT+SCALE+TANH+SCALE+[CONT] MUL_MAT_VEC q5_K m=201024 n=1 k=2304         1 x       805 us
+  CPY                                                                        189 x       788 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q8_0 m=3072 n=1 k=2304                      30 x       726 us
+  SSM_CONV                                                                   144 x       645 us
+  ADD+SCALE ADD                                                               88 x       613 us
+  ROT L2_NORM                                                                 88 x       608 us
+  MUL_MAT_VEC bf16 m=24 n=1 k=2304                                            48 x       591 us
+  OUT_PROD                                                                    85 x       577 us
+  MUL_MAT_VEC f32 m=128 n=1 k=2304                                            48 x       470 us
+  DEPTH_MIX CONCAT                                                            23 x       457 us
+  REL_BIAS PAD                                                                48 x       436 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q6_K m=3072 n=1 k=2304                      12 x       402 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q8_0 m=384 n=1 k=2304                       33 x       374 us
+  ROT RMS_NORM(128,8,1,1)                                                     48 x       353 us
+  MUL+RESHAPE+ADD MUL                                                         48 x       341 us
+  MUL_MAT_VEC f32 m=3 n=1 k=2304                                              33 x       337 us
+  MUL_MAT_VEC f32 m=4 n=1 k=2304                                              31 x       323 us
+  MUL+MUL MUL                                                                 48 x       314 us
+  ADD+ADD+ADD+ADD+ADD+ADD+ADD+[CONCAT;x] ADD                                  44 x       312 us
+  L2_NORM_SCALE L2_NORM                                                       56 x       309 us
+  MOE_DOWN_SUM MUL_MAT_ID_VEC iq4_nl m=2304 n=8 k=1152 n_expert=128            4 x       298 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q6_K m=384 n=1 k=2304                       13 x       289 us
+  CONT                                                                        64 x       281 us
+  ROT MUL_MAT f32 m=64 n=48 k=64                                              48 x       278 us
+  ADD+SCALE+ADD ADD                                                           40 x       249 us
+  MUL_MAT_VEC bf16 m=32 n=1 k=2304                                            16 x       207 us
+  SSM_CONV+RESHAPE+ADD+SCALE+ADD SSM_CONV                                     44 x       200 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q6_K m=2304 n=1 k=3072                        5 x       186 us
+  RMS_NORM(2304,2,1,1)                                                        12 x       179 us
+  MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq     1 x       161 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q6_K m=1024 n=1 k=2304                        7 x       159 us
+  MUL_MAT_VEC f32 m=64 n=1 k=4608                                             12 x       139 us
+  MUL                                                                         16 x       135 us
+  MUL+RESHAPE+ADD+ADD+SCALE MUL                                               16 x       125 us
+  ADD                                                                         12 x       122 us
+  MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq     1 x       118 us
+  MUL_MAT_VEC f32 m=5 n=1 k=2304                                              11 x       116 us
+  MUL_MAT_VEC f32 m=2 n=1 k=2304                                              11 x       111 us
+  MUL_MAT+TANH+MUL MUL_MAT_VEC f32 m=2304 n=1 k=64                            12 x        98 us
+  MUL_MAT+TANH+MUL+SUB MUL_MAT_VEC f32 m=2304 n=1 k=64                        12 x        97 us
+  MUL_MAT+SIGMOID MUL_MAT_VEC q5_K m=3072 n=1 k=2304                           5 x        93 us
+  OUT_PROD+VIEW+[CONCAT;x] OUT_PROD                                           12 x        84 us
+  RMS_NORM+[CONCAT;x] RMS_NORM(2304,1,1,1)                                     5 x        57 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q5_K m=3072 n=1 k=2304                       3 x        57 us
+  MUL_MAT+[CONCAT;x] MUL_MAT_VEC q5_K m=1024 n=1 k=2304                        3 x        55 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q4_K m=3072 n=1 k=2304                       3 x        52 us
+  MUL_MAT_VEC f32 m=2 n=4 k=2304                                               3 x        51 us
+  MUL_MAT f32 m=128 n=24 k=128                                                 8 x        50 us
+  MUL_MAT_VEC f32 m=3 n=3 k=2304                                               3 x        50 us
+  MUL_MAT_VEC f32 m=4 n=3 k=2304                                               3 x        50 us
+  SHORT_CONV CONCAT                                                            4 x        41 us
+  MUL_MAT+SIGMOID MUL_MAT_VEC q6_K m=3072 n=1 k=2304                           1 x        29 us
+  MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q5_K m=384 n=1 k=2304                        2 x        25 us
+  MUL_MAT_VEC f32 m=5 n=3 k=2304                                               1 x        17 us
+  RMS_NORM(2304,1,1,1)                                                         1 x        16 us
+  MUL_MAT_VEC f32 m=2 n=3 k=2304                                               1 x        16 us
+  SCALE                                                                        3 x        15 us
+  GET_ROWS                                                                     1 x         7 us
+  CLAMP                                                                        1 x         6 us
+  CONCAT                                                                       1 x         6 us
+  LOG                                                                          1 x         5 us
+  FILL                                                                         1 x         3 us

@@ -1,0 +1,26 @@
+   28383    28369    28548    28538    28459    28446    28577    27597    28211    32939 TOTAL
+    3220     3220        0        0     3586     3585        0     3340     3487     3323 MMID*MUL MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128
+       0        0     3339     3338        0        0     3409        0        0        0 MUL_MAT_ID_VEC nvfp4 m=2304 n=8 k=1152 n_expert=128
+       0        0        0        0        0        0        0        0        0     2808 MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq3_x
+    2626     2625     2673     2672     2712     2711     2680     2628     2667        0 MUL_MAT_ID_VEC iq3_xxs m=2304 n=8 k=2304 n_expert=128
+    2035     2026     2109     2101     2111     2107     2138     2023     2043        0 DEPTH_MIX RMS_NORM(2304,1,1,1)
+    1997     1995     1846     1844     1828     1827     1847     1758     1847     2002 FLASH_ATTN_EXT dst(128,24,1,1),  q(128,1,24,1),  k(128,256,8,1),  v(128,256
+    1727     1747     1700     1701     1743     1742     1710     1720     1741        0 MUL_MAT_VEC q8_0 m=3072 n=1 k=2304
+    1655     1658     1521     1522     1525     1527     1533     1580     1606       38 SHORT_CONV CONCAT
+    1571     1571     1501     1501     1517     1516     1505     1546     1510        0 MUL_MAT_ID_VEC iq2_s m=2304 n=8 k=2304 n_expert=128
+       0        0        0        0        0        0        0        0        0     1568 MUL_MAT_ID+[SCALE+TANH+SCALE;SIGMOID;SCALE+TANH+SCALE] MUL_MAT_ID_VEC iq2_s
+       0        0        0        0        0        0        0        0        0     1535 RMS_NORM+MUL RMS_NORM(2304,1,1,1)
+    1497     1497     1505     1504     1504     1505     1506     1494     1499     1367 LOOP_CTRL CONCAT
+       0        0        0        0        0        0        0        0        0     1310 RMS_NORM+CONCAT RMS_NORM(2304,1,1,1)
+    1070     1068     1211     1209     1113     1112     1213     1186     1205        0 RMS_NORM_MUL RMS_NORM(2304,1,1,1)
+       0        0        0        0        0        0        0        0        0     1069 MUL_MAT+[CONCAT;x] MUL_MAT_VEC q8_0 m=1024 n=1 k=2304
+       0        0        0        0        0        0        0        0        0     1067 MUL_MAT+[CONCAT;x] MUL_MAT_VEC q8_0 m=2304 n=1 k=3072
+       0        0        0        0        0        0        0        0        0     1058 MUL_MAT+SIGMOID MUL_MAT_VEC q8_0 m=3072 n=1 k=2304
+    1023     1024     1024     1024     1018     1019     1028     1022     1024        0 MUL_MAT_VEC q8_0 m=2304 n=1 k=3072
+     959      958      965      964      943      944      971      942      954        0 MUL_MAT_VEC q8_0 m=1024 n=1 k=2304
+       8        8        7        7        9        9        7        8        7      907 SOFT_MAX
+     852      853      871      870      866      865      871      692      660      868 TOPK_MOE_SIGMOID_NORM_BIAS SIGMOID
+      11       11       11       11       11       11       11       11       11      812 CPY
+       0        0        0        0        0        0        0        0        0      803 MUL_MAT+SCALE+TANH+SCALE+[CONT] MUL_MAT_VEC q5_K m=201024 n=1 k=2304
+     791      791      789      789      789      789      790      789      791        0 MUL_MAT_VEC q5_K m=201024 n=1 k=2304
+       0        0        0        0        0        0        0        0        0      718 MUL_MAT+RESHAPE+MUL MUL_MAT_VEC q8_0 m=3072 n=1 k=2304

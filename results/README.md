@@ -193,3 +193,7 @@ an offline fit study. See [finding 30](../docs/findings/30-planner.md).
 ## 2026-12-30-refresh
 
 [Pre-Session 13](2026-12-30-refresh/NOTES.md). Vulkan suite, local b13849 diff and installed versus candidate benchmarks. [Finding 36](../docs/findings/36-refresh.md).
+
+## 2026-12-30-s13
+Inkling's decode loss on b13849: three-arm baseline, profiles, IQ mat-vec kernels with and without MMVQ, SPIR-V optimizer on and off, KL,
+service-like IQ4_XS turns, the three fixes and the b13850 refresh. See `NOTES.md` there and finding 37.

@@ -1,0 +1,84 @@
+From 5ec29052b7ab90997c7fc81936a1de16bebb6002 Mon Sep 17 00:00:00 2001
+From: Connor Bunch <author@example.invalid>
+Date: Wed, 30 Dec 2026 22:34:57 -0700
+Subject: [PATCH 2/3] vulkan: fuse the router-weight MUL into the expert
+ mat-vec on Intel Alchemist again
+
+#35040 replaced the hand-written fusion with generated epilogues, which are off by default on Alchemist. Allow just
+this one. Inkling 2: 44 dispatches per token fewer.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp | 14 ++++++++++++--
+ ggml/src/ggml-vulkan/ggml-vulkan-codegen.h   |  2 ++
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp         |  2 +-
+ 3 files changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+index cf3b3182f..4e1af3fcd 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.cpp
+@@ -20,6 +20,11 @@ bool ggml_vk_codegen_enabled(const vk_device & device) {
+     return env && (alchemist || device == nullptr || !ggml_vk_intel_alchemist(device));
+ }
+ 
++bool ggml_vk_codegen_router_mul_only(const vk_device & device) {
++    static const bool env = getenv("GGML_VK_DISABLE_CODEGEN") == nullptr;
++    return env && !ggml_vk_codegen_enabled(device);
++}
++
+ std::vector<vk_epilogue> & vk_epilogue_cache::get(uint64_t uid, int n_nodes) {
+     auto it = graphs.find(uid);
+     if (it == graphs.end()) {
+@@ -1582,7 +1587,7 @@ static bool ggml_vk_find_epilogue(ggml_backend_vk_context * ctx, const ggml_cgra
+                (!ggml_vk_overlaps_unsynced(t, ctx->unsynced_nodes_written_expensive) || anchor_syncs());
+     };
+     rules.node_ok  = [&](int i) { return ggml_vk_epilogue_node_ok(ctx, cgraph, i); };
+-    rules.max_node = node_idx + VK_EPILOGUE_MAX_NODES;
++    rules.max_node = node_idx + (ggml_vk_codegen_enabled(ctx->device) ? VK_EPILOGUE_MAX_NODES : 1);
+ 
+     // The fused nodes must be consecutive, apart from views. If another node is in the way, search
+     // again for an epilogue that ends before it.
+@@ -1615,7 +1620,12 @@ static bool ggml_vk_find_epilogue(ggml_backend_vk_context * ctx, const ggml_cgra
+ 
+ bool ggml_vk_fuse_epilogue(ggml_backend_vk_context * ctx, const ggml_cgraph * cgraph, int node_idx) {
+     if (!ggml_vk_codegen_enabled(ctx->device)) {
+-        return false;
++        // Expert mat-vec -> router-weight MUL replaces a hand-written fusion that has no epilogue-free version.
++        const ggml_tensor * mm = cgraph->nodes[node_idx];
++        if (!ggml_vk_codegen_router_mul_only(ctx->device) || mm->op != GGML_OP_MUL_MAT_ID || node_idx + 1 >= cgraph->n_nodes ||
++            cgraph->nodes[node_idx + 1]->op != GGML_OP_MUL || cgraph->nodes[node_idx + 1]->src[0] != mm) {
++            return false;
++        }
+     }
+     // The epilogue found for a graph is reused while the graph keeps its uid (e.g. for every token).
+     vk_epilogue & ep = (*ctx->graph_epilogues)[node_idx];
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h
+index 2beec90e5..e429169c0 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-codegen.h
+@@ -195,6 +195,8 @@ struct vk_epilogue_cache {
+ 
+ // Codegen is on unless the GGML_VK_DISABLE_CODEGEN environment variable is set.
+ bool ggml_vk_codegen_enabled(const vk_device & device);
++// Alchemist's default: the only generated epilogue is the router-weight MUL after an expert mat-vec.
++bool ggml_vk_codegen_router_mul_only(const vk_device & device);
+ 
+ // Limits for the epilogue search, set by the caller.
+ struct vk_epilogue_rules {
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index e5c40d076..ebfe8036e 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -20501,7 +20501,7 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+ 
+     int last_node = cgraph->n_nodes - 1;
+ 
+-    if (ggml_vk_codegen_enabled(ctx->device)) {
++    if (ggml_vk_codegen_enabled(ctx->device) || ggml_vk_codegen_router_mul_only(ctx->device)) {
+         if (!ctx->epilogue_cache) {
+             ctx->epilogue_cache = std::make_shared<vk_epilogue_cache>();
+         }
+-- 
+2.56.1
+

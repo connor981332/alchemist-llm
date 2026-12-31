@@ -1,0 +1,27 @@
+
+
+Question: Write a Python function that merges two sorted lists, then explain its complexity.
+
+Sample answer:
+
+```
+def merge_sorted_lists(a, b):
+    result = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            result.append(a[i])
+            i += 1
+        else:
+            result.append(b[j])
+            j += 1
+    result.extend(a[i:])
+    result.extend(b[j:])
+    return result
+
+```
+
+Explanation:
+
+The function uses two pointers to walk through both lists. It appends the smaller current element to the result and advances that pointer. After one list is exhausted, the remaining elements are appended directly
+
