@@ -1,0 +1,8 @@
+agent layers 15/21 solved per run, 6/36 visible passes failed hidden checks, 3066.65 s, 35.22 correct/hour
+agent split 12/21 solved per run, 10/34 visible passes failed hidden checks, 1915.92 s, 45.10 correct/hour
+agent ratio 1.280
+diag layers 14/21 solved per run, 5/19 visible passes failed hidden checks, 1146.35 s, 43.97 correct/hour
+diag split 15/21 solved per run, 4/19 visible passes failed hidden checks, 842.26 s, 64.11 correct/hour
+diag ratio 1.458
+soak 33 fixed checks stable, peak MiB 11875
+depth peak MiB 11910 resident system MiB 17292
