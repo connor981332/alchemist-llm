@@ -52,7 +52,7 @@ Two greedy repeats of a placement are near copies (19 of 21 steps word for word)
 | `sqlfluff-case` | yes | yes | no | yes |
 | `nx-smallworld` | no | no | no | yes |
 
-None of the three steps follows the method. A change of 20 of 761 experts moves the split by three steps. This pair ran at 43.97 and 64.11 correct steps per hour (1.46×).
+None of the three steps follows the method. A changed placement moves the split by three steps (correction, [finding 43](43-inkling-split-fresh-tasks.md): it differed from the default by about 75 experts each way, not by 20). This pair ran at 43.97 and 64.11 correct steps per hour (1.46×).
 
 **2. How close were the choices?** We replayed the first point where the arms differ in 18 steps on six servers. Most are near ties. Change in the log odds of the two choices, median over 17 steps:
 

@@ -1,0 +1,51 @@
+13.00.390.842 I srv   find_better:    - prompt with length    9926, lcp =     248, f_keep = 0.025, f_sim = 0.018
+13.00.390.886 I slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+13.00.390.889 I slot launch_slot_: id  0 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 0, top_p = 1.000, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+13.00.390.890 I slot launch_slot_: id  0 | task 15758 | processing task, is_child = 0
+13.00.390.895 I slot   operator(): id  0 | task 15758 | new prompt, n_ctx_slot = 196608, n_keep = 0, task.n_tokens = 13691
+13.00.390.908 I slot   operator(): id  0 | task 15758 | cached n_tokens = 13646, memory_seq_rm [13646, end)
+13.00.418.953 I slot create_check: id  0 | task 15758 | created context checkpoint 19 of 32 (pos_min = 13645, pos_max = 13645, n_tokens = 13646, size = 88.670 MiB)
+13.00.429.780 I sched_graph_realloc: graph reallocation: nodes = 10822 (changed = 1), splits = 2, n_same = 75, n_diff = 86
+$SCRATCH/s16/src/llama-hot.cpp:269: the arguments of a split MoE layer did not arrive
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+[Switching to thread 1 (Thread 0x7f07fc03a440 (LWP 4170599))]
+0x00007f07f931c19d in ioctl () from /usr/lib/libc.so.6
+#0  0x00007f07f931c19d in ioctl () from /usr/lib/libc.so.6
+#1  0x00007f07f1566164 in ?? () from /usr/lib/libvulkan_intel.so
+#2  0x00007f07f1011dc1 in ?? () from /usr/lib/libvulkan_intel.so
+#3  0x00007f07f1013534 in ?? () from /usr/lib/libvulkan_intel.so
+#4  0x00007f07f10241b3 in ?? () from /usr/lib/libvulkan_intel.so
+#5  0x00007f07f14e12a8 in ?? () from /usr/lib/libvulkan_intel.so
+#6  0x00007f07f14e1415 in ?? () from /usr/lib/libvulkan_intel.so
+#7  0x00007f07f14eb2ad in ?? () from /usr/lib/libvulkan_intel.so
+#8  0x00007f07fa115a9f in vk_queue_handle_unsynchronized::submit(vk::ArrayProxy<vk::SubmitInfo const>, vk::Fence) () from $SCRATCH/bin-ink/libggml-vulkan.so.1
+#9  0x00007f07fa116fe3 in ggml_vk_submit(std::shared_ptr<vk_context_struct>&, vk::Fence) () from $SCRATCH/bin-ink/libggml-vulkan.so.1
+#10 0x00007f07fa11777d in ggml_vk_compute_forward(ggml_backend_vk_context*, ggml_cgraph*, ggml_tensor*, int, bool) () from $SCRATCH/bin-ink/libggml-vulkan.so.1
+#11 0x00007f07fa208249 in ggml_backend_vk_graph_compute(ggml_backend*, ggml_cgraph*) () from $SCRATCH/bin-ink/libggml-vulkan.so.1
+#12 0x00007f07fc9c59ff in ggml_backend_sched_compute_splits(ggml_backend_sched*) () from $SCRATCH/bin-ink/libggml-base.so.1
+#13 0x00007f07fb2cda0f in llama_context::graph_compute(ggml_cgraph*, bool, ggml_backend_sched*) () from $SCRATCH/bin-ink/libllama.so.1
+#14 0x00007f07fb2d64c3 in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from $SCRATCH/bin-ink/libllama.so.1
+#15 0x00007f07fb2e506b in llama_context::decode(llama_batch_ext const&) () from $SCRATCH/bin-ink/libllama.so.1
+#16 0x00007f07fc423cde in std::_Function_handler<void (), server_context_impl::decode(int&, int)::{lambda()#1}>::_M_invoke(std::_Any_data const&) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#17 0x00007f07fc3c082a in server_queue::yield_to_queue(std::function<void ()>&&) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#18 0x00007f07fc43ee81 in server_context_impl::decode(int&, int) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#19 0x00007f07fc441afe in server_context_impl::update_slots() () from $SCRATCH/bin-ink/libllama-server-impl.so
+#20 0x00007f07fc3bfd3f in server_queue::start_loop(long) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#21 0x00007f07fc32f23f in server_run_instance(common_params&, server_role&, common_models_handler&, server_run_opts const&) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#22 0x00007f07fc332877 in server_run(common_params&, int, char**, server_role&, server_run_opts const&) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#23 0x00007f07fc33628c in llama_server(int, char**) () from $SCRATCH/bin-ink/libllama-server-impl.so
+#24 0x00007f07f9227781 in ?? () from /usr/lib/libc.so.6
+#25 0x00007f07f92278b9 in __libc_start_main () from /usr/lib/libc.so.6
+#26 0x00005557b311c075 in _start ()
+[Inferior 1 (process 4170599) detached]

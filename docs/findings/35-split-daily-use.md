@@ -67,7 +67,7 @@ The control with `--fit-target 3328`, at 11,664 MiB, reached 24.22 against 17.48
 | Context shift | the model doesn't support it. Requests stop at the limit, as without the split |
 | Missing, truncated or foreign profile, invalid budgets | refused at load. Two of them used to be accepted silently |
 
-**The remaining limit:** after about 20 s without progress the kernel cancels the GPU's work, and the server stops. Output was never wrong and the GPU worked right after. A service would restart it.
+**The remaining limit:** after about 20 s without progress the kernel cancels the GPU's work, and the server stops. Output was never wrong and the GPU worked right after. A service would restart it. *Later: one hang did return a wrong answer, [finding 43](43-inkling-split-fresh-tasks.md).*
 Suspend and resume with a request running were not tested.
 
 **The one different answer** was "Amber-6115-grove" for "amber-6115-grove". It repeats on a fresh context, so nothing before it was the cause. That prompt is unusually

@@ -217,3 +217,7 @@ service-like IQ4_XS turns, the three fixes and the b13850 refresh. See `NOTES.md
 ## 2026-12-31-s16-plan
 
 [Session 15 agent audit and b13880 release check](2026-12-31-s16-plan/NOTES.md). [Finding 42](../docs/findings/42-session16-plan.md).
+
+## 2026-12-31-s16
+
+[Session 16](2026-12-31-s16/NOTES.md). Inkling split against pinned layers on 51 fresh tasks in 50 repositories: frozen plan, tasks, scoring code, memory with graph arenas, two GPU hangs, patch. [Finding 43](../docs/findings/43-inkling-split-fresh-tasks.md).

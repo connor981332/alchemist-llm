@@ -31,7 +31,8 @@ Session 10's configuration, Qwen4 decode took 24% less time with MTP and the rep
 an agent on 21 real steps got 1.23× as many correct steps per hour, with the same number solved. Ready for a trial, not deployed.
 [Session 14](docs/findings/39-inkling-split-experts.md) did the same for Inkling IQ4_XS: at equal peak VRAM and 192K context, held-out coding turns run 1.21× to 1.35× as fast,
 and 63K-token cold prompts are a tie. [Session 15](docs/findings/41-inkling-split-agent.md) ran the agent: 1.28× as many correct steps per hour, with 12 against 15 of 21 steps
-solved. Nearby placements reversed that difference. [Fresh tasks](docs/session-16.md) will test the default before a service decision. The split remains experimental.
+solved. Nearby placements reversed that difference. On 51 fresh tasks
+([Session 16](docs/findings/43-inkling-split-fresh-tasks.md)) it solved 27 against 26 and was 1.20× as fast on tasks both solved, but its server hung twice. The split remains experimental.
 
 [Finding 23](docs/findings/23-a770-stream.md) measured sustained Vulkan reads
 at 421 GB/s and Inkling’s Q5_K output at 408 GB/s. [Finding 24](docs/findings/24-perfect-draft.md) measured

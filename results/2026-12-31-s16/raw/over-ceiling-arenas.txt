@@ -1,0 +1,27 @@
+controlB: 12278 MiB is OVER THE CEILING of 12192, stopped
+Traceback (most recent call last):
+  File "$HOME/Work/alchemist-llm/results/2026-12-31-s16/turns.py", line 21, in <module>
+    if p['name'].startswith('heldout-' + c[0].replace('c', 'f')): go(p['name'][8:], [u(p['prompt'])])
+                                                                  ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/Work/alchemist-llm/results/2026-12-31-s16/turns.py", line 16, in go
+    m0, c0 = mem(s['pid']), cpu(s['pid']); r = chat(msgs, N, ignore_eos=True, cache_prompt=cache); m1, c1 = mem(s['pid']), cpu(s['pid']); t = r.pop('text')
+                                               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/Work/alchemist-llm/results/2026-12-31-s16/ink.py", line 72, in chat
+    for line in urllib.request.urlopen(r, timeout=3600):
+                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable

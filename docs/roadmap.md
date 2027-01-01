@@ -30,19 +30,22 @@ code changes**, mainly in llama.cpp's Vulkan backend (`ggml/src/ggml-vulkan/`).
   a few hundred to a few thousand generated tokens, on Qwen4 and Inkling.
 
 ## Now (update this section at the end of every session)
+- **Session 16, [finding 43](findings/43-inkling-split-fresh-tasks.md).** Phase 4. 51 fresh tasks from 50 repositories, hidden checks, plan committed first. Inkling's automatic split solved 27, pinned layers 26
+  (+2.0 points, 95% interval -9.6 to +13.9), 1.20× as fast on tasks both solved. Neighbour placements 32 and 28. No sign of a quality loss. **But two of 16 split servers hung the GPU**, and one returned an answer from broken state.
+  Local `moonshot-s16` (5b08dca69) on b13880, patch in the [archive](../results/2026-12-31-s16/NOTES.md). `moonshot-s15` is unchanged.
+- **Next session: the hang of the split.** With the maintainer at home: reproduce it under agent load (b13874 against b13880, arenas on and off), find the cause, give every wait a time limit that ends the server without an answer.
+  Then hours of agent load without a hang, and count graph arenas in the automatic budget. No new quality runs before that.
+- **Recommendation to the maintainer: no Inkling split trial yet**, not even a limited one. This replaces Session 15's recommendation.
+- **b13880 and later:** graph arenas (#31156) put both Inkling setups over 12,192 MiB. Any upgrade of the services needs `LLAMA_GRAPH_ARENAS_DISABLE=1` or a smaller placement.
 - **[Pre-Session 16 refresh](findings/42-session16-plan.md).** Local `alchemist` is b13880 (813894daa), backup `alchemist-b13874-backup`. All 29,485 Vulkan tests passed. Recheck split memory after porting across #31156.
 - **Session 15, [finding 41](findings/41-inkling-split-agent.md).** Phase 4. Inkling IQ4_XS with split experts against pinned whole layers on Session 6's 21 coding steps, twice: 35.2 → 45.1 correct steps per hour
   (1.28×; 1.30× and 1.26×), about 1.2× for equal work. Solved 12 against 15 of 21. Neighbour placements solved 15 (split) and 14 (layers), so placement matters and the default quality gap remains open.
   The automatic budget holds (≤ 11,910 of 12,192 MiB up to 194K tokens), 66 minutes of mixed load without a fault, 29,460 Vulkan tests. Local `moonshot-s15` (1a6ba3197) on b13874, patch in the
   [archive](../results/2026-12-31-s15/NOTES.md). Session 15 ended on b13874 (7a5ab575f), backup `alchemist-b13871-backup`.
-- **[Session 16 prompt](session-16.md).** Test hidden-check success on fresh coding tasks. Compare the automatic split with pinned layers first.
-  Report nearby placements separately. Keep the higher ceiling and multiple slots for later.
-- **Maintainer decision.** Session 15 recommended a reversible Inkling service trial. [The review](findings/42-session16-plan.md) recommends waiting
-  for the fresh-task results. Monitor edits that pass visible tests but fail hidden checks. No service change approved.
 - **Session 14, [finding 39](findings/39-inkling-split-experts.md).** Phase 4. Inkling IQ4_XS with single experts split between CPU and GPU, at equal peak VRAM and 196,608 context: 12 held-out coding turns
   103.9 → 77.1 s (1.35×, ≤ 11,961 MiB) and 90.3 → 74.6 s (1.21×, ≤ 14,144 MiB). Cached follow-ups 1.24 to 1.45×. A 63K cold prompt is a tie (1.03× and 0.996×). 186K tokens fit and work at the lower ceiling.
   29,460 Vulkan tests, KL within ordinary GPU and batch variation. Local branch `moonshot-s14` (aee20f962 on b13852), patch in the [archive](../results/2026-12-31-s14/NOTES.md). `moonshot-s12` is unchanged.
-- **Remote operation until the maintainer is home.** Stay on the running kernel. Kernel update (linux-omarchy 7.3.11-2), reboot, suspend, resets and device-loss tests wait. Afterwards repeat the baselines listed in the Session 14 and 15 archives.
+- **Remote operation until the maintainer is home.** Stay on the running kernel. Kernel update (linux-omarchy 7.3.11-2), reboot, suspend, resets and device-loss tests wait. Afterwards repeat the baselines listed in the Session 14, 15 and 16 archives.
 - **Waiting on the maintainer:** pinned weights (`-lm none`) for the Inkling service, which improved turn throughput 7 to 8% on the research build for 8,023 MiB more resident system memory.
 - **Release state, [finding 38](findings/38-session14-plan.md).** The pre-Session 14 fork was b13852 (efdb27839), backup `alchemist-b13850-backup`. Not deployed or published.
 - **Session 13, [finding 37](findings/37-iq-shader-choice.md).** Phase 4. Inkling's decode is restored on current upstream: IQ3_XXS tg128 34.1 → 42.0 tok/s (b13728 41.5, installed 37.5), pp512 485,
@@ -176,7 +179,8 @@ context, flash attention is 57-71% of prompt GPU time at 1.0-1.6 TFLOPS (finding
       kernel designed for SIMD8 (same problem as the f16 tiling item above).
 
 ### Phase 4: Decode and placement
-- [ ] Compare the quality of the Inkling split on new tasks, several placements per arm ([Session 16](session-16.md), findings 41–42).
+- [x] Compare the quality of the Inkling split on new tasks, several placements per arm ([Session 16](session-16.md), findings 41–43): 27 against 26 of 51.
+- [ ] Find and fix the GPU hang of the split server (finding 43). Blocks any trial.
 - [x] Validate Inkling split memory, stability and correct agent steps per hour (Session 15, finding 41): 1.28×, 12 against 15 of 21 solved.
 - [x] Test Inkling split experts at equal peak memory and full context (Session 14, finding 39): coding turns 1.21-1.35×.
 - [x] Inkling split: automatic budget, agent comparison and soak (finding 41).

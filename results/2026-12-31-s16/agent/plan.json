@@ -1,0 +1,1133 @@
+{
+ "pairs": {
+  "a": [
+   "layers",
+   "split"
+  ],
+  "b": [
+   "layers-b",
+   "split-b"
+  ],
+  "c": [
+   "layers-c",
+   "split-c"
+  ]
+ },
+ "run": [
+  "a",
+  "b"
+ ],
+ "smoke": "smoke-toolz",
+ "blocks": [
+  {
+   "block": 1,
+   "order": [
+    "layers",
+    "split",
+    "split-b",
+    "layers-b",
+    "layers-c",
+    "split-c"
+   ],
+   "tasks": [
+    "cxxopts-float",
+    "jsonschema-path",
+    "roaring-bytes",
+    "jansson-nul",
+    "soupsieve-is",
+    "html-pcell",
+    "mathjs-shift",
+    "werkzeug-args",
+    "janet-shift"
+   ]
+  },
+  {
+   "block": 2,
+   "order": [
+    "split",
+    "layers",
+    "layers-b",
+    "split-b",
+    "split-c",
+    "layers-c"
+   ],
+   "tasks": [
+    "mistune-empty",
+    "argparse-repeat",
+    "mditpy-reset",
+    "utf8proc-strip",
+    "lark-discard",
+    "mdit-quote",
+    "minijinja-space",
+    "md4c-blank",
+    "postcss-colon"
+   ]
+  },
+  {
+   "block": 3,
+   "order": [
+    "layers-b",
+    "split-b",
+    "split",
+    "layers",
+    "layers-c",
+    "split-c"
+   ],
+   "tasks": [
+    "yargs-equals",
+    "qs-long",
+    "insta-keys",
+    "fastfloat-fixed",
+    "dateutil-yearday",
+    "entt-rebind",
+    "url-password",
+    "tomlkit-dotted",
+    "jsonc-lasterr"
+   ]
+  },
+  {
+   "block": 4,
+   "order": [
+    "split-b",
+    "layers-b",
+    "layers",
+    "split",
+    "split-c",
+    "layers-c"
+   ],
+   "tasks": [
+    "ripgrep-bang",
+    "acorn-strict",
+    "date-negative",
+    "inih-stop",
+    "estoolkit-xor",
+    "humanize-metric",
+    "marshmallow-pluck",
+    "magicenum-flags"
+   ]
+  },
+  {
+   "block": 5,
+   "order": [
+    "layers",
+    "split",
+    "split-b",
+    "layers-b",
+    "layers-c",
+    "split-c"
+   ],
+   "tasks": [
+    "inja-power",
+    "sqlparse-realname",
+    "pyparsing-split",
+    "comrak-title",
+    "toml-uint64",
+    "cmark-title",
+    "boltons-omd",
+    "valibot-card"
+   ]
+  },
+  {
+   "block": 6,
+   "order": [
+    "split",
+    "layers",
+    "layers-b",
+    "split-b",
+    "split-c",
+    "layers-c"
+   ],
+   "tasks": [
+    "catch2-split",
+    "spdlog-dup",
+    "janet-lenprefix",
+    "astroid-lambda",
+    "sqlglot-nulls",
+    "http-hint",
+    "cattrs-note",
+    "pathre-trailing"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "name": "boltons-omd",
+   "repo": "boltons",
+   "lang": "python",
+   "kind": "debugging, two copies",
+   "fix": "8a49b74",
+   "parent": "1c2db4664d24cea0f3f466772c730a5f78919b36",
+   "date": "2026-10-25",
+   "files_in_tree": 115,
+   "hidden_upstream": [
+    "tests/test_dictutils.py"
+   ],
+   "hidden_own": [
+    "tests/test_hidden_task.py"
+   ],
+   "goal_sha": "25ff65b4e7a3b7d8",
+   "example_sha": "f34db263a93d9d15",
+   "hidden_sha": "bfb6015bec1738d6",
+   "commands_sha": "74451ef141283ff9",
+   "visible_s": 0.3
+  },
+  {
+   "name": "humanize-metric",
+   "repo": "humanize",
+   "lang": "python",
+   "kind": "numeric edge case",
+   "fix": "e46732e",
+   "parent": "984526c02448110a8392dde3f5e26096dfd7c729",
+   "date": "2026-09-16",
+   "files_in_tree": 91,
+   "hidden_upstream": [
+    "tests/test_number.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "caa5e140f9354ecd",
+   "example_sha": "54bb3c962ddf32a0",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "43643299c31a0fae",
+   "visible_s": 0.3
+  },
+  {
+   "name": "tomlkit-dotted",
+   "repo": "tomlkit",
+   "lang": "python",
+   "kind": "debugging",
+   "fix": "a1d1c7e",
+   "parent": "38ef24895ffc04b7c51bbd14c663ac2c42f4b885",
+   "date": "2026-12-26",
+   "files_in_tree": 87,
+   "hidden_upstream": [
+    "tests/test_toml_document.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "a3f3dfab99a7cb28",
+   "example_sha": "d472159173cb4a1e",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "3ac36a624876705f",
+   "visible_s": 0.4
+  },
+  {
+   "name": "sqlparse-realname",
+   "repo": "sqlparse",
+   "lang": "python",
+   "kind": "debugging",
+   "fix": "f66d12c",
+   "parent": "df8e28495a87954a9d52de70c33ef7225c53b28f",
+   "date": "2026-07-25",
+   "files_in_tree": 89,
+   "hidden_upstream": [
+    "tests/test_parse.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "f6ac3edfbd17b20f",
+   "example_sha": "70a57edd187fc4a6",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "7e9b847a892fa356",
+   "visible_s": 0.3
+  },
+  {
+   "name": "lark-discard",
+   "repo": "lark",
+   "lang": "python",
+   "kind": "debugging, algorithm",
+   "fix": "7d106df",
+   "parent": "e1817787d2ed2a10477734b1f784cbc7eee8dfa4",
+   "date": "2026-08-25",
+   "files_in_tree": 189,
+   "hidden_upstream": [
+    "tests/test_trees.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "0996701e5302bbfd",
+   "example_sha": "5c4bf771f919a49b",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "0a0427ba4d373090",
+   "visible_s": 0.3
+  },
+  {
+   "name": "dateutil-yearday",
+   "repo": "dateutil",
+   "lang": "python",
+   "kind": "date edge case",
+   "fix": "d23ff76",
+   "parent": "5391455e7c7839e300b63649041806fb5219432e",
+   "date": "2026-10-31",
+   "files_in_tree": 104,
+   "hidden_upstream": [
+    "tests/test_relativedelta.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "a18399a86d0b9fee",
+   "example_sha": "12575d7ec1eb8cd9",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "a0991afafd10e511",
+   "visible_s": 0.3
+  },
+  {
+   "name": "sqlglot-nulls",
+   "repo": "sqlglot",
+   "lang": "python",
+   "kind": "debugging, large repository",
+   "fix": "569797d",
+   "parent": "9dced073f6e50c57ced85b104e54c5cb4858cbec",
+   "date": "2026-12-21",
+   "files_in_tree": 367,
+   "hidden_upstream": [
+    "tests/dialects/test_spark.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "07906315bf82908c",
+   "example_sha": "83017f976d4fd89f",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "533567acaad9ae8d",
+   "visible_s": 0.6
+  },
+  {
+   "name": "marshmallow-pluck",
+   "repo": "marshmallow",
+   "lang": "python",
+   "kind": "short edit",
+   "fix": "5761bea",
+   "parent": "d08471b17880c62b789971ada638707a11d3f8d4",
+   "date": "2026-10-19",
+   "files_in_tree": 104,
+   "hidden_upstream": [
+    "tests/test_fields.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "99a62f3f338d7f69",
+   "example_sha": "78aaa188f0139ad1",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "650561c29e3c600b",
+   "visible_s": 0.4
+  },
+  {
+   "name": "soupsieve-is",
+   "repo": "soupsieve",
+   "lang": "python",
+   "kind": "parser",
+   "fix": "0e9d71a",
+   "parent": "9f31ed8089b4ca1eb7c79800c01f277fab4d1a8c",
+   "date": "2026-12-30",
+   "files_in_tree": 142,
+   "hidden_upstream": [
+    "tests/test_level4/test_is.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "e455fd2c51ba5721",
+   "example_sha": "c993306e02981990",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "d2c2e5c5f26e5a85",
+   "visible_s": 0.5
+  },
+  {
+   "name": "mistune-empty",
+   "repo": "mistune",
+   "lang": "python",
+   "kind": "parser, CommonMark",
+   "fix": "847d51a",
+   "parent": "4bbaa04c391d650a2e1219781c9a9acd60571cce",
+   "date": "2026-10-23",
+   "files_in_tree": 149,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "tests/test_hidden_task.py"
+   ],
+   "goal_sha": "9279a618cb1a14a1",
+   "example_sha": "08589ceb4e423c40",
+   "hidden_sha": "4c55cdbb377506c0",
+   "commands_sha": "8934ab16b500c79a",
+   "visible_s": 0.3
+  },
+  {
+   "name": "mditpy-reset",
+   "repo": "markdown-it-py",
+   "lang": "python",
+   "kind": "short edit, context manager",
+   "fix": "92826b9",
+   "parent": "75ff679b88320cf172c65ce172888abe3d6e9ff3",
+   "date": "2026-12-16",
+   "files_in_tree": 189,
+   "hidden_upstream": [
+    "tests/test_api/test_main.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "f523f43548428e0a",
+   "example_sha": "c3805303b4911331",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "aa32c6644d3a46a1",
+   "visible_s": 0.3
+  },
+  {
+   "name": "pyparsing-split",
+   "repo": "pyparsing",
+   "lang": "python",
+   "kind": "short edit, large file",
+   "fix": "7f38fbe",
+   "parent": "5da23f21cb8cc4ade62607604100cbc49d872740",
+   "date": "2026-12-20",
+   "files_in_tree": 296,
+   "hidden_upstream": [
+    "tests/test_unit.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "a247ab849e4455f3",
+   "example_sha": "65551df10f61266f",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "6614bd3a7034a16f",
+   "visible_s": 0.6
+  },
+  {
+   "name": "jsonschema-path",
+   "repo": "jsonschema",
+   "lang": "python",
+   "kind": "debugging",
+   "fix": "865c27f",
+   "parent": "0a845d0db397a5dbcf868cf4b4630aa6d1fed963",
+   "date": "2026-09-07",
+   "files_in_tree": 629,
+   "hidden_upstream": [
+    "jsonschema/tests/test_validators.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "282d4e738140ec84",
+   "example_sha": "0457d87b44def735",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "77143c5d2ab90e57",
+   "visible_s": 0.4
+  },
+  {
+   "name": "astroid-lambda",
+   "repo": "astroid",
+   "lang": "python",
+   "kind": "debugging, large repository",
+   "fix": "9cf1f2d",
+   "parent": "074f4829f6b18320d708f4e6cc996ad74edd4720",
+   "date": "2026-12-27",
+   "files_in_tree": 356,
+   "hidden_upstream": [
+    "tests/test_object_model.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "6d0ea590fc0370ed",
+   "example_sha": "a83cd5599956cd20",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "ea8e2984409494ac",
+   "visible_s": 0.5
+  },
+  {
+   "name": "cattrs-note",
+   "repo": "cattrs",
+   "lang": "python",
+   "kind": "code generation",
+   "fix": "5bf7c97",
+   "parent": "bc34a466a878d3259d01d0169b3fb95420d7d50d",
+   "date": "2026-09-14",
+   "files_in_tree": 177,
+   "hidden_upstream": [
+    "tests/test_tuples.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "8218a8f4aaafce26",
+   "example_sha": "e9c1058f0ba6fc37",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "2b0e4b8cb8d0b5be",
+   "visible_s": 0.7
+  },
+  {
+   "name": "werkzeug-args",
+   "repo": "werkzeug",
+   "lang": "python",
+   "kind": "encoding",
+   "fix": "1e0371a",
+   "parent": "44be63c264ad63ac36fff2d8610086a609c629a8",
+   "date": "2026-12-22",
+   "files_in_tree": 297,
+   "hidden_upstream": [
+    "tests/test_wrappers.py"
+   ],
+   "hidden_own": [],
+   "goal_sha": "1a10894d2af5e051",
+   "example_sha": "825f1e9c2246ade5",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "306048ce230f2cb1",
+   "visible_s": 0.4
+  },
+  {
+   "name": "yargs-equals",
+   "repo": "yargs-parser",
+   "lang": "typescript",
+   "kind": "parser",
+   "fix": "aa386be",
+   "parent": "add38aafb96709e8eeecdc86b825419b3f1d5f96",
+   "date": "2026-10-12",
+   "files_in_tree": 43,
+   "hidden_upstream": [
+    "test/yargs-parser.mjs"
+   ],
+   "hidden_own": [],
+   "goal_sha": "a3d3052886ab38a1",
+   "example_sha": "adde07af1738045f",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "c160e7676a7dc157",
+   "visible_s": 1.7
+  },
+  {
+   "name": "pathre-trailing",
+   "repo": "path-to-regexp",
+   "lang": "typescript",
+   "kind": "regular expressions",
+   "fix": "95734b9",
+   "parent": "7dd6f8f7bd63ae8bffca0968144508228dc61729",
+   "date": "2026-10-21",
+   "files_in_tree": 19,
+   "hidden_upstream": [
+    "src/cases.spec.ts"
+   ],
+   "hidden_own": [],
+   "goal_sha": "fea77cc08b3f64b3",
+   "example_sha": "52ae9ff752603b32",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "444358a433b4b712",
+   "visible_s": 0.6
+  },
+  {
+   "name": "postcss-colon",
+   "repo": "postcss",
+   "lang": "javascript",
+   "kind": "debugging",
+   "fix": "49aa043",
+   "parent": "8a37909ec9c1ecf9abce4419e296eb96612b0b33",
+   "date": "2026-12-31",
+   "files_in_tree": 116,
+   "hidden_upstream": [
+    "test/stringifier.test.js"
+   ],
+   "hidden_own": [],
+   "goal_sha": "0d8773f39659a8d6",
+   "example_sha": "5d9f1fcd4d556c3f",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "e810e5b9069d9500",
+   "visible_s": 0.0
+  },
+  {
+   "name": "acorn-strict",
+   "repo": "acorn",
+   "lang": "javascript",
+   "kind": "parser",
+   "fix": "a80fb14",
+   "parent": "e4516ce0f49aea06b98ae1a551644119958ed4e1",
+   "date": "2026-12-03",
+   "files_in_tree": 135,
+   "hidden_upstream": [
+    "test/tests.js"
+   ],
+   "hidden_own": [],
+   "goal_sha": "23baac0b9e3c9667",
+   "example_sha": "684d070369999fea",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "fa39f9f00131b8c8",
+   "visible_s": 0.6
+  },
+  {
+   "name": "mdit-quote",
+   "repo": "markdown-it",
+   "lang": "typescript",
+   "kind": "parser, CommonMark",
+   "fix": "f7f45d0",
+   "parent": "44a8c4d5a05b4edeea3fedfdaf490abe537dd5fc",
+   "date": "2026-12-21",
+   "files_in_tree": 163,
+   "hidden_upstream": [
+    "test/fixtures/markdown-it/commonmark_extras.txt"
+   ],
+   "hidden_own": [],
+   "goal_sha": "c3cafd8134b5fcd8",
+   "example_sha": "0ccd4d78533bca0b",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "ab5329086e910902",
+   "visible_s": 0.3
+  },
+  {
+   "name": "estoolkit-xor",
+   "repo": "es-toolkit",
+   "lang": "typescript",
+   "kind": "algorithm, two functions",
+   "fix": "af1ea66",
+   "parent": "8858353fefff7a8c39c63dfc0887827d168b2f7d",
+   "date": "2026-12-23",
+   "files_in_tree": 4918,
+   "hidden_upstream": [
+    "src/compat/array/xorBy.spec.ts",
+    "src/compat/array/xorWith.spec.ts"
+   ],
+   "hidden_own": [],
+   "goal_sha": "51e8a2aef6ba0047",
+   "example_sha": "5ef186f53acf3872",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "ab77b7f16d5eefdf",
+   "visible_s": 0.6
+  },
+  {
+   "name": "html-pcell",
+   "repo": "htmlparser2",
+   "lang": "typescript",
+   "kind": "parser",
+   "fix": "fbac7a0",
+   "parent": "7082d41fc9a87036d58070b25abc6d0feb53d134",
+   "date": "2026-12-30",
+   "files_in_tree": 46,
+   "hidden_upstream": [
+    "src/Parser.spec.ts"
+   ],
+   "hidden_own": [],
+   "goal_sha": "c65ba32503156c79",
+   "example_sha": "cfcfe5806b6635e2",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "faaeb3eb3db76715",
+   "visible_s": 0.4
+  },
+  {
+   "name": "valibot-card",
+   "repo": "valibot",
+   "lang": "typescript",
+   "kind": "regular expressions",
+   "fix": "1ea4098",
+   "parent": "e80b8384ff72249a2859654738a87596ab6798e4",
+   "date": "2026-12-13",
+   "files_in_tree": 3451,
+   "hidden_upstream": [
+    "library/src/actions/creditCard/creditCard.test.ts"
+   ],
+   "hidden_own": [],
+   "goal_sha": "e79a8a2342f8d737",
+   "example_sha": "d90768fd24bb38a8",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "9ba35f0096fb1e8b",
+   "visible_s": 1.1
+  },
+  {
+   "name": "mathjs-shift",
+   "repo": "mathjs",
+   "lang": "javascript",
+   "kind": "debugging, large repository",
+   "fix": "3a7c14a",
+   "parent": "a0c9f37a178e364caac81878ab87636ddbe1969d",
+   "date": "2026-11-16",
+   "files_in_tree": 1195,
+   "hidden_upstream": [
+    "test/unit-tests/function/bitwise/rightLogShift.test.js"
+   ],
+   "hidden_own": [],
+   "goal_sha": "2b880f397d23e310",
+   "example_sha": "9b0cd6f5e209f73a",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "c68781483b9eb4a4",
+   "visible_s": 0.4
+  },
+  {
+   "name": "qs-long",
+   "repo": "qs",
+   "lang": "javascript",
+   "kind": "scaling",
+   "fix": "cf940f1",
+   "parent": "0ca5fa89e37c973dfbabb3697bd01b8f9cd25b30",
+   "date": "2026-12-18",
+   "files_in_tree": 58,
+   "hidden_upstream": [
+    "test/stringify.js"
+   ],
+   "hidden_own": [],
+   "goal_sha": "9ea877693282278d",
+   "example_sha": "c8dd53bab67097a2",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "d143e723138a1f61",
+   "visible_s": 0.1
+  },
+  {
+   "name": "url-password",
+   "repo": "rust-url",
+   "lang": "rust",
+   "kind": "panic",
+   "fix": "8bb3699",
+   "parent": "270d956f6669fcecc47dba458af17e94881ec20e",
+   "date": "2026-12-17",
+   "files_in_tree": 81,
+   "hidden_upstream": [
+    "url/tests/unit.rs"
+   ],
+   "hidden_own": [],
+   "goal_sha": "358a867c9a6d28fe",
+   "example_sha": "edbaace2c39dc75e",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "72a90f25bc40dd50",
+   "visible_s": 0.0
+  },
+  {
+   "name": "http-hint",
+   "repo": "http",
+   "lang": "rust",
+   "kind": "iterator contract",
+   "fix": "7767ff7",
+   "parent": "b6161d8f5ae49139bb3cb42072968b154ba92699",
+   "date": "2026-09-07",
+   "files_in_tree": 49,
+   "hidden_upstream": [
+    "tests/header_map.rs"
+   ],
+   "hidden_own": [],
+   "goal_sha": "e1d14356dc4a954e",
+   "example_sha": "a48e262562f7ce96",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "5b7ccfc09185cdbe",
+   "visible_s": 0.0
+  },
+  {
+   "name": "roaring-bytes",
+   "repo": "roaring-rs",
+   "lang": "rust",
+   "kind": "units",
+   "fix": "3607c9d",
+   "parent": "f845305c4b6df310ad4aab9e355749c6badd56e4",
+   "date": "2026-11-04",
+   "files_in_tree": 95,
+   "hidden_upstream": [
+    "roaring/tests/lib.rs"
+   ],
+   "hidden_own": [
+    "roaring/tests/hidden_task.rs"
+   ],
+   "goal_sha": "7b7497be79b40732",
+   "example_sha": "725ec0d7c66ff95f",
+   "hidden_sha": "967058f3397742d4",
+   "commands_sha": "fa37a9104caa661f",
+   "visible_s": 0.0
+  },
+  {
+   "name": "insta-keys",
+   "repo": "insta",
+   "lang": "rust",
+   "kind": "feature, serializer",
+   "fix": "1384320",
+   "parent": "c3b6681899480883a5bcf2f711551f9d1e3e2a35",
+   "date": "2026-12-06",
+   "files_in_tree": 212,
+   "hidden_upstream": [
+    "insta/tests/test_basic.rs"
+   ],
+   "hidden_own": [
+    "insta/tests/hidden_task.rs"
+   ],
+   "goal_sha": "36576c0ec1b88f58",
+   "example_sha": "68171ce7a64f2fec",
+   "hidden_sha": "d95acf55a00dc56a",
+   "commands_sha": "73e6e5a1907c5db2",
+   "visible_s": 0.0
+  },
+  {
+   "name": "minijinja-space",
+   "repo": "minijinja",
+   "lang": "rust",
+   "kind": "lexer, several places",
+   "fix": "04cfd80",
+   "parent": "8fcdab5be1c6aaecacd256bf7ea77d14423b693c",
+   "date": "2026-12-12",
+   "files_in_tree": 1216,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "minijinja/tests/hidden_task.rs"
+   ],
+   "goal_sha": "e883f7c807e267d9",
+   "example_sha": "b236dff356cab767",
+   "hidden_sha": "d89d66579493e994",
+   "commands_sha": "4ddddee77f3515e0",
+   "visible_s": 0.1
+  },
+  {
+   "name": "ripgrep-bang",
+   "repo": "ripgrep",
+   "lang": "rust",
+   "kind": "parser",
+   "fix": "b466c0b",
+   "parent": "a3ae2f42a5f6cdc45e850d7d8aa75b3d1c294fea",
+   "date": "2026-11-21",
+   "files_in_tree": 227,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "crates/ignore/tests/hidden_task.rs"
+   ],
+   "goal_sha": "715ea78caf1e826b",
+   "example_sha": "da3a0aa33b56de0b",
+   "hidden_sha": "7adb8ff43484c97d",
+   "commands_sha": "5d51716ff0f7a3c0",
+   "visible_s": 0.0
+  },
+  {
+   "name": "comrak-title",
+   "repo": "comrak",
+   "lang": "rust",
+   "kind": "serializer, large file",
+   "fix": "f822557",
+   "parent": "c973f56fcfc69b23faa88f7377cde5a4968e06e4",
+   "date": "2026-12-22",
+   "files_in_tree": 262,
+   "hidden_upstream": [
+    "src/tests/link_reference_definitions.rs"
+   ],
+   "hidden_own": [],
+   "goal_sha": "87f54939a023c531",
+   "example_sha": "65ac032d2f6625d8",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "7eb7d2adf9d8bea8",
+   "visible_s": 0.0
+  },
+  {
+   "name": "cmark-title",
+   "repo": "cmark",
+   "lang": "c",
+   "kind": "parser",
+   "fix": "7042d99",
+   "parent": "956220463845ad7115fa91e03cd4f8b041e5ef63",
+   "date": "2026-08-12",
+   "files_in_tree": 122,
+   "hidden_upstream": [
+    "test/regression.txt"
+   ],
+   "hidden_own": [],
+   "goal_sha": "e9392533b8187de1",
+   "example_sha": "96323aeb9f301702",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "f0df2ebc37abfe49",
+   "visible_s": 0.1
+  },
+  {
+   "name": "jsonc-lasterr",
+   "repo": "json-c",
+   "lang": "c",
+   "kind": "error reporting",
+   "fix": "2657dc8",
+   "parent": "bb18a8d5b5dad83c6ca5f64ff95eba07c3fe02c5",
+   "date": "2026-12-27",
+   "files_in_tree": 248,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "tests/hidden_task.c"
+   ],
+   "goal_sha": "90db6614b40b71e6",
+   "example_sha": "2707fd5f4ad3c4f2",
+   "hidden_sha": "e400861a25960033",
+   "commands_sha": "610ace15107e3e34",
+   "visible_s": 0.0
+  },
+  {
+   "name": "jansson-nul",
+   "repo": "jansson",
+   "lang": "c",
+   "kind": "parser, input buffer",
+   "fix": "31bac2d",
+   "parent": "7daec7892e24028bd234d8cdfcad5827c5f571b7",
+   "date": "2026-11-23",
+   "files_in_tree": 370,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.c"
+   ],
+   "goal_sha": "d12abfe607672796",
+   "example_sha": "89988be6a32041a4",
+   "hidden_sha": "5408f15380025584",
+   "commands_sha": "aa4dd35abdaf25b4",
+   "visible_s": 0.1
+  },
+  {
+   "name": "inih-stop",
+   "repo": "inih",
+   "lang": "c",
+   "kind": "error handling",
+   "fix": "7947172",
+   "parent": "18d8e283993c752731d31176241f9da136454789",
+   "date": "2026-12-07",
+   "files_in_tree": 64,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "tests/hidden_task.c"
+   ],
+   "goal_sha": "8afbb66922723dde",
+   "example_sha": "f4522c7ec1d3e96d",
+   "hidden_sha": "522f58c4aabeaf1a",
+   "commands_sha": "3b7ef49f90950b97",
+   "visible_s": 0.1
+  },
+  {
+   "name": "utf8proc-strip",
+   "repo": "utf8proc",
+   "lang": "c",
+   "kind": "bit flags, sentinels",
+   "fix": "3522df6",
+   "parent": "4bfe012cb879a58a70715526e9db6a49486df571",
+   "date": "2026-10-12",
+   "files_in_tree": 56,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.c"
+   ],
+   "goal_sha": "9798a4804e542309",
+   "example_sha": "84ed25f8f070ae92",
+   "hidden_sha": "11d086b673e64751",
+   "commands_sha": "dfc2763d9c9e3c36",
+   "visible_s": 0.0
+  },
+  {
+   "name": "janet-lenprefix",
+   "repo": "janet",
+   "lang": "c",
+   "kind": "parsing expression grammars",
+   "fix": "47b66e7",
+   "parent": "7b6c6667f875e4dcb41bd3281607e8e3bd98b289",
+   "date": "2026-12-29",
+   "files_in_tree": 223,
+   "hidden_upstream": [
+    "test/suite-peg.janet"
+   ],
+   "hidden_own": [],
+   "goal_sha": "b556a1cd8cba1746",
+   "example_sha": "32e5f4c97cff3961",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "8efdd589bc75aa73",
+   "visible_s": 0.0
+  },
+  {
+   "name": "janet-shift",
+   "repo": "janet",
+   "lang": "c",
+   "kind": "undefined behaviour, macros",
+   "fix": "95ae142",
+   "parent": "b7226d6856e20fade8f1abd2c88287f744b8834c",
+   "date": "2026-12-18",
+   "files_in_tree": 223,
+   "hidden_upstream": [
+    "test/suite-inttypes.janet"
+   ],
+   "hidden_own": [
+    "test/suite-hiddentask.janet"
+   ],
+   "goal_sha": "e55be892f8fefaf9",
+   "example_sha": "d38348e8fe0b5a6b",
+   "hidden_sha": "f95db1fda84966c7",
+   "commands_sha": "cf2c4af966880008",
+   "visible_s": 0.0
+  },
+  {
+   "name": "md4c-blank",
+   "repo": "md4c",
+   "lang": "c",
+   "kind": "parser state",
+   "fix": "205b7f7",
+   "parent": "e313f461ecd4d455d31392777516087afea82296",
+   "date": "2026-10-13",
+   "files_in_tree": 75,
+   "hidden_upstream": [
+    "test/regressions.txt"
+   ],
+   "hidden_own": [],
+   "goal_sha": "276574bc5a67ff18",
+   "example_sha": "b10835e371aa2653",
+   "hidden_sha": "44136fa355b3678a",
+   "commands_sha": "e3b185b9c0cc615c",
+   "visible_s": 0.1
+  },
+  {
+   "name": "cxxopts-float",
+   "repo": "cxxopts",
+   "lang": "c++",
+   "kind": "short edit, validation",
+   "fix": "788a80e",
+   "parent": "639cdbad93d45e74fd781e4cf6b0ac798eeec2aa",
+   "date": "2026-10-06",
+   "files_in_tree": 44,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "010e3e216f2f5057",
+   "example_sha": "53e28c1e3d2c1ef4",
+   "hidden_sha": "7e4227010ebf778b",
+   "commands_sha": "cdbf1fd49f5a27f5",
+   "visible_s": 2.0
+  },
+  {
+   "name": "argparse-repeat",
+   "repo": "argparse",
+   "lang": "c++",
+   "kind": "behaviour change",
+   "fix": "dc6bd1e",
+   "parent": "241c921fc2dc410854315d0fab65815a2834e659",
+   "date": "2026-10-01",
+   "files_in_tree": 84,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "21fa484eaaaee66f",
+   "example_sha": "4de2850e66a511ed",
+   "hidden_sha": "598759b5d9f60648",
+   "commands_sha": "c84a1af8d09ce6e5",
+   "visible_s": 2.0
+  },
+  {
+   "name": "date-negative",
+   "repo": "date",
+   "lang": "c++",
+   "kind": "formatting",
+   "fix": "6a74197",
+   "parent": "2c435a25f8bedccc1ada25eae22d02694951c6db",
+   "date": "2026-12-30",
+   "files_in_tree": 148,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "0ba54e0c0a4f7df0",
+   "example_sha": "83714176e6dc4491",
+   "hidden_sha": "f397f95d7f57b273",
+   "commands_sha": "c84a1af8d09ce6e5",
+   "visible_s": 0.6
+  },
+  {
+   "name": "magicenum-flags",
+   "repo": "magic_enum",
+   "lang": "c++",
+   "kind": "constexpr, string building",
+   "fix": "78f5be0",
+   "parent": "da999272696ebc093225ccd0bbf1e961b27a0388",
+   "date": "2026-12-25",
+   "files_in_tree": 109,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "4bad1ad7863ed70d",
+   "example_sha": "e4a93fd229c2ddac",
+   "hidden_sha": "a632578d2cc432bb",
+   "commands_sha": "1700fa816bf7e8a7",
+   "visible_s": 0.3
+  },
+  {
+   "name": "inja-power",
+   "repo": "inja",
+   "lang": "c++",
+   "kind": "numeric, types",
+   "fix": "482473a",
+   "parent": "02f86731a31f50bd92e4b545331dedb31ed566f0",
+   "date": "2026-10-05",
+   "files_in_tree": 104,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_single_task.cpp",
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "8461caf92871a311",
+   "example_sha": "1949dd1617c13391",
+   "hidden_sha": "80b6aa8be0c27b0a",
+   "commands_sha": "8c1fb9475e5ab814",
+   "visible_s": 2.7
+  },
+  {
+   "name": "toml-uint64",
+   "repo": "tomlplusplus",
+   "lang": "c++",
+   "kind": "numeric limits",
+   "fix": "3065a32",
+   "parent": "fadadaa1dafb5904a9654823901e51cfad5b393a",
+   "date": "2026-12-29",
+   "files_in_tree": 229,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "39a3843add4e5127",
+   "example_sha": "84200faf8caccef0",
+   "hidden_sha": "c750ba90ad873391",
+   "commands_sha": "c84a1af8d09ce6e5",
+   "visible_s": 0.6
+  },
+  {
+   "name": "fastfloat-fixed",
+   "repo": "fast_float",
+   "lang": "c++",
+   "kind": "short edit, two places",
+   "fix": "9cd6dfc",
+   "parent": "033f64f6088bb00690858ce59bc8c7fd0566384a",
+   "date": "2026-10-12",
+   "files_in_tree": 122,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "tests/hidden_task.cpp"
+   ],
+   "goal_sha": "286f4b4bc33641b5",
+   "example_sha": "73622dd97ef34ce2",
+   "hidden_sha": "786fc169395fedfe",
+   "commands_sha": "18e63846d42d7d18",
+   "visible_s": 0.5
+  },
+  {
+   "name": "entt-rebind",
+   "repo": "entt",
+   "lang": "c++",
+   "kind": "graph, state",
+   "fix": "ebf8cf8",
+   "parent": "730d768e40e13350ed5e19dd460b5d4e6ca89caa",
+   "date": "2026-10-29",
+   "files_in_tree": 370,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "test/hidden_task.cpp"
+   ],
+   "goal_sha": "5b6a016a0fb4edd3",
+   "example_sha": "e95997f1ed3634fc",
+   "hidden_sha": "e77bd2295c4ee3fd",
+   "commands_sha": "1470e1c61a7f3b04",
+   "visible_s": 0.5
+  },
+  {
+   "name": "spdlog-dup",
+   "repo": "spdlog",
+   "lang": "c++",
+   "kind": "short edit, time",
+   "fix": "76d4580",
+   "parent": "fe82a7f8e87575f1fb1bdee8507068f183ba161f",
+   "date": "2026-10-16",
+   "files_in_tree": 187,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "tests/hidden_task.cpp"
+   ],
+   "goal_sha": "62716b17864b42ea",
+   "example_sha": "bd1660d345873638",
+   "hidden_sha": "2976c25660efa3bf",
+   "commands_sha": "0ddeadf98606e6bf",
+   "visible_s": 2.5
+  },
+  {
+   "name": "catch2-split",
+   "repo": "catch2",
+   "lang": "c++",
+   "kind": "string handling",
+   "fix": "36c1bc3",
+   "parent": "5cf5dec9f5a119a08d3ee061d260ccc525093a75",
+   "date": "2026-11-15",
+   "files_in_tree": 590,
+   "hidden_upstream": [],
+   "hidden_own": [
+    "tests/hidden_task.cpp"
+   ],
+   "goal_sha": "27609f3b25d58793",
+   "example_sha": "6e6199d4b77ad273",
+   "hidden_sha": "8873b99f3019b5c0",
+   "commands_sha": "754d57ec24987673",
+   "visible_s": 0.5
+  }
+ ]
+}
