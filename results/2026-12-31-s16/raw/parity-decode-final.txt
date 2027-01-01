@@ -1,0 +1,22 @@
+reference: CPU experts, 51 tokens, batches 1,1,4,8,2,1
+visit  3 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 6.77e-15, worst graph with the same input 8.46e-15 
+visit  3 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 3.62e-05, worst graph with the same input 0.000123 
+visit  3 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 0.000116, worst graph with the same input 0.000134 
+visit 20 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 7.68e-11, worst graph with the same input 2.77e-08 
+visit 20 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 7.87e-05, worst graph with the same input 0.000165 
+visit 20 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 0.000141, worst graph with the same input 0.000238 
+visit 21 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 9.53e-10, worst graph with the same input 3.49e-09 
+visit 21 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 5.37e-05, worst graph with the same input 0.000105 
+visit 21 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 0.000175, worst graph with the same input 0.000239 
+visit 22 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 4.66e-13, worst graph with the same input 2.53e-12 
+visit 22 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 5.82e-05, worst graph with the same input 0.000223 
+visit 22 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 0.000175, worst graph with the same input 0.000279 
+visit  7 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 6.94e-15, worst graph with the same input 7.94e-15 
+visit  7 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 4.29e-05, worst graph with the same input 6.9e-05 
+visit  7 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 8.49e-05, worst graph with the same input 9.19e-05 
+visit 25 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 3.2e-10, worst graph with the same input 7.1e-09 
+visit 25 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 4.52e-05, worst graph with the same input 8.2e-05 
+visit 25 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 9.08e-05, worst graph with the same input 0.000105 
+visit 37 hot    0 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 7.14e-15, worst graph with the same input 8.03e-15 
+visit 37 hot  270 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 4.36e-05, worst graph with the same input 0.000107 
+visit 37 hot  700 MiB: same input 18/18, same routes 18/18, NMSE of the expert sum 9.16e-05, worst graph with the same input 0.000115 

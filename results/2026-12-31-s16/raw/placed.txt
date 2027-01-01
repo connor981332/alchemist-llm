@@ -1,0 +1,7 @@
+split        loaded 11875 peak 11885 MiB, samples 402 longest gap 52 ms, text+probabilities cd878ea67d, buffers 2500-3300 MiB [] | 129024 ids, 67.04% hits
+explicit-0   loaded 11875 peak 11885 MiB, samples 406 longest gap 52 ms, text+probabilities cd878ea67d, buffers 2500-3300 MiB [] | 129024 ids, 67.04% hits
+split-b      loaded 11788 peak 11799 MiB, samples 402 longest gap 52 ms, text+probabilities b9d877ba86, buffers 2500-3300 MiB [] | 129024 ids, 68.00% hits
+split-c      loaded 11703 peak 11713 MiB, samples 406 longest gap 52 ms, text+probabilities d296a3484a, buffers 2500-3300 MiB [] | 129024 ids, 66.16% hits
+layers       loaded 11944 peak 11957 MiB, samples 465 longest gap 52 ms, text+probabilities 1e4552f5a1, buffers 2500-3300 MiB [] |
+layers-b     loaded 11397 peak 11412 MiB, samples 478 longest gap 52 ms, text+probabilities b67503d0d0, buffers 2500-3300 MiB [] |
+layers-c     loaded 11397 peak 11412 MiB, samples 477 longest gap 52 ms, text+probabilities fae7dc1f42, buffers 2500-3300 MiB [] |

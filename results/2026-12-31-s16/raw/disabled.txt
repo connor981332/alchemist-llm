@@ -1,0 +1,35 @@
+controlB     order 0 loaded 11944 peak 11959 pinned 13094 rss 2491 available RAM 18855 MiB helper active
+split-off    order 0 loaded 11944 peak 11959 pinned 13094 rss 2491 available RAM 18936 MiB helper active
+split-off    order 1 loaded 11944 peak 11959 pinned 13094 rss 2488 available RAM 18847 MiB helper active
+controlB     order 1 loaded 11944 peak 11959 pinned 13094 rss 2488 available RAM 19390 MiB helper active
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+s0       controlB          31      0     27.6    1.31   45.39    7.01   1.000x   7.03 6.99 | 2/2
+s0       split-off         31      0     27.7    1.31   45.43    7.01   1.000x   7.02 7.00 | 2/2
+s1       controlB          67      0     40.4    1.77   45.36    7.47   1.000x   7.44 7.50 | 2/2
+s1       split-off         67      0     40.2    1.78   45.44    7.49   0.998x   7.48 7.49 | 2/2
+s2       controlB          28      0     26.5    1.17   45.31    6.87   1.000x   6.87 6.86 | 2/2
+s2       split-off         28      0     26.0    1.19   45.18    6.87   1.000x   6.86 6.88 | 2/2
+s3       controlB          39      0     31.3    1.36   45.33    7.06   1.000x   7.07 7.04 | 2/2
+s3       split-off         39      0     31.5    1.35   45.36    7.05   1.001x   7.08 7.03 | 2/2
+s4       controlB          63      0     37.5    1.79   45.36    7.49   1.000x   7.50 7.48 | 2/2
+s4       split-off         63      0     37.5    1.80   45.21    7.47   1.002x   7.45 7.49 | 2/2
+s5       controlB          37      0     29.9    1.36   45.39    7.06   1.000x   7.11 7.00 | 2/2
+s5       split-off         37      0     30.8    1.31   45.25    7.00   1.008x   7.00 7.00 | 2/2
+f0       controlB        1992      0    416.4    4.91   46.64   10.76   1.000x   10.76 10.77 | 2/2
+f0       split-off       1992      0    415.7    4.92   47.30   10.86   0.991x   10.87 10.84 | 2/2
+f1       controlB        1410      0    367.9    3.98   46.16    9.78   1.000x   9.78 9.78 | 2/2
+f1       split-off       1410      0    367.1    4.00   46.03    9.77   1.001x   9.80 9.75 | 2/2
+f2       controlB        1535      0    383.7    4.16   47.02   10.06   1.000x   10.04 10.07 | 2/2
+f2       split-off       1535      0    385.2    4.14   46.91   10.03   1.003x   10.04 10.02 | 2/2
+f3       controlB        1799      0    402.2    4.63   46.90   10.51   1.000x   10.53 10.50 | 2/2
+f3       split-off       1799      0    402.2    4.63   46.87   10.51   1.000x   10.50 10.52 | 2/2
+f4       controlB        1595      0    386.3    4.28   46.60   10.13   1.000x   10.14 10.13 | 2/2
+f4       split-off       1595      0    385.9    4.29   46.81   10.16   0.997x   10.17 10.16 | 2/2
+f5       controlB        1495      0    380.4    4.09   46.85    9.97   1.000x   9.99 9.94 | 2/2
+f5       split-off       1495      0    380.9    4.08   46.81    9.95   1.001x   9.97 9.94 | 2/2
+t3       controlB        9908      0    424.3   23.51   49.23   29.69   1.000x   29.67 29.72 | 2/2
+t3       split-off       9908      0    424.2   23.52   49.01   29.67   1.001x   29.70 29.64 | 2/2
+t3-next  controlB          81   9904     37.3    2.30   47.68    8.28   1.000x   8.27 8.30 | 2/2
+t3-next  split-off         81   9904     37.3    2.30   47.60    8.27   1.001x   8.28 8.27 | 2/2
+controlB     all: 142.1 s per order, decode 46.37 ms/token, gpu busy 0.67, cpu 2.1 threads
+split-off    all: 142.1 s per order, decode 46.37 ms/token, gpu busy 0.67, cpu 2.1 threads

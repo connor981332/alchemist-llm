@@ -1,0 +1,47 @@
+layers       order 0 loaded 11944 peak 11959 pinned 13094 rss 2489 available RAM 19222 MiB helper active
+split        order 0 loaded 11875 peak 11885 pinned 16410 rss 2472 available RAM 16399 MiB helper active
+    hot: 88608 calls, 17.4% without a miss, 816384 ids, 67.30% hits, 249.8 us CPU per call with misses, 82334 late (2.4 us), 11 of 11 first calls after a balanced batch late
+    hot: 768 balanced calls, mean 43.4 experts uploaded, 27.9 computed by the host (1.9% of the uses), 47.43 us per use
+    hot: single layers, pass 1: 204096 ids, 33.08% hits
+    hot: looped layers, pass 1: 204096 ids, 81.77% hits
+    hot: looped layers, pass 2: 204096 ids, 81.15% hits
+    hot: looped layers, pass 3: 204096 ids, 73.21% hits
+split        order 1 loaded 11875 peak 11885 pinned 16410 rss 2472 available RAM 16541 MiB helper active
+    hot: 88608 calls, 17.4% without a miss, 816384 ids, 67.30% hits, 251.3 us CPU per call with misses, 81344 late (2.3 us), 11 of 11 first calls after a balanced batch late
+    hot: 768 balanced calls, mean 43.4 experts uploaded, 27.9 computed by the host (1.9% of the uses), 47.41 us per use
+    hot: single layers, pass 1: 204096 ids, 33.08% hits
+    hot: looped layers, pass 1: 204096 ids, 81.77% hits
+    hot: looped layers, pass 2: 204096 ids, 81.15% hits
+    hot: looped layers, pass 3: 204096 ids, 73.21% hits
+layers       order 1 loaded 11944 peak 11959 pinned 13094 rss 2489 available RAM 19150 MiB helper active
+case     arm          new tok cached pp tok/s  ttft s  ms/tok  turn s vs first   turn s by order | same text
+s0       layers            31      0     27.9    1.30   45.02    6.95   1.000x   6.98 6.92 | 2/2
+s0       split             31      0     32.4    1.11   29.87    4.86   1.430x   4.86 4.86 | 0/2
+s1       layers            67      0     40.3    1.77   45.00    7.43   1.000x   7.43 7.42 | 2/2
+s1       split             67      0     54.1    1.32   29.61    5.03   1.476x   5.03 5.04 | 0/2
+s2       layers            28      0     26.4    1.17   44.99    6.83   1.000x   6.84 6.82 | 2/2
+s2       split             28      0     30.8    0.99   29.68    4.72   1.447x   4.71 4.72 | 0/2
+s3       layers            39      0     31.5    1.35   45.04    7.01   1.000x   7.00 7.03 | 2/2
+s3       split             39      0     38.4    1.10   30.09    4.88   1.438x   4.88 4.87 | 0/2
+s4       layers            63      0     37.6    1.79   45.06    7.45   1.000x   7.46 7.45 | 2/2
+s4       split             63      0     50.7    1.33   30.24    5.12   1.455x   5.15 5.10 | 0/2
+s5       layers            37      0     30.6    1.32   44.99    6.98   1.000x   6.99 6.96 | 2/2
+s5       split             37      0     36.9    1.09   29.73    4.82   1.448x   4.81 4.82 | 0/2
+f0       layers          1992      0    415.4    4.92   46.68   10.78   1.000x   10.76 10.80 | 2/2
+f0       split           1992      0    431.4    4.71   31.15    8.62   1.251x   8.61 8.63 | 0/2
+f1       layers          1410      0    367.4    3.99   46.03    9.77   1.000x   9.74 9.79 | 2/2
+f1       split           1410      0    388.7    3.74   30.49    7.57   1.290x   7.57 7.57 | 0/2
+f2       layers          1535      0    384.3    4.15   46.83   10.03   1.000x   10.00 10.05 | 2/2
+f2       split           1535      0    399.2    3.97   31.20    7.88   1.273x   7.87 7.89 | 0/2
+f3       layers          1799      0    402.1    4.63   47.00   10.53   1.000x   10.50 10.56 | 2/2
+f3       split           1799      0    416.4    4.44   31.27    8.36   1.259x   8.37 8.35 | 0/2
+f4       layers          1595      0    386.8    4.28   46.74   10.15   1.000x   10.15 10.14 | 2/2
+f4       split           1595      0    402.9    4.07   30.93    7.96   1.275x   7.95 7.96 | 0/2
+f5       layers          1495      0    379.9    4.09   46.42    9.91   1.000x   9.92 9.91 | 2/2
+f5       split           1495      0    398.6    3.87   31.13    7.77   1.275x   7.76 7.79 | 0/2
+t3       layers          9908      0    423.9   23.53   49.19   29.71   1.000x   29.69 29.73 | 2/2
+t3       split           9908      0    430.0   23.17   33.52   27.38   1.085x   27.36 27.40 | 0/2
+t3-next  layers            81   9904     37.0    2.31   47.78    8.31   1.000x   8.31 8.31 | 2/2
+t3-next  split             81   9904     47.6    1.79   32.30    5.84   1.422x   5.82 5.86 | 0/2
+layers       all: 141.8 s per order, decode 46.20 ms/token, gpu busy 0.67, cpu 2.1 threads
+split        all: 110.8 s per order, decode 30.80 ms/token, gpu busy 0.96, cpu 5.4 threads
